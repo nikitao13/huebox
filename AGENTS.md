@@ -1,6 +1,6 @@
 # agent notes for huebox
 
-huebox is a dependency-free Node.js CLI and theme generator published to npm as `@nokeeffe/huebox`. `README.md` is the user-facing documentation; keep it in sync with behavior.
+huebox is a dependency-free Node.js CLI and theme generator published to npm as `@nokeeffe/huebox`. `README.md` and `docs/install-by-hand.md` are the user-facing documentation; keep it in sync with behavior.
 
 ## repo rules
 

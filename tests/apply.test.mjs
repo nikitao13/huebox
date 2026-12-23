@@ -22,12 +22,13 @@ test('apply installs the theme and switches each app to it', (t) => {
     box.read('.codex/config.toml'),
     'model = "x" # mine\n\n[tui]\ntheme = "fixture"\nnotifications = true\n',
   );
-  assert.match(box.read('.gemini/antigravity-cli/settings.json'), /"colorScheme": "fixture",\n {2}"editor": "vim"/);
-  assert.equal(box.read('.claude/settings.json'), CONFIGS['.claude/settings.json'].replace('dark', 'custom:fixture'));
-  assert.equal(JSON.parse(box.read('.claude/themes/fixture.json')).overrides.claude, '#D97757');
+  assert.match(box.read('.gemini/antigravity-cli/settings.json'), /"colorScheme": "huebox",\n {2}"editor": "vim"/);
+  assert.equal(box.read('.claude/settings.json'), CONFIGS['.claude/settings.json'].replace('dark', 'custom:huebox'));
+  const claude = JSON.parse(box.read('.claude/themes/huebox.json'));
+  assert.deepEqual([claude.name, claude.overrides.claude], ['huebox (Fixture)', '#D97757']);
   assert.equal(JSON.parse(box.read('.config/opencode/themes/fixture.json')).dark.hue.gray[900], '#191919');
   assert.match(box.read('.codex/themes/fixture.tmTheme'), /<string>Fixture<\/string>/);
-  assert.equal(JSON.parse(box.read('.gemini/antigravity-cli/themes/fixture.json')).name, 'fixture');
+  assert.equal(JSON.parse(box.read('.gemini/antigravity-cli/themes/huebox.json')).name, 'huebox');
 });
 
 test('revert puts every file back exactly as it was', (t) => {
@@ -53,9 +54,9 @@ test('config files that did not exist are created, then removed again', (t) => {
     $schema: 'https://opencode.ai/v2/cli.json',
     theme: { name: 'fixture' },
   });
-  assert.deepEqual(JSON.parse(box.read('.claude/settings.json')), { theme: 'custom:fixture' });
+  assert.deepEqual(JSON.parse(box.read('.claude/settings.json')), { theme: 'custom:huebox' });
   assert.equal(box.read('.codex/config.toml'), '[tui]\ntheme = "fixture"\n');
-  assert.deepEqual(JSON.parse(box.read('.gemini/antigravity-cli/settings.json')), { colorScheme: 'fixture' });
+  assert.deepEqual(JSON.parse(box.read('.gemini/antigravity-cli/settings.json')), { colorScheme: 'huebox' });
 
   revertTheme(box.context, { apps: FILE_APPS });
   assert.deepEqual(box.snapshot(), {});
@@ -204,7 +205,7 @@ test('config folders set through the environment are respected', (t) => {
   box.context.env.XDG_CONFIG_HOME = box.at('xdg');
   box.context.env.CLAUDE_CONFIG_DIR = box.at('claude-work');
   applyTheme(box.context, { palette: palette(), apps: ['codex', 'opencode', 'claude'] });
-  assert.match(box.read('claude-work/settings.json'), /custom:fixture/);
+  assert.match(box.read('claude-work/settings.json'), /custom:huebox/);
   assert.equal(box.exists('.claude'), false);
   assert.ok(box.exists('custom-codex/themes/fixture.tmTheme'));
   assert.ok(box.exists('xdg/opencode/cli.json'));
@@ -228,7 +229,7 @@ test('one app can be applied and reverted on its own', (t) => {
 
   const after = box.snapshot();
   assert.equal(after['.claude/settings.json'], before['.claude/settings.json']);
-  assert.equal(after['.claude/themes/fixture.json'], undefined);
+  assert.equal(after['.claude/themes/huebox.json'], undefined);
   assert.equal(after['.codex/config.toml'], themed['.codex/config.toml']);
   assert.equal(after['.config/opencode/cli.json'], themed['.config/opencode/cli.json']);
 });
@@ -407,8 +408,8 @@ test('the huebox command applies a palette file', (t) => {
 test('the huebox command explains mistakes and exits with an error', (t) => {
   const box = sandbox(t);
   for (const [args, message] of [
-    [['aply'], /Unknown command: aply/],
-    [['apply', 'codx'], /Unknown app: codx.*claude, opencode, codex, antigravity, windows-terminal, iterm2, chatgpt/s],
+    [['aply'], /Unknown command or theme: aply/],
+    [['apply', 'zzzzzz'], /Unknown app or theme: zzzzzz.*claude, opencode, codex, antigravity, windows-terminal, iterm2, chatgpt/s],
     [['apply', '--nope'], /Unknown option: --nope/],
     [['apply', '--palette'], /--palette needs a file/],
     [['apply', '--palette', 'missing.json'], /missing\.json/],
@@ -550,11 +551,127 @@ test('Windows Terminal settings are found where each kind of install keeps them'
     assert.equal(scheme(box, file), 'Fixture');
     assert.ok(box.exists(wtFragment()));
   }
-  const box = windows(t, wtSettings(), WT_UNPACKAGED);
+});
+
+test('every Windows Terminal that is installed is themed, and each goes back to its own scheme', (t) => {
+  const box = windows(t, wtSettings(WT_CASES['a scheme of its own']));
+  box.write(WT_PREVIEW, wtSettings());
+  box.write(WT_UNPACKAGED, '{}');
+  const before = box.snapshot();
+
+  const result = applyTo(box, 'windows-terminal');
+  for (const file of [WT_SETTINGS, WT_PREVIEW, WT_UNPACKAGED]) {
+    assert.equal(scheme(box, file), 'Fixture');
+    assert.ok(result.changes.some((change) => change.path === box.at(file)));
+  }
+  assert.equal(getStatus(box.context).find(({ id }) => id === 'windows-terminal').active, true);
+
+  // One of them switched away: that is what status has to tell.
+  box.write(WT_PREVIEW, box.read(WT_PREVIEW).replace('"Fixture"', '"Vintage"'));
+  const { active, current } = getStatus(box.context).find(({ id }) => id === 'windows-terminal');
+  assert.deepEqual([active, current], [false, 'Vintage']);
+  box.write(WT_PREVIEW, box.read(WT_PREVIEW).replace('"Vintage"', '"Fixture"'));
+
+  revertFrom(box, 'windows-terminal');
+  assert.deepEqual(box.snapshot(), before);
+});
+
+test('a Windows Terminal added after the first apply joins in with the next', (t) => {
+  const box = windows(t);
+  applyTo(box, 'windows-terminal');
   box.write(WT_PREVIEW, wtSettings());
   applyTo(box, 'windows-terminal');
   assert.equal(scheme(box, WT_PREVIEW), 'Fixture');
-  assert.equal(box.read(WT_UNPACKAGED), wtSettings());
+  revertFrom(box, 'windows-terminal');
+  assert.equal(box.read(WT_PREVIEW), wtSettings());
+  assert.equal(box.read(WT_SETTINGS), wtSettings());
+});
+
+test('revert does not leave a light and dark pair on a scheme that is gone', (t) => {
+  const box = windows(t, wtSettings(WT_CASES['a scheme of its own']));
+  applyTo(box, 'windows-terminal');
+  box.write(WT_SETTINGS, box.read(WT_SETTINGS).replace('"Fixture"', '{ "light": "One Half Light", "dark": "Fixture" }'));
+  const { notes } = revertFrom(box, 'windows-terminal');
+  assert.equal(scheme(box), 'One Half Dark');
+  assert.deepEqual(notes, []);
+});
+
+test('a light and dark pair naming a huebox theme does not outlive it, also after a switch', (t) => {
+  const box = windows(t, wtSettings(WT_CASES['a scheme of its own']));
+  applyTo(box, 'windows-terminal');
+  box.write(WT_SETTINGS, box.read(WT_SETTINGS).replace('"Fixture"', '{ "light": "One Half Light", "dark": "Fixture" }'));
+  applyTo(box, 'windows-terminal', palette('second', 'Second'));
+  revertFrom(box, 'windows-terminal');
+  assert.equal(scheme(box), 'One Half Dark');
+});
+
+test('a second Windows Terminal set up from a copy of themed settings goes back too', (t) => {
+  const box = windows(t, wtSettings(WT_CASES['a scheme of its own']));
+  applyTo(box, 'windows-terminal');
+  box.write(WT_PREVIEW, box.read(WT_SETTINGS));
+  applyTo(box, 'windows-terminal');
+  revertFrom(box, 'windows-terminal');
+  assert.deepEqual([scheme(box), scheme(box, WT_PREVIEW)], ['One Half Dark', 'One Half Dark']);
+});
+
+test('status looks past a Windows Terminal that was uninstalled', (t) => {
+  const box = windows(t);
+  box.write(WT_PREVIEW, wtSettings());
+  applyTo(box, 'windows-terminal');
+  fs.rmSync(box.at(WT_PREVIEW));
+  const { theme, active } = getStatus(box.context).find(({ id }) => id === 'windows-terminal');
+  assert.deepEqual([theme, active], ['fixture', true]);
+});
+
+test('Windows Terminal is made to look again when only the colors of its scheme changed', (t) => {
+  const box = windows(t);
+  applyTo(box, 'windows-terminal');
+  const old = new Date(Date.now() - 60_000);
+  const settings = box.read(WT_SETTINGS);
+  fs.utimesSync(box.at(WT_SETTINGS), old, old);
+  const edited = palette();
+  edited.colors.accent = '#33CC99';
+
+  applyTo(box, 'windows-terminal', edited);
+  assert.ok(fs.statSync(box.at(WT_SETTINGS)).mtimeMs > old.getTime() + 30_000);
+  assert.equal(box.read(WT_SETTINGS), settings);
+
+  fs.utimesSync(box.at(WT_SETTINGS), old, old);
+  applyTo(box, 'windows-terminal', edited);
+  assert.ok(fs.statSync(box.at(WT_SETTINGS)).mtimeMs < old.getTime() + 30_000, 'nothing changed, so nothing to look at');
+});
+
+test('Claude Code and Antigravity CLI keep one theme file, so open windows follow a switch', (t) => {
+  const box = sandbox(t);
+  writeConfigs(box);
+  const apps = ['claude', 'antigravity-cli'];
+  const first = applyTheme(box.context, { palette: palette('first', 'First'), apps });
+  for (const { notes } of first) assert.match(notes.join(), /Restart .* once/);
+  const settings = apps.map((id) => box.read(`${{ claude: '.claude', 'antigravity-cli': '.gemini/antigravity-cli' }[id]}/settings.json`));
+
+  const other = palette('second', 'Second');
+  other.colors.accent = '#33CC99';
+  const second = applyTheme(box.context, { palette: other, apps });
+
+  for (const { notes, changes } of second) {
+    assert.deepEqual(changes.map(({ action }) => action), ['update']);
+    assert.match(notes.join(), /^Open (sessions|windows) change by themselves/);
+  }
+  assert.equal(JSON.parse(box.read('.claude/themes/huebox.json')).name, 'huebox (Second)');
+  assert.deepEqual(settings, [box.read('.claude/settings.json'), box.read('.gemini/antigravity-cli/settings.json')]);
+  assert.equal(getStatus(box.context)[0].theme, 'second');
+});
+
+test('an Antigravity plugin the user removed does not get in the way of revert', (t) => {
+  const box = sandbox(t, {
+    run: (command, [, action, name]) =>
+      action === 'install'
+        ? { status: 0, stdout: '', stderr: '' }
+        : { status: 1, stdout: '', stderr: `Error: error uninstalling plugin: plugin "${name}" is not installed` },
+  });
+  applyTo(box, 'antigravity-app');
+  assert.equal(revertFrom(box, 'antigravity-app').state, 'done');
+  assert.equal(box.exists('.huebox/state.json'), false);
 });
 
 test('LOCALAPPDATA moves where Windows Terminal is looked for', (t) => {

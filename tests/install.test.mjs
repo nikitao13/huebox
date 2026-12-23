@@ -295,13 +295,26 @@ test('an Antigravity App install or revert that stops half-way can be finished',
   assert.deepEqual(list(), []);
 });
 
-test('an older huebox refuses a record that lists installed themes', (t) => {
+test('the name of the live theme cannot be installed next to it', (t) => {
   const box = setup(t);
-  apply(box, ['opencode'], FIRST);
-  const version = () => JSON.parse(box.read('.huebox/state.json')).version;
-  assert.equal(version(), 1);
+  const [claude, codex] = install(box, ['claude', 'codex'], [palette('huebox', 'Mine')]);
+  assert.match(claude.error, /"huebox" is the name huebox uses.*Rename/);
+  assert.equal(codex.state, 'done');
+});
+
+test('a theme with the name of the live one is skipped when installing all', (t) => {
+  const box = setup(t);
+  const palettes = [palette('huebox', 'Mine'), FIRST];
+  const [result] = installThemes(box.context, { palettes, apps: ['claude'], skipRefused: true });
+  assert.deepEqual([result.state, result.themes], ['done', ['first']]);
+  assert.match(result.notes.join(), /Skipped huebox/);
+});
+
+test('OpenCode switches to an installed theme without a restart', (t) => {
+  const box = setup(t);
+  assert.match(apply(box, ['opencode'], FIRST)[0].notes.join(), /^Restart/);
   install(box, ['opencode']);
-  assert.equal(version(), 2);
+  assert.match(apply(box, ['opencode'], SECOND)[0].notes.join(), /^Open windows change by themselves/);
 });
 
 test('the huebox command installs all themes, yours included, and reports them', (t) => {
@@ -338,9 +351,9 @@ test('the huebox command explains install mistakes', (t) => {
   const box = setup(t);
   const before = box.snapshot();
   for (const [args, message] of [
-    [['install'], /--all.*--theme <name>/],
+    [['install'], /--all, or their names/],
     [['install', '--all', '--theme', 'ember'], /not both/],
-    [['install', 'fathom', '--all'], /Unknown app: fathom.*--theme fathom/],
+    [['install', 'fathom', '--all'], /not both/],
     [['install', '--theme', 'nope'], /No theme called "nope"/],
     [['install', '--palette', 'x.json'], /--palette does not work with install/],
     [['apply', '--all'], /--all does not work with apply/],

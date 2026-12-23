@@ -184,13 +184,13 @@ test('your theme applies, updates when you edit it, and stays after a revert', (
 
   assertWorks(cli(box, 'apply', 'claude', 'codex', '--theme', 'harbor-night'));
   assert.match(box.read('.codex/config.toml'), /theme = "harbor-night"/);
-  assert.equal(JSON.parse(box.read('.claude/themes/harbor-night.json')).overrides.claude, CLAWD.colors.accent);
+  assert.equal(JSON.parse(box.read('.claude/themes/huebox.json')).overrides.claude, CLAWD.colors.accent);
 
   const theme = JSON.parse(box.read(themeFile('harbor-night')));
   theme.colors.accent = '#3AA6A0';
   save(box, 'harbor-night', theme);
   assertWorks(cli(box, 'apply', 'claude', 'codex', '--theme', 'harbor-night'));
-  assert.equal(JSON.parse(box.read('.claude/themes/harbor-night.json')).overrides.claude, '#3AA6A0');
+  assert.equal(JSON.parse(box.read('.claude/themes/huebox.json')).overrides.claude, '#3AA6A0');
 
   assertWorks(cli(box, 'revert'));
   assert.deepEqual(box.snapshot(), before);
@@ -220,8 +220,8 @@ test('huebox new says where the theme is and what to do next', (t) => {
   const out = assertWorks(cli(box, 'new', 'harbor-night'));
   assert.ok(out.includes(box.at(themeFile('harbor-night'))));
   assert.match(out, /nine colors/);
-  assert.match(out, /npx @nokeeffe\/huebox preview --theme harbor-night/);
-  assert.match(out, /npx @nokeeffe\/huebox apply --theme harbor-night/);
+  assert.match(out, /huebox preview harbor-night/);
+  assert.match(out, /huebox harbor-night$/m);
 });
 
 test('huebox new can start from a theme or a palette file', (t) => {
@@ -244,8 +244,8 @@ test('huebox list shows each theme, broken ones included', (t) => {
   box.write(themeFile('broken'), '{ oops');
 
   const lines = assertWorks(cli(box, 'list')).trimEnd().split('\n');
-  // One line for each theme in name order, then where yours are.
-  assert.deepEqual(lines.slice(0, -1).map((line) => line.split(' ')[0]), sorted('broken', 'mine'));
+  // One line for each theme in name order, then what to do with them and where yours are.
+  assert.deepEqual(lines.slice(0, -3).map((line) => line.split(' ')[0]), sorted('broken', 'mine'));
   const line = (name) => lines.find((text) => text.startsWith(`${name} `));
   assert.match(line('broken'), /^broken +broken +Could not read .*broken\.json/);
   assert.match(line('clawd'), /^clawd +Clawd +built in$/);
@@ -259,7 +259,7 @@ test('the commands explain option and argument mistakes', (t) => {
   box.write('mine.json', JSON.stringify(palette('mine')));
   for (const [args, message] of [
     [['apply', '--theme'], /--theme needs a name/],
-    [['apply', '--theme', 'clawd', '--palette', 'mine.json'], /--theme or --palette, not both/],
+    [['apply', '--theme', 'clawd', '--palette', 'mine.json'], /a theme or --palette, not both/],
     [['apply', 'codex', '--theme', 'nope'], /No theme called "nope"/],
     [['apply', '--no-open'], /--no-open does not work with apply/],
     [['revert', '--theme', 'clawd'], /--theme does not work with revert/],
@@ -270,12 +270,12 @@ test('the commands explain option and argument mistakes', (t) => {
     [['new'], /new needs a name, e\.g\. huebox new harbor-night/],
     [['new', 'a', 'b'], /new takes one name/],
     [['new', 'a', '--dry-run'], /--dry-run does not work with new/],
-    [['preview', 'clawd'], /preview does not take a name.*--theme clawd/],
+    [['preview', 'codex'], /Unknown theme: codex/],
     [['preview', '--dry-run'], /--dry-run does not work with preview/],
     [['preview', '--theme', 'nope', '--no-open'], /No theme called "nope"/],
     [['preview', '--palette', 'missing.json', '--no-open'], /missing\.json: the file does not exist/],
-    [['aply', 'codex', 'extra'], /Unknown command: aply/],
-    [['constructor'], /Unknown command: constructor/],
+    [['aply', 'codex', 'extra'], /Unknown command or theme: aply/],
+    [['constructor'], /Unknown command or theme: constructor/],
   ]) {
     assertFails(cli(box, ...args), message);
   }
@@ -307,7 +307,7 @@ function readUrl(child) {
 test('huebox preview serves the theme until it is stopped', async (t) => {
   const box = sandbox(t);
   save(box, 'mine', palette('mine', 'Harbor Preview'));
-  const child = startCli(box, 'preview', '--theme', 'mine', '--no-open');
+  const child = startCli(box, 'preview', 'mine', '--no-open');
   t.after(() => child.kill());
 
   const response = await fetch(await readUrl(child));
