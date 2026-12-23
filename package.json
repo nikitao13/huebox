@@ -1,6 +1,6 @@
 {
   "name": "@nokeeffe/huebox",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Turn nine colors into one readable theme for Claude Code, OpenCode, Codex, Antigravity, the ChatGPT app, Windows Terminal and iTerm2.",
   "keywords": [
     "theme",
