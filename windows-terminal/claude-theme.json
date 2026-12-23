@@ -1,0 +1,16 @@
+{
+  "name": "Claude",
+  "window": {
+    "applicationTheme": "dark",
+    "frame": "#191919",
+    "unfocusedFrame": "#191919"
+  },
+  "tabRow": {
+    "background": "#191919",
+    "unfocusedBackground": "#191919"
+  },
+  "tab": {
+    "background": "#191919",
+    "unfocusedBackground": "#1F1F1F"
+  }
+}

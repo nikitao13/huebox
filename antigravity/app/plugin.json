@@ -1,0 +1,22 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "clawd-theme",
+  "displayName": "Clawd",
+  "description": "A warm charcoal-and-clay dark theme, matched to Claude Desktop's dark palette, with off-white text, clay accents, and syntax colors.",
+  "version": "1.0.0",
+  "logo": "assets/logo.svg",
+  "author": {
+    "name": "Nikita O'Keeffe",
+    "url": "https://github.com/nikitao13"
+  },
+  "homepage": "https://github.com/nikitao13/clawd-theme#readme",
+  "repository": "https://github.com/nikitao13/clawd-theme",
+  "license": "MIT",
+  "keywords": [
+    "theme",
+    "clawd",
+    "dark",
+    "charcoal",
+    "clay"
+  ]
+}

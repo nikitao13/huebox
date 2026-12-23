@@ -1,0 +1,39 @@
+{
+  "name": "clawd",
+  "description": "Clawd: a warm charcoal-and-clay dark theme with off-white text, clay accents, and matched syntax colors for OpenCode, Antigravity CLI, and Antigravity App.",
+  "source": "Matched to the installed Claude Desktop app (v19.56994.1.0) dark palette: surface-1 #191919, surface-2/sidebar #1F1F1F, surface-popover #303030, border #ffffff0a, text #ffffffed / #ffffff91 / #ffffff74, clay #D97757, clay-emphasized #BA5B3C; plus its syntax and git/diff token colors.",
+  "core": {
+    "canvas": "#191919",
+    "surface": "#1F1F1F",
+    "raised": "#303030",
+    "hover": "#2A2A2A",
+    "border": "#282828",
+    "text": "#EFEFEF",
+    "textSecondary": "#9C9C9C",
+    "textMuted": "#828282",
+    "accent": "#D97757",
+    "accentHover": "#BA5B3C",
+    "accentSoft": "#E59B80",
+    "accentTint": "#EFBDA9"
+  },
+  "syntax": {
+    "comment": "#818898",
+    "keyword": "#CC7BF4",
+    "function": "#70B8FF",
+    "variable": "#FBAD60",
+    "string": "#9BE963",
+    "number": "#5EEDED",
+    "type": "#FBAD60",
+    "operator": "#EAECF0",
+    "punctuation": "#D3D7DE"
+  },
+  "diff": {
+    "added": "#32D74B",
+    "removed": "#FF2C56",
+    "addedBg": "#1E3F23",
+    "removedBg": "#471D25",
+    "contextBg": "#1C1C1C",
+    "addedLineNumberBg": "#1C301F",
+    "removedLineNumberBg": "#351B20"
+  }
+}
