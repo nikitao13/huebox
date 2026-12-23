@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 
-import { contrast } from '../lib/color.mjs';
+import { contrast, mix } from '../lib/color.mjs';
 import { desktopColors } from '../lib/desktop-colors.mjs';
 import { resolvePalette } from '../lib/palette.mjs';
 
@@ -86,4 +86,17 @@ test("dim text in a user's palette is lifted until it can be read", () => {
   const colors = desktopColors(resolvePalette(input));
   assert.notEqual(colors['gray-400'], '#2A2942');
   assert.ok(contrast(colors['gray-400'], colors['gray-800']) >= 4.5);
+});
+
+test('secondary text is readable on a raised fill, and still dimmer than normal text', () => {
+  for (const file of fs.readdirSync(THEMES)) {
+    const palette = resolvePalette(read(file));
+    const colors = desktopColors(palette);
+    // The app lays its own translucent fills over the surfaces, so text can sit on something lighter than hover.
+    const raised = mix(colors['gray-800'], '#FFFFFF', 0.14);
+    assert.ok(contrast(colors['gray-200'], raised) >= 4.5, `${palette.name}: secondary text on a raised fill`);
+    const onPage = (name) => contrast(colors[name], colors['gray-900']);
+    assert.ok(onPage('gray-50') > onPage('gray-200'), `${palette.name}: secondary against normal text`);
+    assert.ok(onPage('gray-200') > onPage('gray-400'), `${palette.name}: dim against secondary text`);
+  }
 });

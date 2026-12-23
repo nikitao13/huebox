@@ -11,16 +11,16 @@ const THEME = {
       "gray-30": "#F5F5F5",
       "gray-40": "#F2F2F2",
       "gray-50": "#EFEFEF",
-      "gray-60": "#E9E9E9",
-      "gray-70": "#E4E4E4",
-      "gray-80": "#DEDEDE",
-      "gray-90": "#D8D8D8",
-      "gray-100": "#D3D3D3",
-      "gray-150": "#B7B7B7",
-      "gray-200": "#9C9C9C",
-      "gray-250": "#9A9A9A",
-      "gray-300": "#979797",
-      "gray-350": "#959595",
+      "gray-60": "#EBEBEB",
+      "gray-70": "#E7E7E7",
+      "gray-80": "#E2E2E2",
+      "gray-90": "#DEDEDE",
+      "gray-100": "#DADADA",
+      "gray-150": "#C5C5C5",
+      "gray-200": "#B1B1B1",
+      "gray-250": "#A9A9A9",
+      "gray-300": "#A2A2A2",
+      "gray-350": "#9A9A9A",
       "gray-400": "#939393",
       "gray-450": "#858585",
       "gray-500": "#777777",
@@ -105,7 +105,7 @@ const THEME = {
       "text-git-merged": "#A89AF0",
       "text-git-closed": "#F17778",
       "text-git-conflicting": "#EB8B55",
-      "text-git-draft": "#9C9C9C"
+      "text-git-draft": "#B1B1B1"
     }
   }
 };
