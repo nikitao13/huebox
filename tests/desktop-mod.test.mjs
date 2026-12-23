@@ -5,6 +5,7 @@ import path from 'node:path';
 import test from 'node:test';
 
 import { applyTheme, installThemes, revertTheme } from '../lib/themes.mjs';
+import { generateThemeFiles } from '../scripts/build-theme.mjs';
 import { palette, sandbox, writeConfigs } from './helpers.mjs';
 
 const MOD = '.claude/skills/huebox-theme';
@@ -76,7 +77,8 @@ test('a folder huebox did not make is left alone', (t) => {
   assert.equal(box.exists(PLUGIN), false);
   assert.ok(
     result.notes.includes(
-      `Left the Claude desktop app as it is: ${box.at(MOD)} already exists and huebox did not make it.`,
+      `Left the Claude desktop app as it is: ${box.at(MOD)} already holds files huebox did not add. ` +
+        'Delete that folder to let huebox add its mod there.',
     ),
   );
   revert(box);
@@ -165,7 +167,7 @@ test('a link in the mod' + "'s place is left alone, even one to an empty folder"
 
   assertThemed(box);
   assert.deepEqual(fs.readdirSync(box.at('elsewhere')), []);
-  assert.ok(result.notes.some((note) => note.endsWith('huebox did not make it.')));
+  assert.ok(result.notes.some((note) => note.includes('holds files huebox did not add')));
 });
 
 test("someone's folder in another Claude folder is left alone, though huebox has a mod on record", (t) => {
@@ -178,5 +180,76 @@ test("someone's folder in another Claude folder is left alone, though huebox has
   const result = themed(box);
 
   assert.equal(fs.existsSync(path.join(other, 'skills', 'huebox-theme', 'hooks')), false);
-  assert.ok(result.notes.some((note) => note.endsWith('huebox did not make it.')));
+  assert.ok(result.notes.some((note) => note.includes('holds files huebox did not add')));
+});
+
+// The files as docs/install-by-hand.md has someone download them.
+function installByHand(box, name) {
+  const files = generateThemeFiles(palette(name));
+  box.write(HOOKS, files['claude/desktop/hooks.json']);
+  box.write(REGISTER, files[`claude/desktop/${name}.js`].replaceAll('\n', '\r\n'));
+  box.write(PLUGIN, files['claude/desktop/plugin.json']);
+}
+
+function forgetMod(box) {
+  const state = JSON.parse(box.read('.huebox/state.json'));
+  delete state.apps.claude.mod;
+  box.write('.huebox/state.json', JSON.stringify(state));
+}
+
+test('a mod installed by hand is taken over, and revert removes it', (t) => {
+  const box = sandbox(t);
+  installByHand(box, 'byhand');
+
+  const result = themed(box);
+
+  assert.match(box.read(REGISTER), /huebox-fixture/);
+  assert.ok(!result.notes.some((note) => note.startsWith('Left the Claude desktop app')));
+  revert(box);
+  assert.equal(box.exists(MOD), false);
+});
+
+test('a mod installed by hand with something of theirs beside it is left alone', (t) => {
+  const box = sandbox(t);
+  installByHand(box, 'byhand');
+  box.write(`${MOD}/SKILL.md`, 'mine');
+
+  themed(box);
+
+  assert.match(box.read(REGISTER), /huebox-byhand/);
+});
+
+test('revert removes a mod the record has forgotten', (t) => {
+  // What an older huebox does to the record when it applies a theme over a newer one.
+  const box = sandbox(t);
+  themed(box);
+  forgetMod(box);
+
+  revert(box);
+
+  assert.equal(box.exists(MOD), false);
+});
+
+test('a file the system leaves in the folder does not keep the mod out', (t) => {
+  const box = sandbox(t);
+  themed(box);
+  box.write(`${MOD}/.DS_Store`, 'finder');
+  revert(box);
+
+  themed(box);
+
+  for (const file of FILES) assert.ok(box.exists(file), file);
+});
+
+test('revert says that open desktop chats keep the colors', (t) => {
+  const box = sandbox(t);
+  themed(box);
+  const note = 'Desktop app chats that are already open keep these colors. New ones have the app\'s own.';
+
+  assert.ok(revertTheme(box.context, { apps: ['claude'], dryRun: true })[0].notes.includes(note));
+  assert.ok(revert(box).notes.includes(note));
+
+  box.write(`${MOD}/SKILL.md`, 'mine');
+  themed(box);
+  assert.ok(!revert(box).notes.includes(note));
 });

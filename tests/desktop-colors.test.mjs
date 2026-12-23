@@ -100,3 +100,11 @@ test('secondary text is readable on a raised fill, and still dimmer than normal 
     assert.ok(onPage('gray-200') > onPage('gray-400'), `${palette.name}: dim against secondary text`);
   }
 });
+
+test("secondary text never outshines normal text, even in a user's dim palette", () => {
+  const input = read('arcade.json');
+  input.colors.text = '#8A8A8A';
+  input.overrides = { core: { textSecondary: '#808080', textMuted: '#707070' } };
+  const colors = desktopColors(resolvePalette(input));
+  assert.ok(contrast(colors['gray-50'], colors['gray-900']) >= contrast(colors['gray-200'], colors['gray-900']));
+});
