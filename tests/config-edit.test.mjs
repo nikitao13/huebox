@@ -142,3 +142,9 @@ test('removeToml undoes setToml', () => {
     assert.equal(removeToml(setToml(text, TUI, 'clawd'), TUI, { dropEmptyParent }), text);
   }
 });
+
+test('TOML where the setting is already a section is refused, not written twice', () => {
+  for (const text of ['[tui.theme]\nx = 1\n', '[[tui.theme]]\nx = 1\n', '[tui]\ntheme.x = 1\n']) {
+    assert.throws(() => setToml(text, ['tui', 'theme'], 'clawd'), /"tui.theme" is not text/, text);
+  }
+});

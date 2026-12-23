@@ -1,0 +1,250 @@
+# install by hand
+
+[`npx @nokeeffe/huebox`](../README.md) does all of this for you. these are the steps to add a theme yourself, without huebox. they install Clawd; for another theme, replace `clawd` with its name in `themes/`.
+
+> **already have a config file?** the settings shown below go *into* your existing file. add the setting next to what's there rather than replacing the file or pasting a second copy of the same section.
+
+click an app to expand its steps.
+
+<details>
+<summary><strong>Claude Code</strong> &middot; custom theme file</summary>
+
+<a id="user-content-install-claude-code"></a>
+
+### install Claude Code
+
+Claude Code themes are JSON files in `~/.claude/themes`. download Clawd:
+
+```sh
+mkdir -p ~/.claude/themes
+curl -fsSL https://raw.githubusercontent.com/nikitao13/huebox/main/claude/clawd.json \
+  -o ~/.claude/themes/clawd.json
+```
+
+on Windows in PowerShell:
+
+```powershell
+New-Item -ItemType Directory -Force "$HOME\.claude\themes" | Out-Null
+curl.exe -fsSL https://raw.githubusercontent.com/nikitao13/huebox/main/claude/clawd.json -o "$HOME\.claude\themes\clawd.json"
+```
+
+then run `/theme` inside Claude Code and select **Clawd**. if it isn't listed, restart Claude Code once. choosing it saves `"theme": "custom:clawd"` in `~/.claude/settings.json`.
+
+the theme colors the interface and diffs. its themes don't cover syntax highlighting or the terminal background.
+
+#### revert
+
+- run `/theme` and choose a built-in theme.
+- to remove Clawd completely, delete `~/.claude/themes/clawd.json`.
+
+</details>
+
+<details>
+<summary><strong>OpenCode</strong> &middot; global theme file</summary>
+
+<a id="user-content-install-opencode"></a>
+
+### install OpenCode
+
+requires OpenCode v2; v1 uses a different theme format and won't list Clawd. OpenCode themes are JSON files in your global themes folder. download Clawd:
+
+```sh
+mkdir -p ~/.config/opencode/themes
+curl -fsSL https://raw.githubusercontent.com/nikitao13/huebox/main/opencode/clawd.json \
+  -o ~/.config/opencode/themes/clawd.json
+```
+
+on Windows in PowerShell:
+
+```powershell
+New-Item -ItemType Directory -Force "$HOME\.config\opencode\themes" | Out-Null
+curl.exe -fsSL https://raw.githubusercontent.com/nikitao13/huebox/main/opencode/clawd.json -o "$HOME\.config\opencode\themes\clawd.json"
+```
+
+restart OpenCode, then run `/themes` and select **clawd**. to make it the default, set `theme.name` to `clawd` in `~/.config/opencode/cli.json`. if you've just upgraded from v1, start OpenCode once before creating that file so it can carry your old settings over:
+
+```json
+{
+  "$schema": "https://opencode.ai/v2/cli.json",
+  "theme": {
+    "name": "clawd"
+  }
+}
+```
+
+#### revert
+
+- run `/themes` and select **opencode** to return to the OpenCode default.
+- if you changed `theme.name` in `~/.config/opencode/cli.json`, set it back to `opencode` or remove the `theme` block.
+- to remove Clawd completely, delete `~/.config/opencode/themes/clawd.json`.
+
+</details>
+
+<details>
+<summary><strong>Antigravity CLI</strong> &middot; import from GitHub</summary>
+
+<a id="user-content-install-antigravity-cli"></a>
+
+### install Antigravity CLI
+
+requires Antigravity CLI v1.6.1 or later. import Clawd directly from GitHub by running this inside Antigravity CLI:
+
+```text
+/theme import https://github.com/nikitao13/huebox/blob/main/antigravity/cli/clawd.json
+```
+
+importing writes the theme to `~/.gemini/antigravity-cli/themes/clawd.json` and activates it. while it's active, Clawd also sets your terminal's background, text, and cursor colors; to keep your own, set `"paintScreen": false` in that file. use `/theme` to switch to another scheme or `/theme clawd` to come back. to make it the default, set `colorScheme` in `~/.gemini/antigravity-cli/settings.json`:
+
+```json
+{
+  "colorScheme": "clawd"
+}
+```
+
+<details>
+<summary>manual install</summary>
+
+copy `antigravity/cli/clawd.json` to `~/.gemini/antigravity-cli/themes/clawd.json`, then restart Antigravity CLI or run `/theme clawd`.
+
+</details>
+
+#### revert
+
+- run `/theme terminal` to return to Antigravity CLI's default terminal colors, or `/theme dark` to use the built-in dark scheme. running `/theme` alone opens the picker.
+- if you changed `colorScheme` in `~/.gemini/antigravity-cli/settings.json`, set it back to `terminal` or remove the line.
+- to remove Clawd completely, run `/theme delete clawd` (or delete `~/.gemini/antigravity-cli/themes/clawd.json`).
+
+</details>
+
+<details>
+<summary><strong>Antigravity App</strong> &middot; plugin from a local clone</summary>
+
+<a id="user-content-install-antigravity-app"></a>
+
+### install Antigravity App
+
+requires Antigravity App v2.42.0 or later. install the plugin from a local clone of this repository:
+
+```sh
+git clone https://github.com/nikitao13/huebox.git
+agy plugin install ./huebox/antigravity/app
+```
+
+then open **Settings → Appearance → Preset**, select **Clawd**, and click **Apply**.
+
+once the plugin is listed in the Antigravity Marketplace, you'll also be able to install it from **Plugins → Marketplace** inside the app.
+
+#### revert
+
+open **Settings → Appearance → Preset**, choose **Default** (or another built-in preset), and click **Apply**. reverting changes the preset; it does not uninstall the plugin.
+
+</details>
+
+<details>
+<summary><strong>Codex CLI</strong> &middot; custom tmTheme file</summary>
+
+<a id="user-content-install-codex-cli"></a>
+
+### install Codex CLI
+
+Codex CLI loads custom themes from `$CODEX_HOME/themes` (normally `~/.codex/themes`). download Clawd:
+
+```sh
+mkdir -p ~/.codex/themes
+curl -fsSL https://raw.githubusercontent.com/nikitao13/huebox/main/codex/clawd.tmTheme \
+  -o ~/.codex/themes/clawd.tmTheme
+```
+
+on Windows in PowerShell:
+
+```powershell
+New-Item -ItemType Directory -Force "$HOME\.codex\themes" | Out-Null
+curl.exe -fsSL https://raw.githubusercontent.com/nikitao13/huebox/main/codex/clawd.tmTheme -o "$HOME\.codex\themes\clawd.tmTheme"
+```
+
+then run `/theme` inside Codex CLI and select **clawd**. it appears in the Codex CLI picker as `clawd (custom)`. to make it the default, set `theme` in `~/.codex/config.toml`. if the file already has a `[tui]` section, add only the `theme` line to it, because a second `[tui]` makes the file invalid:
+
+```toml
+[tui]
+theme = "clawd"
+```
+
+#### revert
+
+- run `/theme` and choose a bundled theme (for example `catppuccin-mocha` or `ada`).
+- to return to the automatic default, remove `theme = "clawd"` from `[tui]` in `~/.codex/config.toml`. Codex CLI then uses Catppuccin Mocha on dark terminals and Catppuccin Latte on light terminals.
+- to remove Clawd completely, delete `~/.codex/themes/clawd.tmTheme`.
+
+</details>
+
+<details>
+<summary><strong>ChatGPT desktop app</strong> &middot; dark-only appearance import</summary>
+
+<a id="user-content-install-chatgpt-desktop-app"></a>
+
+### install ChatGPT desktop app
+
+the ChatGPT desktop app includes Codex, but it uses its own Appearance theme rather than a `.tmTheme` file. Clawd is **dark-only** here.
+
+1. open **Settings → Appearance** and switch to **Dark**.
+2. choose **Import theme** and paste the contents of [`codex/clawd-theme.txt`](../codex/clawd-theme.txt).
+3. submit the import.
+
+this themes the app chrome (background, foreground, accent, and diff colors); it doesn't set any fonts. importing also switches the app's dark code theme to **Codex**; pick another one afterwards if you prefer different syntax highlighting. the app's **Codex themes** submenu lists built-in code themes only and does not read `.tmTheme` files, so Clawd will not appear there; use the import flow above.
+
+#### revert
+
+open **Settings → Appearance** and select a built-in base preset. this replaces the custom theme and also sets the matching code theme. for manual cleanup, remove the `[desktop.appearanceDarkChromeTheme]` tables and `appearanceDarkCodeThemeId` from `~/.codex/config.toml`, then restart the app.
+
+</details>
+
+<details>
+<summary><strong>Windows Terminal</strong> &middot; color scheme fragment</summary>
+
+<a id="user-content-install-windows-terminal"></a>
+
+### install Windows Terminal
+
+Windows Terminal picks up extra color schemes from fragment files. download Clawd in PowerShell:
+
+```powershell
+New-Item -ItemType Directory -Force "$env:LOCALAPPDATA\Microsoft\Windows Terminal\Fragments\huebox" | Out-Null
+curl.exe -fsSL https://raw.githubusercontent.com/nikitao13/huebox/main/windows-terminal/clawd.json -o "$env:LOCALAPPDATA\Microsoft\Windows Terminal\Fragments\huebox\clawd.json"
+```
+
+restart Windows Terminal, then open **Settings → Defaults → Appearance → Color scheme** and choose **Clawd**. it colors every shell you open in Windows Terminal. a profile that has its own color scheme keeps it.
+
+`huebox apply windows-terminal` does the same: it adds the fragment file and sets `profiles.defaults.colorScheme` to `Clawd` in `settings.json`.
+
+#### revert
+
+- open **Settings → Defaults → Appearance → Color scheme** and choose the scheme you had before.
+- to remove Clawd completely, delete `%LOCALAPPDATA%\Microsoft\Windows Terminal\Fragments\huebox\clawd.json`.
+
+</details>
+
+<details>
+<summary><strong>iTerm2</strong> &middot; dynamic profile</summary>
+
+<a id="user-content-install-iterm2"></a>
+
+### install iTerm2
+
+iTerm2 loads extra profiles from its `DynamicProfiles` folder. download Clawd:
+
+```sh
+mkdir -p ~/Library/Application\ Support/iTerm2/DynamicProfiles
+curl -fsSL https://raw.githubusercontent.com/nikitao13/huebox/main/iterm2/clawd.json \
+  -o ~/Library/Application\ Support/iTerm2/DynamicProfiles/huebox.json
+```
+
+then pick it once: open **Settings → Profiles**, select **Clawd**, and choose **Other Actions → Set as Default**. the profile only sets colors; other settings, such as the font, come from your default profile.
+
+`huebox apply iterm2` adds the same file. later huebox themes update that profile, so you don't have to pick it again.
+
+#### revert
+
+- open **Settings → Profiles**, select the profile you used before, and choose **Other Actions → Set as Default**.
+- to remove Clawd completely, delete `~/Library/Application Support/iTerm2/DynamicProfiles/huebox.json`.
+
+</details>
