@@ -1,0 +1,21 @@
+name: branch-name
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  branch-name:
+    runs-on: ubuntu-latest
+    steps:
+      - name: check the branch name
+        env:
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          # dependabot names its own branches; everything else needs a type prefix
+          if ! printf '%s\n' "$BRANCH" | grep -Eq '^(feat|fix|chore|docs|refactor|test|release)/[a-z0-9][a-z0-9._-]*$|^dependabot/'; then
+            echo "::error::branch '$BRANCH' must be <type>/<lowercase-name> with type feat, fix, chore, docs, refactor, test or release"
+            exit 1
+          fi
