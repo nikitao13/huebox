@@ -461,3 +461,22 @@ test('the build warns unless it is only checking or told to be quiet', (t) => {
   assert.equal(build('--quiet').stderr, '');
   assert.doesNotMatch(build('--check').stderr, /Hard to read/);
 });
+
+test('text in a palette cannot carry control characters', () => {
+  const sets = {
+    'palette.displayName': (input, text) => (input.displayName = text),
+    'palette.description': (input, text) => (input.description = text),
+    'palette.plugin.version': (input, text) => (input.plugin = { version: text }),
+    'palette.plugin.author.name': (input, text) => (input.plugin = { author: { name: text } }),
+    'palette.plugin.author.url': (input, text) => (input.plugin = { author: { name: 'a', url: text } }),
+    'palette.plugin.tags': (input, text) => (input.plugin = { tags: [text] }),
+  };
+  for (const [path, set] of Object.entries(sets)) {
+    for (const character of ['\u001b', '\u0007', '\n', '\u007f', '\u009b']) {
+      const input = nord();
+      set(input, `before${character}after`);
+      assert.throws(() => resolvePalette(input), { message: new RegExp(`${path}.*control characters`) }, path);
+    }
+  }
+  assert.equal(resolvePalette({ ...nord(), displayName: 'Café ☕ 夜' }).displayName, 'Café ☕ 夜');
+});

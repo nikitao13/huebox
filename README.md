@@ -180,6 +180,8 @@ you can also add these, all optional:
 - `description`: shown on the Antigravity App plugin.
 - `plugin`: `version`, `author`, `homepage`, `repository`, `license` and `tags` for that plugin.
 
+text in these cannot contain control characters, line breaks included.
+
 ## work on huebox itself
 
 see [docs/developing.md](docs/developing.md) for the build, the tests and what is where.

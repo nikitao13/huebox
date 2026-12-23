@@ -188,3 +188,26 @@ test('new does not take the name huebox itself uses', (t) => {
 test('a lone -- is skipped', () => {
   assert.equal(parseArgs(['--', 'fathom']).command, 'fathom');
 });
+
+test('control characters from a theme file never reach the terminal', (t) => {
+  const box = sandbox(t, { env: { NO_COLOR: '1' } });
+  const colors = palette().colors;
+  const hostile = '\u001b]0;title\u0007';
+  const themes = {
+    'evil-name': JSON.stringify({ name: 'evil-name', displayName: hostile, colors }),
+    'evil-key': JSON.stringify({ name: 'evil-key', colors, [hostile]: 1 }),
+    'evil-json': `{"a": ${hostile}`,
+  };
+  // Windows does not allow these in a file name.
+  if (process.platform !== 'win32') themes[`evil-file${hostile}`] = '{}';
+  for (const [name, text] of Object.entries(themes)) box.write(`.huebox/themes/${name}.json`, text);
+
+  const runs = [['list'], ['install', '--all', 'codex']];
+  for (const name of Object.keys(themes)) {
+    runs.push(['apply', '--palette', box.at(`.huebox/themes/${name}.json`), 'codex']);
+  }
+  for (const args of runs) {
+    const { stdout, stderr } = cli(box, ...args);
+    assert.doesNotMatch(stdout + stderr, /[\u0000-\u0008\u000b-\u001f\u007f-\u009f]/, args.join(' '));
+  }
+});

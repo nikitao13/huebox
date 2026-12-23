@@ -340,3 +340,16 @@ test('huebox preview shows the command that applies a palette file', async (t) =
   assert.match(page, /From A File/);
   assert.ok(page.includes(`apply --palette &quot;${box.at('my theme.json')}&quot;`));
 });
+
+test('huebox preview does not put an unsafe file name into the command it suggests', async (t) => {
+  // Each of these still does something inside double quotes, in one shell or another.
+  for (const file of ['theme$(id).json', 'theme`id`.json', '%PATH%.json', 'theme!1.json', 'my “theme”.json']) {
+    const box = sandbox(t);
+    box.write(file, JSON.stringify(palette('mine', 'From A File')));
+    const child = startCli(box, 'preview', '--palette', box.at(file), '--no-open');
+    t.after(() => child.kill());
+
+    const page = await (await fetch(await readUrl(child))).text();
+    assert.match(page, /apply --palette &lt;your file&gt;</, file);
+  }
+});

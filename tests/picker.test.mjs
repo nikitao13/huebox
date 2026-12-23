@@ -106,8 +106,10 @@ test('it fits in any window, and the chosen theme is always in view', () => {
 });
 
 test('a display name cannot move the cursor or break the layout', () => {
-  const input = { ...palette('odd'), displayName: `Odd\x1b[2J\n\x07${'long '.repeat(40)}` };
-  const odd = { name: 'odd', colors: input.colors, palette: resolvePalette(input) };
+  const input = palette('odd');
+  // Set after validation, which refuses such a name: the list guards itself too.
+  const displayName = `Odd\x1b[2J\n\x07${'long '.repeat(40)}`;
+  const odd = { name: 'odd', colors: input.colors, palette: { ...resolvePalette(input), displayName } };
   const { output, text } = render({ themes: [odd], columns: 80, rows: 24 });
   assert.doesNotMatch(output, /\x1b\[2J|\n|\x07/);
   assert.match(text, /› Odd/);
