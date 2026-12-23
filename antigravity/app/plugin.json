@@ -5,6 +5,11 @@
   "description": "A warm charcoal-and-clay dark theme, matched to Claude Desktop's dark palette, with off-white text, clay accents, and syntax colors.",
   "version": "1.0.0",
   "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Preview the Clawd theme palette",
+    "Show the Clawd syntax colors",
+    "Open Appearance settings to apply Clawd"
+  ],
   "author": {
     "name": "Nikita O'Keeffe",
     "url": "https://github.com/nikitao13"
