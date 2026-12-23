@@ -34,7 +34,7 @@ the theme colors the interface and diffs. its themes don't cover syntax highligh
 
 #### the Claude desktop app
 
-the Code tab of the desktop app doesn't read theme files, so a small mod colors it instead. it needs Claude Code 2.1.319 or later in the app. put its three files in `~/.claude/skills/huebox-theme`:
+the Code tab of the desktop app doesn't read theme files, so a small mod colors it instead. it needs Claude Code 2.1.324 or later in the app. put its three files in `~/.claude/skills/huebox-theme`:
 
 ```sh
 mod=~/.claude/skills/huebox-theme
@@ -62,7 +62,7 @@ then open a new session in the app's Code tab.
 
 - run `/theme` and choose a built-in theme.
 - to remove Clawd completely, delete `~/.claude/themes/clawd.json`.
-- to give the desktop app its own look back, delete the `~/.claude/skills/huebox-theme` folder. chats already open keep the colors; new ones have the app's own.
+- to give the desktop app its own look back, delete the `~/.claude/skills/huebox-theme` folder. chats already open keep the colors; new ones have the app's own. if a new chat still has them, open **Settings** from the Code tab, search for `code appearance` and select **Remove colors**.
 
 </details>
 
