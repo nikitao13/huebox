@@ -51,7 +51,7 @@ const THEME = {
       "role-accent-800": "#463029",
       "role-accent-850": "#372924",
       "role-accent-fill": "#D97757",
-      "role-accent-fill-hover": "#B9684E",
+      "role-accent-fill-hover": "#BF6B50",
       "role-accent-on": "#191919",
       "role-danger-100": "#FFD1CF",
       "role-danger-250": "#F79190",

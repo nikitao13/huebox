@@ -69,13 +69,23 @@ test('text is readable in every built-in theme and in 200 random dark ones', () 
     const colors = desktopColors(palette);
     const readable = (first, second, ratio) =>
       assert.ok(contrast(colors[first], colors[second]) >= ratio, `${palette.name}: ${first} on ${second}`);
-    for (const text of ['gray-50', 'gray-200', 'gray-400']) {
+    const git = ['added', 'removed', 'modified', 'merged', 'closed', 'conflicting', 'draft'];
+    // Everything the app writes with, on every surface it can sit on: the page, sidebar, cards and hovered rows.
+    const texts = [
+      'gray-50',
+      'gray-200',
+      'gray-400',
+      ...git.map((name) => `text-git-${name}`),
+      ...['accent', 'danger', 'success', 'warning', 'pro'].map((role) => `role-${role}-fill`),
+    ];
+    for (const text of texts) {
       for (const surface of ['gray-900', 'gray-850', 'gray-830', 'gray-800']) readable(text, surface, 4.5);
     }
     for (const role of ['accent', 'danger', 'success', 'warning', 'pro']) {
       readable(`role-${role}-on`, `role-${role}-fill`, 4.5);
-      readable(`role-${role}-on`, `role-${role}-fill-hover`, 3);
-      readable(`role-${role}-fill`, 'gray-900', 4.5);
+      readable(`role-${role}-on`, `role-${role}-fill-hover`, 4.5);
+      // Hovering a button has to show.
+      assert.notEqual(colors[`role-${role}-fill-hover`], colors[`role-${role}-fill`], `${palette.name}: ${role} hover`);
     }
   }
 });
