@@ -21,7 +21,7 @@
 
 ---
 
-Clawd is matched to Claude Desktop's dark palette: neutral charcoal surfaces, off-white text, a clay accent, and syntax colors that stay readable without shouting.
+Clawd is the default theme, matched to Claude Desktop's dark palette: neutral charcoal surfaces, off-white text, a clay accent, and syntax colors that stay readable without shouting. Every theme file is generated from [`palette.json`](palette.json) — [make it your own](#make-it-your-own) by editing the palette and rebuilding.
 
 ## Install
 
@@ -181,7 +181,7 @@ Open **Settings → Appearance**, select a built-in base preset (or the **Defaul
 
 ## Palette
 
-`palette.json` is the source of truth for every platform.
+`palette.json` is the source of truth for every platform. These swatches show the default Clawd palette.
 
 <p align="center"><sub>Core</sub></p>
 
@@ -195,6 +195,37 @@ Open **Settings → Appearance**, select a built-in base preset (or the **Defaul
   <img src="assets/syntax.svg" width="840" alt="Clawd syntax colors: Keywords #CC7BF4, Functions #70B8FF, Variables and types #FBAD60, Strings #9BE963, Numbers #5EEDED, Comments #818898, Additions #32D74B, Removals #FF2C56">
 </p>
 
+## Make it your own
+
+Clawd is the default theme in this repository, but everything is generated from `palette.json`. Fork the repo, change the palette, and rebuild to create your own theme for the same platforms.
+
+Requires Node.js 18 or newer.
+
+1. **Fork and clone** this repository.
+2. **Edit [`palette.json`](palette.json):**
+   - `name` — lowercase slug used in file names, picker IDs, and commands (for example `midnight-owl`).
+   - `displayName` — label shown in theme pickers and plugin listings.
+   - `description` — description shown on the Antigravity App plugin.
+   - `core`, `ui`, `alpha`, `syntax`, and `diff` — the main colors shared across every platform.
+   - `opencode.hueExtras` — extra shade values used by the OpenCode theme ramps.
+   - `plugin` — version, author, links, license, and tags for the Antigravity App plugin.
+3. **Regenerate every theme file** (and the README swatch strips):
+
+   ```sh
+   npm run build
+   ```
+
+4. **Check and test:**
+
+   ```sh
+   npm run check
+   npm test
+   ```
+
+5. **Install your theme** using the same steps as Clawd, replacing `clawd` with your `name` (for example `opencode/<name>.json` and `~/.config/opencode/themes/<name>.json`).
+
+The build script rewrites the OpenCode, Antigravity CLI, Antigravity App, Codex CLI, and ChatGPT desktop app themes, updates `antigravity/app/plugin.json` and the palette swatches, and tracks its outputs in `.theme-manifest.json`. If you rename the theme, files generated under the previous name are removed automatically. Use `node scripts/build-theme.mjs --palette <path> --out <dir>` to build from a different palette into another folder.
+
 ## Repository layout
 
 ```text
@@ -206,7 +237,11 @@ codex/clawd-theme.txt          ChatGPT desktop app share theme
 assets/logo.svg                Clawd logo
 assets/palette.svg             Core palette swatch strip
 assets/syntax.svg              Syntax color swatch strip
-palette.json                   Source palette
+palette.json                   Source palette (edit this)
+scripts/build-theme.mjs        Theme generator
+tests/build-theme.test.mjs     Generator tests
+package.json                   Build and test scripts
+.theme-manifest.json           Files owned by the generator
 ```
 
 To validate the Antigravity App plugin locally:

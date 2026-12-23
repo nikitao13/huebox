@@ -1,0 +1,13 @@
+{
+  "generatedBy": "scripts/build-theme.mjs",
+  "files": [
+    "antigravity/app/plugin.json",
+    "antigravity/app/themes/clawd-dark.json",
+    "antigravity/cli/clawd.json",
+    "assets/palette.svg",
+    "assets/syntax.svg",
+    "codex/clawd-theme.txt",
+    "codex/clawd.tmTheme",
+    "opencode/clawd.json"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "clawd-theme",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "node scripts/build-theme.mjs",
+    "check": "node scripts/build-theme.mjs --check",
+    "test": "node --test tests/build-theme.test.mjs"
+  }
+}

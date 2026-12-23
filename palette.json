@@ -1,13 +1,16 @@
 {
   "name": "clawd",
-  "description": "Clawd: a warm charcoal-and-clay dark theme with off-white text, clay accents, and matched syntax colors for OpenCode, Antigravity CLI, and Antigravity App.",
+  "displayName": "Clawd",
+  "description": "A warm charcoal-and-clay dark theme, matched to Claude Desktop's dark palette, with off-white text, clay accents, and syntax colors.",
   "source": "Matched to the installed Claude Desktop app (v19.56994.1.0) dark palette: surface-1 #191919, surface-2/sidebar #1F1F1F, surface-popover #303030, border #ffffff0a, text #ffffffed / #ffffff91 / #ffffff74, clay #D97757, clay-emphasized #BA5B3C; plus its syntax and git/diff token colors.",
   "core": {
     "canvas": "#191919",
     "surface": "#1F1F1F",
     "raised": "#303030",
+    "card": "#252525",
     "hover": "#2A2A2A",
     "border": "#282828",
+    "lineNumber": "#696969",
     "text": "#EFEFEF",
     "textSecondary": "#9C9C9C",
     "textMuted": "#828282",
@@ -15,6 +18,22 @@
     "accentHover": "#BA5B3C",
     "accentSoft": "#E59B80",
     "accentTint": "#EFBDA9"
+  },
+  "ui": {
+    "link": "#9DC8F7",
+    "success": "#53C556",
+    "warning": "#E49C06",
+    "error": "#F17778",
+    "info": "#6AABF1",
+    "destructive": "#EC4647",
+    "search": "#303030",
+    "searchActive": "#3B3B3B"
+  },
+  "alpha": {
+    "border": "#ffffff0a",
+    "cardBorder": "#ffffff14",
+    "borderStrong": "#ffffff1a",
+    "cardBorderStrong": "#ffffff26"
   },
   "syntax": {
     "comment": "#818898",
@@ -25,15 +44,91 @@
     "number": "#5EEDED",
     "type": "#FBAD60",
     "operator": "#EAECF0",
-    "punctuation": "#D3D7DE"
+    "punctuation": "#D3D7DE",
+    "tag": "#F47B85",
+    "attrName": "#F0757F",
+    "regex": "#96E35F"
   },
   "diff": {
     "added": "#32D74B",
     "removed": "#FF2C56",
     "addedBg": "#1E3F23",
     "removedBg": "#471D25",
+    "context": "#A6A6A6",
     "contextBg": "#1C1C1C",
     "addedLineNumberBg": "#1C301F",
     "removedLineNumberBg": "#351B20"
+  },
+  "opencode": {
+    "hueExtras": {
+      "gray500": "#404040",
+      "accent100": "#F7DCD1",
+      "accent600": "#59342A",
+      "accent700": "#3F2A23",
+      "accent800": "#30221D",
+      "accent900": "#201815",
+      "red100": "#FBD4D4",
+      "red200": "#F7A7A7",
+      "red500": "#C83839",
+      "red600": "#601314",
+      "red700": "#470F10",
+      "red800": "#2E0A0B",
+      "red900": "#1A0D0B",
+      "yellow100": "#F9DCA4",
+      "yellow200": "#FBB315",
+      "yellow400": "#BF8004",
+      "yellow500": "#9B6503",
+      "yellow600": "#563301",
+      "yellow700": "#331D00",
+      "yellow800": "#201304",
+      "yellow900": "#130F09",
+      "green100": "#CAECC8",
+      "green200": "#90DA8E",
+      "green400": "#0AAC23",
+      "green500": "#008A17",
+      "green600": "#123B13",
+      "green700": "#142A13",
+      "green800": "#0F140E",
+      "green900": "#0C0E0C",
+      "cyan100": "#BFEEE5",
+      "cyan200": "#77DDC7",
+      "cyan300": "#2BC6A5",
+      "cyan400": "#00A888",
+      "cyan500": "#008670",
+      "cyan600": "#023632",
+      "cyan700": "#012825",
+      "cyan800": "#081413",
+      "cyan900": "#0B0E0E",
+      "blue100": "#CCE3FD",
+      "blue400": "#338CED",
+      "blue500": "#257DE0",
+      "blue600": "#063167",
+      "blue700": "#02244E",
+      "blue800": "#071423",
+      "blue900": "#0A0E12",
+      "purple100": "#E4DEFF",
+      "purple200": "#C6BDFA",
+      "purple300": "#A89AF0",
+      "purple400": "#8873E9",
+      "purple500": "#6A4CE2",
+      "purple600": "#2E1D6B",
+      "purple700": "#221551",
+      "purple800": "#110E26",
+      "purple900": "#0D0C14"
+    }
+  },
+  "plugin": {
+    "version": "1.0.0",
+    "author": {
+      "name": "Nikita O'Keeffe",
+      "url": "https://github.com/nikitao13"
+    },
+    "homepage": "https://github.com/nikitao13/clawd-theme#readme",
+    "repository": "https://github.com/nikitao13/clawd-theme",
+    "license": "MIT",
+    "tags": [
+      "charcoal",
+      "clay"
+    ]
   }
 }
