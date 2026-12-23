@@ -1,0 +1,25 @@
+name: pr-title
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  pr-title:
+    runs-on: ubuntu-latest
+    steps:
+      - name: check the PR title
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          if ! printf '%s\n' "$TITLE" | grep -Eq '^(feat|fix|chore|docs|refactor|test|release)(\([a-z0-9][a-z0-9._/-]*\))?: [a-z0-9]'; then
+            echo "::error::PR title '$TITLE' must be <type>(<optional-scope>): <lowercase summary> with type feat, fix, chore, docs, refactor, test or release"
+            exit 1
+          fi
+          if printf '%s\n' "$TITLE" | grep -Eq '\.$'; then
+            echo "::error::PR title must not end with a period"
+            exit 1
+          fi

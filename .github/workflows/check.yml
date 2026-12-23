@@ -27,19 +27,26 @@ jobs:
       # npx installs the package first, so it has to pack cleanly
       - run: npm pack --dry-run
 
-  # a push to main with a new version in package.json is tagged and gets a GitHub release
+  # a push to main with a new version in package.json is published to npm, tagged and gets a GitHub release
   release:
     needs: check
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      # trusted publishing to npm over OIDC, no npm token
+      id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           # the tags and commits since the last release
           fetch-depth: 0
-      - name: release a new version
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 26
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - name: publish and release a new version
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -49,11 +56,16 @@ jobs:
             echo "$tag is already released."
             exit 0
           fi
+          if npm view "@nokeeffe/huebox@$version" version > /dev/null 2>&1; then
+            echo "@nokeeffe/huebox@$version is already published to npm."
+          else
+            npm publish
+          fi
           previous=$(git describe --tags --abbrev=0 --match 'v*' 2> /dev/null || true)
           {
             echo "\`npx @nokeeffe/huebox@$version\`"
             echo
-            git log --reverse --no-merges --invert-grep --grep='^release ' --format='- %s' ${previous:+"$previous.."}HEAD
+            git log --reverse --no-merges --invert-grep --grep='^release[: ]' --format='- %s' ${previous:+"$previous.."}HEAD
             if [ -n "$previous" ]; then
               echo
               echo "[all changes since $previous](https://github.com/$GITHUB_REPOSITORY/compare/$previous...$tag)"
