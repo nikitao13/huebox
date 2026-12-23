@@ -653,8 +653,10 @@ test('Claude Code and Antigravity CLI keep one theme file, so open windows follo
   other.colors.accent = '#33CC99';
   const second = applyTheme(box.context, { palette: other, apps });
 
-  for (const { notes, changes } of second) {
-    assert.deepEqual(changes.map(({ action }) => action), ['update']);
+  for (const { id, notes, changes } of second) {
+    // Claude Code has a second file to rewrite: the colors in its desktop mod.
+    const updates = id === 'claude' ? ['update', 'update'] : ['update'];
+    assert.deepEqual(changes.map(({ action }) => action), updates);
     assert.match(notes.join(), /^Open (sessions|windows) change by themselves/);
   }
   assert.equal(JSON.parse(box.read('.claude/themes/huebox.json')).name, 'huebox (Second)');
