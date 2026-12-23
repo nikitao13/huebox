@@ -1,0 +1,31 @@
+#!/bin/sh
+# fast local feedback only: the GitHub ruleset and required checks are what enforce the rules.
+# install once per clone with: npm run hooks:install
+
+pattern='^dependabot/|^(feat|fix|chore|docs|refactor|test|release)/[a-z0-9][a-z0-9._-]*$'
+zero='0000000000000000000000000000000000000000'
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ -z "$remote_ref" ] && continue
+
+  case "$remote_ref" in
+    refs/heads/main)
+      echo "huebox: pushing to main is blocked. push a branch and open a PR instead." >&2
+      exit 1
+      ;;
+    refs/heads/*)
+      # deleting a remote branch is fine
+      if [ "$local_sha" = "$zero" ]; then
+        continue
+      fi
+      branch=${remote_ref#refs/heads/}
+      if ! printf '%s\n' "$branch" | grep -Eq "$pattern"; then
+        echo "huebox: branch '$branch' must be <type>/<lowercase-name> with type feat, fix, chore, docs, refactor, test or release." >&2
+        echo "huebox: rename it with: git branch -m <new-name>" >&2
+        exit 1
+      fi
+      ;;
+  esac
+done
+
+exit 0
