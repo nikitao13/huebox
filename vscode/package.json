@@ -1,0 +1,30 @@
+{
+  "name": "huebox-theme",
+  "displayName": "huebox",
+  "description": "Colors the editor and its terminal with the theme huebox applied.",
+  "version": "1.0.0",
+  "publisher": "nokeeffe",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.70.0"
+  },
+  "categories": [
+    "Themes"
+  ],
+  "contributes": {
+    "themes": [
+      {
+        "id": "huebox",
+        "label": "huebox",
+        "uiTheme": "vs-dark",
+        "path": "./themes/huebox-color-theme.json",
+        "_watch": true
+      }
+    ]
+  },
+  "__metadata": {
+    "installedTimestamp": 1,
+    "pinned": true,
+    "isMachineScoped": true
+  }
+}

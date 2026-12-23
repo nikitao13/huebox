@@ -1,7 +1,7 @@
 {
   "name": "@nokeeffe/huebox",
   "version": "0.5.0",
-  "description": "One theme for all your terminals and AI coding apps: Claude Code, OpenCode, Codex, Antigravity, ChatGPT, Windows Terminal and iTerm2.",
+  "description": "One theme for all your terminals, code editors and AI coding apps: Claude Code, OpenCode, Codex, Antigravity, ChatGPT, VS Code, Cursor, Windsurf, Windows Terminal, iTerm2 and PowerShell.",
   "keywords": [
     "theme",
     "color-scheme",
@@ -11,6 +11,10 @@
     "codex",
     "antigravity",
     "chatgpt",
+    "vscode",
+    "cursor",
+    "windsurf",
+    "powershell",
     "windows-terminal",
     "iterm2"
   ],
@@ -47,7 +51,7 @@
     "build": "node scripts/build-theme.mjs && node scripts/build-gallery.mjs",
     "check": "node scripts/build-theme.mjs --check && node scripts/build-gallery.mjs --check",
     "hooks:install": "node scripts/install-hooks.mjs",
-    "test": "node --test tests/build-theme.test.mjs tests/desktop-colors.test.mjs tests/palette.test.mjs tests/config-edit.test.mjs tests/apply.test.mjs tests/desktop-mod.test.mjs tests/install.test.mjs tests/readme.test.mjs tests/library.test.mjs tests/themes.test.mjs tests/preview.test.mjs tests/recovery.test.mjs tests/cli.test.mjs tests/picker.test.mjs",
+    "test": "node --test tests/build-theme.test.mjs tests/desktop-colors.test.mjs tests/palette.test.mjs tests/config-edit.test.mjs tests/apply.test.mjs tests/desktop-mod.test.mjs tests/install.test.mjs tests/readme.test.mjs tests/library.test.mjs tests/themes.test.mjs tests/preview.test.mjs tests/recovery.test.mjs tests/cli.test.mjs tests/picker.test.mjs tests/vscode.test.mjs tests/powershell.test.mjs tests/studio.test.mjs tests/studio-page.test.mjs",
     "prepublishOnly": "npm run check && npm test"
   }
 }

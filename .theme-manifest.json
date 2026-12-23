@@ -14,6 +14,9 @@
     "codex/clawd.tmTheme",
     "iterm2/clawd.json",
     "opencode/clawd.json",
+    "powershell/clawd.ps1",
+    "vscode/clawd-color-theme.json",
+    "vscode/package.json",
     "windows-terminal/clawd.json"
   ]
 }

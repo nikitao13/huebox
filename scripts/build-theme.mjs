@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { mix } from '../lib/color.mjs';
 import { desktopColors } from '../lib/desktop-colors.mjs';
 import { findContrastWarnings, formatContrastWarnings, resolvePalette } from '../lib/palette.mjs';
+import { buildColorTheme, EXTENSION_PACKAGE } from '../lib/vscode-theme.mjs';
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(SCRIPT_DIR, '..');
@@ -887,6 +888,67 @@ export function register(on) {
 `;
 }
 
+// The roles of the line you type, as [key of PSReadLine, color].
+function powerShellRoles({ core: c, ui, syntax: s }) {
+  return [
+    ['Command', s.function],
+    ['Comment', s.comment],
+    ['ContinuationPrompt', c.textSecondary],
+    ['Default', c.text],
+    ['Emphasis', c.accent],
+    ['Error', ui.error],
+    ['Keyword', s.keyword],
+    ['Member', s.variable],
+    ['Number', s.number],
+    ['Operator', s.operator],
+    ['Parameter', c.textSecondary],
+    ['String', s.string],
+    ['Type', s.type],
+    ['Variable', s.variable],
+  ];
+}
+
+/*
+ * A script that sets the colors of PSReadLine, to run on its own or from a profile, in Windows PowerShell
+ * 5.1 and later. Only colors of the theme go into it: its text could break out of a comment or a string.
+ */
+function buildPowerShellColors(palette) {
+  const { core, shades } = palette;
+  const quoted = (hex) => `'${hex}'`;
+  const rgb = (hex) => [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16)).join(';');
+  // Backgrounds are written as escape sequences. Windows PowerShell has no `e, so the character is named.
+  const escape = (codes) => `"$([char]27)[${codes}m"`;
+  const colors = [
+    ...powerShellRoles(palette).map(([key, hex]) => [key, quoted(hex)]),
+    ['Selection', escape(`38;2;${rgb(core.text)};48;2;${rgb(shades.accent600)}`)],
+  ].sort(([a], [b]) => a.localeCompare(b));
+  const suggestions = [
+    ['InlinePrediction', quoted(core.textMuted)],
+    ['ListPrediction', quoted(core.accent)],
+    ['ListPredictionSelected', escape(`48;2;${rgb(shades.accent600)}`)],
+  ];
+  return [
+    '# Colors for the line you type in PowerShell, by huebox (https://github.com/nikitao13/huebox).',
+    'if (Get-Module -Name PSReadLine) {',
+    '    try {',
+    '        Set-PSReadLineOption -Colors @{',
+    ...colors.map(([key, color]) => `            ${key.padEnd(18)} = ${color}`),
+    '        }',
+    '        # Suggestions, in versions of PSReadLine that have them.',
+    '        & {',
+    '            $options = Get-PSReadLineOption',
+    ...suggestions.flatMap(([key, color]) => [
+      `            if ($options.PSObject.Properties['${key}Color']) {`,
+      `                Set-PSReadLineOption -Colors @{ ${key} = ${color} }`,
+      '            }',
+    ]),
+    '        }',
+    '    } catch { }',
+    '}',
+    '',
+  ].join('\n');
+}
+
 export function generateThemeFiles(input) {
   const palette = resolvePalette(input);
   const slug = palette.name;
@@ -903,6 +965,9 @@ export function generateThemeFiles(input) {
     [`codex/${slug}-theme.txt`]: buildChatGptShareTheme(palette),
     [`windows-terminal/${slug}.json`]: jsonFile(buildWindowsTerminalFragment(palette, input.colors)),
     [`iterm2/${slug}.json`]: jsonFile(buildItermProfile(palette, input.colors)),
+    [`vscode/${slug}-color-theme.json`]: jsonFile(buildColorTheme(palette, terminalColors(palette, input.colors))),
+    'vscode/package.json': jsonFile(EXTENSION_PACKAGE),
+    [`powershell/${slug}.ps1`]: buildPowerShellColors(palette),
     'assets/palette.svg': buildPaletteSvg(palette),
     'assets/syntax.svg': buildSyntaxSvg(palette),
   };

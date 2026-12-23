@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { test } from 'node:test';
 
+import { APP_NAMES } from '../lib/apps.mjs';
 import { findContrastWarnings, resolvePalette } from '../lib/palette.mjs';
 import { generateThemeFiles } from '../scripts/build-theme.mjs';
 
@@ -26,6 +27,14 @@ test('the README overrides example builds on top of the example palette', () => 
   const palette = { ...jsonBlockAfter('harbor-night.json'), ...jsonBlockAfter('### overrides') };
   assert.ok(palette.overrides);
   assert.doesNotThrow(() => generateThemeFiles(palette));
+});
+
+test('the README apps table has every name an app can be called by', () => {
+  const table = readme.slice(readme.indexOf('\n## apps'), readme.indexOf('\n## commands'));
+  const rows = table.split('\n').filter((line) => line.startsWith('| '));
+  for (const name of APP_NAMES.filter((name) => name !== 'antigravity')) {
+    assert.ok(rows.some((row) => row.includes(`| \`${name}\` |`)), `the apps table has no row for ${name}`);
+  }
 });
 
 test('the README names every built-in theme beside the gallery', () => {
