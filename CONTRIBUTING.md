@@ -8,11 +8,15 @@ thanks for helping. this repo is small; these rules keep `main` releasable.
 2. make your change
 3. run `npm run check`, `npm test` and `npm pack --dry-run`
 4. open a pull request and fill in the template
-5. `main` is squash-merged only, so keep the PR title lowercase like the commit history; it becomes the squash commit subject
+5. `main` is squash-merged only, so the PR title becomes the squash commit subject. title it `<type>(<optional-scope>): <lowercase summary>`, for example `fix(windows-terminal): keep existing defaults`; the `pr-title` check enforces this
 
 ## branch names
 
 `<type>/<name>`, lowercase, where `<type>` is `feat`, `fix`, `chore`, `docs`, `refactor`, `test` or `release` (for example `feat/new-theme`). `dependabot/*` branches are exempt. the `branch-name` check enforces this on pull requests.
+
+## PR titles
+
+`<type>(<optional-scope>): <lowercase summary>` with the same type list, lowercase, no trailing period (for example `feat(themes): add a new built-in theme`). the `pr-title` check enforces this; Dependabot is configured to use `chore(deps): ...`.
 
 ## local hooks
 
@@ -24,4 +28,4 @@ palettes live in `themes/`. after changing a palette or the generator, run `npm 
 
 ## releases
 
-maintainers bump `version` in `package.json` in a PR. when it lands on `main`, the `check` workflow tags `v<version>` and creates the GitHub release. publishing to npm is `npm publish` from `main`, which runs `npm run check && npm test` via `prepublishOnly`.
+maintainers bump `version` in `package.json` in a PR. when it lands on `main`, the `check` workflow publishes `@nokeeffe/huebox@<version>` to npm using trusted publishing (OIDC, no npm token), then tags `v<version>` and creates the GitHub release. if the tag already exists the job skips; if the version is already on npm it skips only the publish step.
