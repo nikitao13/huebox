@@ -29,7 +29,7 @@ huebox is a tiny theme factory: you pick nine colors, and it generates every sup
 with [Node.js](https://nodejs.org) 18 or newer, one command themes every supported app it finds:
 
 ```sh
-npx huebox apply
+npx @nokeeffe/huebox apply
 ```
 
 | command | what it does |
@@ -41,7 +41,7 @@ npx huebox apply
 | `huebox revert` | puts everything back |
 | `huebox revert <app>` | puts just that app back |
 
-type `npx huebox` wherever the table says `huebox`. for `<app>`, use one or more of these names, separated by spaces:
+type `npx @nokeeffe/huebox` wherever the table says `huebox`. for `<app>`, use one or more of these names, separated by spaces:
 
 | name | app |
 | --- | --- |
@@ -295,7 +295,7 @@ write a palette file with nine colors. you don't need to fork anything. save thi
 then apply it:
 
 ```sh
-npx huebox apply --palette my-theme.json
+npx @nokeeffe/huebox apply --palette my-theme.json
 ```
 
 huebox works out all the other colors from these nine, and keeps the ones you type exactly as you typed them. if a color you typed is hard to read, it tells you which one and where. add `--dry-run` to see those warnings without changing anything.
