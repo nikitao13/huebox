@@ -416,7 +416,15 @@ test('only programs in full folders of the PATH are found', (t) => {
   const find = (env) => findOnPath({ env, platform: 'win32' }, 'tool');
 
   assert.equal(find({ Path: [box.at('other'), box.at('bin')].join(path.delimiter) }), box.at('bin/tool.exe'));
-  assert.equal(find({ PATH: path.relative(process.cwd(), box.at('bin')) }), undefined);
+  // Run from the folder that holds bin, as there is no relative path to it from another drive.
+  const from = process.cwd();
+  process.chdir(box.context.home);
+  try {
+    assert.ok(fs.existsSync('bin/tool.exe'));
+    assert.equal(find({ PATH: 'bin' }), undefined);
+  } finally {
+    process.chdir(from);
+  }
   assert.equal(find({}), undefined);
 });
 
