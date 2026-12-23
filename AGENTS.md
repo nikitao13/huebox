@@ -7,7 +7,7 @@ huebox is a dependency-free Node.js CLI and theme generator published to npm as 
 - never push directly to `main`. work on a branch and open a PR. `main` is protected by a GitHub ruleset: PR required, squash merge only, linear history, required checks, no force pushes or deletions.
 - branch names: `<type>/<lowercase-name>` where `<type>` is `feat`, `fix`, `chore`, `docs`, `refactor`, `test` or `release`, for example `fix/windows-terminal-fragment`. `dependabot/...` branches are allowed. the `branch-name` check enforces this on PRs.
 - PR titles are `<type>(<optional-scope>): <lowercase summary>` with the same type list, lowercase, no trailing period, for example `fix(windows-terminal): keep existing defaults`. the `pr-title` check enforces this. PR titles become squash commit subjects.
-- before opening a PR, run `npm run check`, `npm test` and `npm pack --dry-run`. CI runs the first two on Ubuntu and Windows with Node 18 and 26.
+- before opening a PR, run `npm run check`, `npm test` and `npm pack --dry-run`. CI runs the first two on Ubuntu and Windows with Node 22 and 26.
 - commit subjects are lowercase and imperative, matching the existing history (for example `chore: add nine themes`).
 - palettes live in `themes/`. if you change a palette or the generator, run `npm run build` and commit the regenerated files. do not hand-edit the generated platform files listed in `.theme-manifest.json`.
 - bumping `version` in `package.json` on `main` makes the `check` workflow publish to npm (trusted publishing over OIDC, no token), tag `v<version>` and create a GitHub release.

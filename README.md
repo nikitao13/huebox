@@ -20,7 +20,7 @@ you have five terminals open and every one looks different. huebox makes them ma
 npx @nokeeffe/huebox
 ```
 
-that opens a list of themes. move with the arrow keys to see each one, press enter to use it in every supported app you have, or esc to leave everything as it was. it needs [Node.js](https://nodejs.org) 18 or newer and has no dependencies.
+that opens a list of themes. move with the arrow keys to see each one, press enter to use it in every supported app you have, or esc to leave everything as it was. it needs [Node.js](https://nodejs.org) 22 or newer and has no dependencies.
 
 to keep it around, install it and type `huebox` from then on:
 
