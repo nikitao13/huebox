@@ -386,6 +386,15 @@ test('ChatGPT import text is shown when there is no clipboard', (t) => {
   assert.match(result.notes.join('\n'), /codex-theme-v1:\{/);
 });
 
+test('a left-out display name is filled in for the apps', (t) => {
+  const box = sandbox(t);
+  const unnamed = palette('midnight-owl');
+  delete unnamed.displayName;
+  const [result] = applyTheme(box.context, { palette: unnamed, apps: ['antigravity-app'] });
+  assert.equal(result.state, 'done');
+  assert.match(result.notes.join('\n'), /choose Midnight Owl and/);
+});
+
 test('status tells an applied theme from one the user has switched away from', (t) => {
   const box = sandbox(t);
   writeConfigs(box);

@@ -3,64 +3,58 @@
   "displayName": "Clawd",
   "description": "A warm charcoal-and-clay dark theme, matched to Claude Desktop's dark palette, with off-white text, clay accents, and syntax colors.",
   "source": "Matched to the installed Claude Desktop app (v19.56994.1.0) dark palette: surface-1 #191919, surface-2/sidebar #1F1F1F, surface-popover #303030, border #ffffff0a, text #ffffffed / #ffffff91 / #ffffff74, clay #D97757, clay-emphasized #BA5B3C; plus its syntax and git/diff token colors.",
-  "core": {
-    "canvas": "#191919",
-    "surface": "#1F1F1F",
-    "raised": "#303030",
-    "card": "#252525",
-    "hover": "#2A2A2A",
-    "border": "#282828",
-    "lineNumber": "#696969",
+  "colors": {
+    "background": "#191919",
     "text": "#EFEFEF",
-    "textSecondary": "#9C9C9C",
-    "textMuted": "#828282",
     "accent": "#D97757",
-    "accentHover": "#BA5B3C",
-    "accentSoft": "#E59B80",
-    "accentTint": "#EFBDA9"
+    "red": "#F17778",
+    "yellow": "#E49C06",
+    "green": "#53C556",
+    "blue": "#6AABF1",
+    "purple": "#CC7BF4",
+    "cyan": "#5EEDED"
   },
-  "ui": {
-    "link": "#9DC8F7",
-    "success": "#53C556",
-    "warning": "#E49C06",
-    "error": "#F17778",
-    "info": "#6AABF1",
-    "destructive": "#EC4647",
-    "search": "#303030",
-    "searchActive": "#3B3B3B"
-  },
-  "alpha": {
-    "border": "#ffffff0a",
-    "cardBorder": "#ffffff14",
-    "borderStrong": "#ffffff1a",
-    "cardBorderStrong": "#ffffff26"
-  },
-  "syntax": {
-    "comment": "#818898",
-    "keyword": "#CC7BF4",
-    "function": "#70B8FF",
-    "variable": "#FBAD60",
-    "string": "#9BE963",
-    "number": "#5EEDED",
-    "type": "#FBAD60",
-    "operator": "#EAECF0",
-    "punctuation": "#D3D7DE",
-    "tag": "#F47B85",
-    "attrName": "#F0757F",
-    "regex": "#96E35F"
-  },
-  "diff": {
-    "added": "#32D74B",
-    "removed": "#FF2C56",
-    "addedBg": "#1E3F23",
-    "removedBg": "#471D25",
-    "context": "#A6A6A6",
-    "contextBg": "#1C1C1C",
-    "addedLineNumberBg": "#1C301F",
-    "removedLineNumberBg": "#351B20"
-  },
-  "opencode": {
-    "hueExtras": {
+  "overrides": {
+    "core": {
+      "surface": "#1F1F1F",
+      "raised": "#303030",
+      "card": "#252525",
+      "hover": "#2A2A2A",
+      "border": "#282828",
+      "lineNumber": "#696969",
+      "textSecondary": "#9C9C9C",
+      "textMuted": "#828282",
+      "accentSoft": "#E59B80",
+      "accentTint": "#EFBDA9"
+    },
+    "ui": {
+      "link": "#9DC8F7",
+      "destructive": "#EC4647",
+      "search": "#303030",
+      "searchActive": "#3B3B3B"
+    },
+    "syntax": {
+      "comment": "#818898",
+      "function": "#70B8FF",
+      "variable": "#FBAD60",
+      "string": "#9BE963",
+      "type": "#FBAD60",
+      "operator": "#EAECF0",
+      "punctuation": "#D3D7DE",
+      "tag": "#F47B85",
+      "attrName": "#F0757F",
+      "regex": "#96E35F"
+    },
+    "diff": {
+      "added": "#32D74B",
+      "removed": "#FF2C56",
+      "addedBg": "#1E3F23",
+      "removedBg": "#471D25",
+      "context": "#A6A6A6",
+      "addedLineNumberBg": "#1C301F",
+      "removedLineNumberBg": "#351B20"
+    },
+    "shades": {
       "gray500": "#404040",
       "accent100": "#F7DCD1",
       "accent600": "#59342A",
@@ -83,7 +77,6 @@
       "yellow800": "#201304",
       "yellow900": "#130F09",
       "green100": "#CAECC8",
-      "green200": "#90DA8E",
       "green400": "#0AAC23",
       "green500": "#008A17",
       "green600": "#123B13",
@@ -99,7 +92,6 @@
       "cyan700": "#012825",
       "cyan800": "#081413",
       "cyan900": "#0B0E0E",
-      "blue100": "#CCE3FD",
       "blue400": "#338CED",
       "blue500": "#257DE0",
       "blue600": "#063167",

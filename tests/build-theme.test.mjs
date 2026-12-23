@@ -6,7 +6,8 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { buildTheme, generateThemeFiles, validatePalette } from '../scripts/build-theme.mjs';
+import { resolvePalette } from '../lib/palette.mjs';
+import { buildTheme, generateThemeFiles } from '../scripts/build-theme.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PALETTE_PATH = path.join(ROOT, 'palette.json');
@@ -30,22 +31,25 @@ function fixturePalette() {
   return palette;
 }
 
-// Every color is different, so a role wired to the wrong palette key cannot go unnoticed.
+// Every role gets a different color, so one wired to the wrong palette key cannot go unnoticed.
 function uniqueColorPalette() {
   const palette = fixturePalette();
+  const resolved = resolvePalette(palette);
   let next = 1;
-  const recolor = (section, suffix = '') => {
-    for (const key of Object.keys(section)) {
-      section[key] = `#${(next * 0x010203).toString(16).padStart(6, '0').toUpperCase()}${suffix}`;
-      next += 1;
-    }
+  const color = (suffix = '') => {
+    const value = `#${(next * 0x010203).toString(16).padStart(6, '0').toUpperCase()}${suffix}`;
+    next += 1;
+    return value;
   };
-  recolor(palette.core);
-  recolor(palette.ui);
-  recolor(palette.alpha, '1a');
-  recolor(palette.syntax);
-  recolor(palette.diff);
-  recolor(palette.opencode.hueExtras);
+  // The background is numbered first, which makes it the darkest.
+  for (const key of Object.keys(palette.colors)) palette.colors[key] = color();
+  for (const section of ['core', 'ui', 'alpha', 'syntax', 'diff', 'shades']) {
+    palette.overrides[section] = {};
+    for (const key of Object.keys(resolved[section])) {
+      if (section === 'core' && ['canvas', 'text', 'accent'].includes(key)) continue;
+      palette.overrides[section][key] = color(section === 'alpha' ? '1a' : '');
+    }
+  }
   return palette;
 }
 
@@ -66,32 +70,38 @@ function customPalette() {
   palette.name = 'midnight-owl';
   palette.displayName = 'Midnight & Owl';
   palette.description = 'A cool midnight theme with clay highlights.';
-  palette.core.canvas = '#101010';
-  palette.core.surface = '#161616';
-  palette.core.raised = '#242424';
-  palette.core.border = '#202020';
-  palette.core.lineNumber = '#555555';
-  palette.core.text = '#F5F5F5';
-  palette.core.textSecondary = '#A0A0A0';
-  palette.core.textMuted = '#707070';
-  palette.core.accent = '#FF8800';
-  palette.core.accentHover = '#CC6600';
-  palette.core.accentSoft = '#FFAA55';
-  palette.core.accentTint = '#FFCC99';
-  palette.ui.link = '#6699FF';
-  palette.ui.success = '#44DD88';
-  palette.ui.warning = '#FFCC00';
-  palette.ui.error = '#FF5566';
-  palette.ui.searchActive = '#454545';
-  palette.syntax.keyword = '#00FFAA';
-  palette.syntax.string = '#AABBCC';
-  palette.syntax.tag = '#123456';
-  palette.syntax.attrName = '#654321';
-  palette.diff.added = '#00CC44';
-  palette.diff.removed = '#DD2244';
-  palette.diff.addedBg = '#003300';
-  palette.diff.removedBg = '#330011';
-  palette.opencode.hueExtras.gray500 = '#333333';
+  Object.assign(palette.colors, { background: '#101010', text: '#F5F5F5', accent: '#FF8800' });
+  Object.assign(palette.overrides.core, {
+    surface: '#161616',
+    raised: '#242424',
+    border: '#202020',
+    lineNumber: '#555555',
+    textSecondary: '#A0A0A0',
+    textMuted: '#707070',
+    accentHover: '#CC6600',
+    accentSoft: '#FFAA55',
+    accentTint: '#FFCC99',
+  });
+  Object.assign(palette.overrides.ui, {
+    link: '#6699FF',
+    success: '#44DD88',
+    warning: '#FFCC00',
+    error: '#FF5566',
+    searchActive: '#454545',
+  });
+  Object.assign(palette.overrides.syntax, {
+    keyword: '#00FFAA',
+    string: '#AABBCC',
+    tag: '#123456',
+    attrName: '#654321',
+  });
+  Object.assign(palette.overrides.diff, {
+    added: '#00CC44',
+    removed: '#DD2244',
+    addedBg: '#003300',
+    removedBg: '#330011',
+  });
+  palette.overrides.shades.gray500 = '#333333';
   return palette;
 }
 
@@ -116,8 +126,9 @@ test('checked-in theme files match palette.json', () => {
 });
 
 test('generated files have valid formats and the expected structure', () => {
-  const palette = fixturePalette();
-  const files = generateThemeFiles(palette);
+  const input = fixturePalette();
+  const palette = resolvePalette(input);
+  const files = generateThemeFiles(input);
 
   const opencode = JSON.parse(files['opencode/fixture.json']);
   assert.equal(opencode.$schema, 'https://opencode.ai/theme.json');
@@ -308,31 +319,32 @@ test('a custom palette regenerates every platform and removes stale generated fi
   }
 });
 
-test('validatePalette reports actionable errors for invalid input', () => {
-  assert.throws(() => validatePalette(null), /Palette must be a JSON object/);
+test('generateThemeFiles reports actionable errors for invalid input', () => {
+  assert.throws(() => generateThemeFiles(null), /Palette must be a JSON object/);
 
-  const badSlug = basePalette();
-  badSlug.name = 'Not A Slug';
-  assert.throws(() => validatePalette(badSlug), /palette\.name must be a lowercase slug/);
-
-  const missingDisplayName = basePalette();
-  delete missingDisplayName.displayName;
-  assert.throws(() => validatePalette(missingDisplayName), /palette\.displayName/);
-
-  const badColor = basePalette();
-  badColor.core.accent = 'orange';
-  assert.throws(() => validatePalette(badColor), /palette\.core\.accent must be a #RRGGBB color/);
-
-  const badAlpha = basePalette();
-  badAlpha.alpha.border = '#fff';
-  assert.throws(() => validatePalette(badAlpha), /palette\.alpha\.border must be a #RRGGBB or #RRGGBBAA color/);
-
-  const missingHue = basePalette();
-  delete missingHue.opencode.hueExtras.cyan900;
-  assert.throws(
-    () => validatePalette(missingHue),
-    /palette\.opencode\.hueExtras\.cyan900 must be a #RRGGBB color/,
+  const fails = (change, message) => {
+    const palette = basePalette();
+    change(palette);
+    assert.throws(() => generateThemeFiles(palette), message);
+  };
+  fails((p) => (p.name = 'Not A Slug'), /palette\.name must be a lowercase slug/);
+  fails((p) => (p.displayName = ''), /palette\.displayName/);
+  fails((p) => (p.colors.accent = 'orange'), /palette\.colors\.accent must be a #RRGGBB color/);
+  fails(
+    (p) => (p.overrides.alpha = { border: '#fff' }),
+    /palette\.overrides\.alpha\.border must be a #RRGGBB or #RRGGBBAA color/,
   );
+  fails((p) => (p.overrides.shades.cyan900 = 'teal'), /palette\.overrides\.shades\.cyan900 must be a #RRGGBB color/);
+});
+
+test('the syntax swatch names types only when they share the variable color', () => {
+  const shared = fixturePalette();
+  assert.match(generateThemeFiles(shared)['assets/syntax.svg'], />Vars \/ types</);
+
+  shared.overrides.syntax.type = '#ABCDEF';
+  const svg = generateThemeFiles(shared)['assets/syntax.svg'];
+  assert.match(svg, />Variables</);
+  assert.doesNotMatch(svg, /Vars \/ types/);
 });
 
 test('CLI supports custom output paths and --check', () => {
@@ -373,9 +385,10 @@ function resolveOpencode(theme, reference) {
 }
 
 test('OpenCode roles use the matching palette colors', () => {
-  const palette = uniqueColorPalette();
+  const input = uniqueColorPalette();
+  const palette = resolvePalette(input);
   const { ui: u, syntax: s, diff: d } = palette;
-  const { dark } = JSON.parse(generateThemeFiles(palette)['opencode/fixture.json']);
+  const { dark } = JSON.parse(generateThemeFiles(input)['opencode/fixture.json']);
   const feedback = Object.fromEntries(
     Object.entries(dark.text.feedback).map(([role, { base }]) => [role, resolveOpencode(dark, base)]),
   );
@@ -398,9 +411,10 @@ test('OpenCode roles use the matching palette colors', () => {
 });
 
 test('Antigravity CLI roles use the matching palette colors', () => {
-  const palette = uniqueColorPalette();
+  const input = uniqueColorPalette();
+  const palette = resolvePalette(input);
   const { core: c, ui: u, syntax: s, diff: d } = palette;
-  const theme = JSON.parse(generateThemeFiles(palette)['antigravity/cli/fixture.json']);
+  const theme = JSON.parse(generateThemeFiles(input)['antigravity/cli/fixture.json']);
 
   assert.deepEqual(theme.colors, {
     bg: c.canvas,
@@ -449,9 +463,10 @@ test('Antigravity CLI theme is dark and paints the terminal background', () => {
 });
 
 test('Antigravity App roles use the matching palette colors', () => {
-  const palette = uniqueColorPalette();
+  const input = uniqueColorPalette();
+  const palette = resolvePalette(input);
   const { core: c, ui: u, syntax: s, diff: d } = palette;
-  const theme = JSON.parse(generateThemeFiles(palette)['antigravity/app/themes/fixture-dark.json']);
+  const theme = JSON.parse(generateThemeFiles(input)['antigravity/app/themes/fixture-dark.json']);
 
   assert.deepEqual(
     [theme.seeds.success, theme.seeds.warning, theme.seeds.error, theme.seeds.link, theme.seeds.sidebar],
@@ -480,10 +495,11 @@ test('Antigravity App roles use the matching palette colors', () => {
 });
 
 test('Claude Code roles use the matching palette colors', () => {
-  const palette = uniqueColorPalette();
+  const input = uniqueColorPalette();
+  const palette = resolvePalette(input);
   const { core: c, ui: u, syntax: s, diff: d } = palette;
-  const x = palette.opencode.hueExtras;
-  const theme = JSON.parse(generateThemeFiles(palette)['claude/fixture.json']);
+  const x = palette.shades;
+  const theme = JSON.parse(generateThemeFiles(input)['claude/fixture.json']);
 
   assert.equal(theme.name, 'Fixture');
   assert.equal(theme.base, 'dark');
@@ -539,9 +555,10 @@ test('Claude Code roles use the matching palette colors', () => {
 });
 
 test('Codex CLI scopes use the matching palette colors', () => {
-  const palette = uniqueColorPalette();
+  const input = uniqueColorPalette();
+  const palette = resolvePalette(input);
   const { core: c, syntax: s, diff: d } = palette;
-  const tmTheme = generateThemeFiles(palette)['codex/fixture.tmTheme'];
+  const tmTheme = generateThemeFiles(input)['codex/fixture.tmTheme'];
 
   const colors = {};
   const rule =

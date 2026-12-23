@@ -1,14 +1,26 @@
 {
   "name": "huebox",
   "version": "0.1.0",
-  "description": "a tiny theme factory",
-  "private": true,
+  "description": "Turn nine colors into one readable theme for Claude Code, OpenCode, Codex, Antigravity and the ChatGPT app.",
+  "keywords": [
+    "theme",
+    "color-scheme",
+    "dark-theme",
+    "claude-code",
+    "opencode",
+    "codex",
+    "antigravity",
+    "chatgpt"
+  ],
   "license": "MIT",
   "author": "Nikita O'Keeffe",
   "homepage": "https://github.com/nikitao13/huebox#readme",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/nikitao13/huebox.git"
+  },
+  "bugs": {
+    "url": "https://github.com/nikitao13/huebox/issues"
   },
   "type": "module",
   "bin": {
@@ -29,6 +41,7 @@
   "scripts": {
     "build": "node scripts/build-theme.mjs",
     "check": "node scripts/build-theme.mjs --check",
-    "test": "node --test tests/build-theme.test.mjs tests/config-edit.test.mjs tests/apply.test.mjs"
+    "test": "node --test tests/build-theme.test.mjs tests/palette.test.mjs tests/config-edit.test.mjs tests/apply.test.mjs tests/readme.test.mjs",
+    "prepublishOnly": "npm run check && npm test"
   }
 }

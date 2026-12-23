@@ -1,0 +1,44 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { test } from 'node:test';
+
+import { findContrastWarnings, resolvePalette } from '../lib/palette.mjs';
+import { generateThemeFiles } from '../scripts/build-theme.mjs';
+
+const read = (file) => fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
+const readme = read('README.md');
+
+function jsonBlockAfter(marker) {
+  const start = readme.indexOf(marker);
+  assert.notEqual(start, -1, `README.md no longer says ${marker}`);
+  const match = /```json\n([\s\S]*?)\n```/.exec(readme.slice(start));
+  assert.ok(match, `README.md has no json block after ${marker}`);
+  return JSON.parse(match[1]);
+}
+
+test('the README example palette builds without contrast warnings', () => {
+  const palette = jsonBlockAfter('my-theme.json');
+  assert.doesNotThrow(() => generateThemeFiles(palette));
+  assert.deepEqual(findContrastWarnings(palette), []);
+});
+
+test('the README overrides example builds on top of the example palette', () => {
+  const palette = { ...jsonBlockAfter('my-theme.json'), ...jsonBlockAfter('### overrides') };
+  assert.ok(palette.overrides);
+  assert.doesNotThrow(() => generateThemeFiles(palette));
+});
+
+test('the README lists every override section and key', () => {
+  const clawd = resolvePalette(JSON.parse(read('palette.json')));
+  const fromColors = ['canvas', 'text', 'accent'];
+  for (const section of ['core', 'ui', 'alpha', 'syntax', 'diff', 'shades']) {
+    const row = readme.split('\n').find((line) => line.startsWith(`| \`${section}\` |`));
+    assert.ok(row, `README.md has no overrides row for ${section}`);
+    // shades are written as ranges, such as `cyan100` to `cyan900`
+    if (section === 'shades') continue;
+    for (const key of Object.keys(clawd[section])) {
+      if (section === 'core' && fromColors.includes(key)) continue;
+      assert.ok(row.includes(`\`${key}\``), `README.md does not list overrides.${section}.${key}`);
+    }
+  }
+});

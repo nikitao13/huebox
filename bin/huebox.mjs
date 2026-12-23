@@ -5,6 +5,7 @@ import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 
 import { APP_NAMES, APPS, isAppName } from '../lib/apps.mjs';
+import { findContrastWarnings, formatContrastWarnings } from '../lib/palette.mjs';
 import { applyTheme, getStatus, revertTheme } from '../lib/themes.mjs';
 
 const DEFAULT_PALETTE = fileURLToPath(new URL('../palette.json', import.meta.url));
@@ -28,7 +29,7 @@ Options:
   --help, -h        Show this help`;
 
 function parseArgs(argv) {
-  const options = { apps: [], palettePath: DEFAULT_PALETTE, dryRun: false };
+  const options = { apps: [], dryRun: false };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === '--help' || arg === '-h') {
@@ -64,6 +65,11 @@ function readPalette(file) {
   } catch (error) {
     throw new Error(`Could not read ${file}: ${error.message}`);
   }
+}
+
+function printContrastWarnings(palette) {
+  const warnings = findContrastWarnings(palette);
+  if (warnings.length > 0) console.error(formatContrastWarnings(warnings));
 }
 
 function printResults(results, { done, needsChoice, unchanged, dryRun }) {
@@ -106,9 +112,12 @@ function main() {
   const named = apps.length ? apps : undefined;
 
   if (command === 'apply') {
-    const palette = readPalette(palettePath);
+    const palette = readPalette(palettePath ?? DEFAULT_PALETTE);
     const results = applyTheme(context, { palette, apps: named, dryRun });
+    // Only about the user's own palette; the built-in one is not theirs to fix.
+    const warn = () => palettePath && printContrastWarnings(palette);
     if (results.length === 0) {
+      warn();
       throw new Error(`No supported apps were found. Name one to theme it anyway: ${NAMES}.`);
     }
     printResults(results, {
@@ -118,6 +127,7 @@ function main() {
       dryRun,
     });
     if (!named) console.log('\nUsing the ChatGPT app too? Run the same command with "chatgpt" after apply.');
+    warn();
   } else if (command === 'revert') {
     const results = revertTheme(context, { apps: named, dryRun });
     if (results.length === 0) console.log('Nothing to revert.');

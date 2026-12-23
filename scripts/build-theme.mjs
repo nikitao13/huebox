@@ -3,115 +3,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { findContrastWarnings, formatContrastWarnings, resolvePalette } from '../lib/palette.mjs';
+
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(SCRIPT_DIR, '..');
 const MANIFEST_NAME = '.theme-manifest.json';
-
-const COLOR_RE = /^#[0-9a-fA-F]{6}$/;
-const ALPHA_COLOR_RE = /^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$/;
-const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-
-const REQUIRED_COLORS = {
-  core: [
-    'canvas',
-    'surface',
-    'raised',
-    'card',
-    'hover',
-    'border',
-    'lineNumber',
-    'text',
-    'textSecondary',
-    'textMuted',
-    'accent',
-    'accentHover',
-    'accentSoft',
-    'accentTint',
-  ],
-  ui: ['link', 'success', 'warning', 'error', 'info', 'destructive', 'search', 'searchActive'],
-  alpha: ['border', 'cardBorder', 'borderStrong', 'cardBorderStrong'],
-  syntax: [
-    'comment',
-    'keyword',
-    'function',
-    'variable',
-    'string',
-    'number',
-    'type',
-    'operator',
-    'punctuation',
-    'tag',
-    'attrName',
-    'regex',
-  ],
-  diff: [
-    'added',
-    'removed',
-    'addedBg',
-    'removedBg',
-    'context',
-    'contextBg',
-    'addedLineNumberBg',
-    'removedLineNumberBg',
-  ],
-};
-
-const OPENCODE_HUE_EXTRAS = [
-  'gray500',
-  'accent100',
-  'accent600',
-  'accent700',
-  'accent800',
-  'accent900',
-  'red100',
-  'red200',
-  'red500',
-  'red600',
-  'red700',
-  'red800',
-  'red900',
-  'yellow100',
-  'yellow200',
-  'yellow400',
-  'yellow500',
-  'yellow600',
-  'yellow700',
-  'yellow800',
-  'yellow900',
-  'green100',
-  'green200',
-  'green400',
-  'green500',
-  'green600',
-  'green700',
-  'green800',
-  'green900',
-  'cyan100',
-  'cyan200',
-  'cyan300',
-  'cyan400',
-  'cyan500',
-  'cyan600',
-  'cyan700',
-  'cyan800',
-  'cyan900',
-  'blue100',
-  'blue400',
-  'blue500',
-  'blue600',
-  'blue700',
-  'blue800',
-  'blue900',
-  'purple100',
-  'purple200',
-  'purple300',
-  'purple400',
-  'purple500',
-  'purple600',
-  'purple700',
-  'purple800',
-  'purple900',
-];
 
 const OPENCODE_BASE = {
   categorical: ['purple', 'orange', 'green', 'blue', 'red', 'cyan'],
@@ -270,72 +166,6 @@ const OPENCODE_BASE = {
   },
 };
 
-function isObject(value) {
-  return value !== null && typeof value === 'object' && !Array.isArray(value);
-}
-
-export function validatePalette(palette) {
-  if (!isObject(palette)) {
-    throw new Error('Palette must be a JSON object.');
-  }
-
-  if (typeof palette.name !== 'string' || !SLUG_RE.test(palette.name)) {
-    throw new Error(
-      'palette.name must be a lowercase slug (letters, numbers, and single hyphens), e.g. "clawd".',
-    );
-  }
-  if (typeof palette.displayName !== 'string' || palette.displayName.trim() === '') {
-    throw new Error('palette.displayName must be a non-empty string.');
-  }
-  if (typeof palette.description !== 'string' || palette.description.trim() === '') {
-    throw new Error('palette.description must be a non-empty string.');
-  }
-
-  for (const [section, keys] of Object.entries(REQUIRED_COLORS)) {
-    if (!isObject(palette[section])) {
-      throw new Error(`palette.${section} must be an object.`);
-    }
-    const pattern = section === 'alpha' ? ALPHA_COLOR_RE : COLOR_RE;
-    for (const key of keys) {
-      const value = palette[section][key];
-      if (typeof value !== 'string' || !pattern.test(value)) {
-        const expected = section === 'alpha' ? '#RRGGBB or #RRGGBBAA' : '#RRGGBB';
-        throw new Error(`palette.${section}.${key} must be a ${expected} color.`);
-      }
-    }
-  }
-
-  const hueExtras = palette.opencode?.hueExtras;
-  if (!isObject(hueExtras)) {
-    throw new Error('palette.opencode.hueExtras must be an object.');
-  }
-  for (const key of OPENCODE_HUE_EXTRAS) {
-    const value = hueExtras[key];
-    if (typeof value !== 'string' || !COLOR_RE.test(value)) {
-      throw new Error(`palette.opencode.hueExtras.${key} must be a #RRGGBB color.`);
-    }
-  }
-
-  const plugin = palette.plugin;
-  if (!isObject(plugin)) {
-    throw new Error('palette.plugin must be an object.');
-  }
-  if (typeof plugin.version !== 'string' || plugin.version.trim() === '') {
-    throw new Error('palette.plugin.version must be a non-empty string.');
-  }
-  if (!isObject(plugin.author) || typeof plugin.author.name !== 'string' || typeof plugin.author.url !== 'string') {
-    throw new Error('palette.plugin.author must have string name and url fields.');
-  }
-  for (const key of ['homepage', 'repository', 'license']) {
-    if (typeof plugin[key] !== 'string' || plugin[key].trim() === '') {
-      throw new Error(`palette.plugin.${key} must be a non-empty string.`);
-    }
-  }
-  if (!Array.isArray(plugin.tags) || plugin.tags.some((tag) => typeof tag !== 'string' || tag.trim() === '')) {
-    throw new Error('palette.plugin.tags must be an array of non-empty strings.');
-  }
-}
-
 function jsonFile(value) {
   return `${JSON.stringify(value, null, 2)}\n`;
 }
@@ -351,7 +181,7 @@ function escapeXml(value) {
 
 function buildOpencodeTheme(palette) {
   const { core: c, ui: u, syntax: s, diff: d } = palette;
-  const x = palette.opencode.hueExtras;
+  const x = palette.shades;
 
   const hue = {
     gray: {
@@ -731,7 +561,7 @@ function buildAntigravityPlugin(palette) {
 
 function buildClaudeCodeTheme(palette) {
   const { core: c, ui: u, syntax: s, diff: d } = palette;
-  const x = palette.opencode.hueExtras;
+  const x = palette.shades;
   return {
     name: palette.displayName,
     base: 'dark',
@@ -927,10 +757,11 @@ function buildPaletteSvg(palette) {
 
 function buildSyntaxSvg(palette) {
   const { syntax: s, diff: d } = palette;
+  const sharesColor = s.variable.toLowerCase() === s.type.toLowerCase();
   return buildSwatchSvg(`${palette.displayName} syntax colors`, [
     ['Keywords', s.keyword],
     ['Functions', s.function],
-    ['Vars / types', s.variable],
+    [sharesColor ? 'Vars / types' : 'Variables', s.variable],
     ['Strings', s.string],
     ['Numbers', s.number],
     ['Comments', s.comment],
@@ -939,8 +770,8 @@ function buildSyntaxSvg(palette) {
   ]);
 }
 
-export function generateThemeFiles(palette) {
-  validatePalette(palette);
+export function generateThemeFiles(input) {
+  const palette = resolvePalette(input);
   const slug = palette.name;
   const files = {
     [`opencode/${slug}.json`]: jsonFile(buildOpencodeTheme(palette)),
@@ -1016,7 +847,6 @@ function writeFiles(outDir, contents) {
 }
 
 export function buildTheme({ palette, outDir, check = false }) {
-  validatePalette(palette);
   const files = generateThemeFiles(palette);
   const manifestPath = path.join(outDir, MANIFEST_NAME);
   const expectedManifest = manifestContent(files);
@@ -1153,6 +983,8 @@ function main() {
         process.exitCode = 1;
       }
     } else if (!options.quiet) {
+      const warnings = findContrastWarnings(palette);
+      if (warnings.length > 0) console.error(formatContrastWarnings(warnings));
       const count = Object.keys(result.files).length;
       const wrote = result.written.length;
       const removed = result.removed.length;

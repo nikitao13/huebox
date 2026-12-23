@@ -22,14 +22,14 @@
 
 ---
 
-huebox is a tiny theme factory: [`palette.json`](palette.json) holds one palette, and `scripts/build-theme.mjs` generates every supported theme from it. the default preset is Clawd, matched to Claude Desktop's dark palette: neutral charcoal surfaces, off-white text, a clay accent, and syntax colors that stay readable without shouting. [make it your own](#make-it-your-own) by editing the palette and rebuilding.
+huebox is a tiny theme factory: you pick nine colors, and it generates every supported theme from them. the default preset is Clawd, matched to Claude Desktop's dark palette: neutral charcoal surfaces, off-white text, a clay accent, and syntax colors that stay readable without shouting. [make it your own](#make-it-your-own) with a short palette file.
 
 ## install
 
 with [Node.js](https://nodejs.org) 18 or newer, one command themes every supported app it finds:
 
 ```sh
-npx github:nikitao13/huebox apply
+npx huebox apply
 ```
 
 | command | what it does |
@@ -41,7 +41,7 @@ npx github:nikitao13/huebox apply
 | `huebox revert` | puts everything back |
 | `huebox revert <app>` | puts just that app back |
 
-type `npx github:nikitao13/huebox` wherever the table says `huebox`. for `<app>`, use one or more of these names, separated by spaces:
+type `npx huebox` wherever the table says `huebox`. for `<app>`, use one or more of these names, separated by spaces:
 
 | name | app |
 | --- | --- |
@@ -273,40 +273,76 @@ open **Settings → Appearance** and select a built-in base preset. this replace
 
 ## make it your own
 
-huebox ships with Clawd as its default theme, but everything is generated from `palette.json`. fork the repo, change the palette, and rebuild to create your own theme for the same platforms.
+write a palette file with nine colors. you don't need to fork anything. save this as `my-theme.json`:
 
-requires Node.js 18 or newer.
+```json
+{
+  "name": "harbor-night",
+  "colors": {
+    "background": "#1A1B26",
+    "text": "#C0CAF5",
+    "accent": "#7AA2F7",
+    "red": "#F7768E",
+    "yellow": "#E0AF68",
+    "green": "#9ECE6A",
+    "cyan": "#7DCFFF",
+    "blue": "#7AA2F7",
+    "purple": "#9D7CD8"
+  }
+}
+```
 
-1. **fork and clone** this repository.
-2. **edit [`palette.json`](palette.json):**
-   - `name` — lowercase slug used in file names, picker IDs, and commands (for example `midnight-owl`).
-   - `displayName` — label shown in theme pickers and plugin listings.
-   - `description` — description shown on the Antigravity App plugin.
-   - `core`, `ui`, `alpha`, `syntax`, and `diff` — the main colors shared across every platform.
-   - `opencode.hueExtras` — extra shade values used by the OpenCode theme ramps.
-   - `plugin` — version, author, links, license, and tags for the Antigravity App plugin.
-3. **regenerate every theme file** (and the readme swatch strips):
+then apply it:
 
-   ```sh
-   npm run build
-   ```
+```sh
+npx huebox apply --palette my-theme.json
+```
 
-4. **check and test:**
+huebox works out all the other colors from these nine, and keeps the ones you type exactly as you typed them. if a color you typed is hard to read, it tells you which one and where. add `--dry-run` to see those warnings without changing anything.
 
-   ```sh
-   npm run check
-   npm test
-   ```
+`name` is a lowercase slug, used for file names and picker ids.
 
-5. **apply your theme** to your apps:
+### overrides
 
-   ```sh
-   node bin/huebox.mjs apply
-   ```
+use `overrides` to set any single color yourself. add it next to `colors`:
 
-   to install it by hand instead, follow the same steps as Clawd, replacing `clawd` with your `name` (for example `opencode/<name>.json` and `~/.config/opencode/themes/<name>.json`).
+```json
+{
+  "overrides": {
+    "core": { "border": "#2E303F" },
+    "syntax": { "comment": "#8890B0" }
+  }
+}
+```
 
-only want the theme for yourself? you don't need a fork: save a copy of `palette.json`, edit it, and run `npx github:nikitao13/huebox apply --palette my-palette.json`.
+| section | what it covers | keys |
+| --- | --- | --- |
+| `core` | surfaces, borders, secondary text, accent shades | `surface`, `raised`, `card`, `hover`, `border`, `lineNumber`, `textSecondary`, `textMuted`, `accentHover`, `accentSoft`, `accentTint` |
+| `ui` | links, status colors, search highlights | `link`, `success`, `warning`, `error`, `info`, `destructive`, `search`, `searchActive` |
+| `alpha` | see-through borders (`#RRGGBBAA` works here) | `border`, `cardBorder`, `borderStrong`, `cardBorderStrong` |
+| `syntax` | code highlighting | `comment`, `keyword`, `function`, `variable`, `string`, `number`, `type`, `operator`, `punctuation`, `tag`, `attrName`, `regex` |
+| `diff` | added, removed and unchanged lines | `added`, `removed`, `addedBg`, `removedBg`, `context`, `contextBg`, `addedLineNumberBg`, `removedLineNumberBg` |
+| `shades` | lighter and darker steps of each hue, used by OpenCode and Claude Code | `gray500`; `accent100`, `accent600` to `accent900`; `red100`, `red200`, `red500` to `red900`; `yellow100`, `yellow200`, `yellow400` to `yellow900`; `green100`, `green200`, `green400` to `green900`; `cyan100` to `cyan900`; `blue100`, `blue400` to `blue900`; `purple100` to `purple900` |
+
+the background, text and accent colors are only set in `colors`. themes are dark only for now, so `background` must be darker than `text`.
+
+you can also add these, all optional:
+
+- `displayName`: the name shown in theme pickers. defaults to your `name` in title case.
+- `description`: shown on the Antigravity App plugin.
+- `plugin`: `version`, `author`, `homepage`, `repository`, `license` and `tags` for that plugin.
+
+## work on huebox itself
+
+to ship your own repo of themes, or to change the generator, fork and clone this repository. edit [`palette.json`](palette.json), which holds Clawd in the same format (nine colors plus overrides), then:
+
+```sh
+npm run build   # regenerate every theme file and the readme swatches
+npm run check   # make sure the generated files are up to date
+npm test
+```
+
+apply your build with `node bin/huebox.mjs apply`. to install by hand instead, follow the same steps as Clawd, replacing `clawd` with your `name` (for example `opencode/<name>.json` and `~/.config/opencode/themes/<name>.json`).
 
 the build script rewrites the Claude Code, OpenCode, Antigravity CLI, Antigravity App, Codex CLI, and ChatGPT desktop app themes, updates `antigravity/app/plugin.json` and the palette swatches, and tracks its outputs in `.theme-manifest.json`. if you rename the theme, files generated under the previous name are removed automatically. use `node scripts/build-theme.mjs --palette <path> --out <dir>` to build from a different palette into another folder.
 
@@ -325,6 +361,8 @@ assets/syntax.svg              syntax color swatch strip
 palette.json                   source palette (edit this)
 scripts/build-theme.mjs        theme generator
 bin/huebox.mjs                 apply, revert, and status command
+lib/color.mjs                  color math and contrast
+lib/palette.mjs                works out a full palette from nine colors
 lib/                           app support and safe config editing
 tests/                         tests
 package.json                   build and test scripts
@@ -342,3 +380,5 @@ agy plugin validate --strict ./antigravity/app
 ## license
 
 [MIT](LICENSE). `codex/clawd.tmTheme` is adapted from Codex CLI's bundled theme under Apache-2.0; see [`codex/THIRD_PARTY_NOTICES.md`](codex/THIRD_PARTY_NOTICES.md).
+
+huebox and Clawd are not affiliated with or endorsed by Anthropic, OpenAI, Google or the OpenCode project.
