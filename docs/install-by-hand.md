@@ -62,7 +62,7 @@ then open a new session in the app's Code tab.
 
 - run `/theme` and choose a built-in theme.
 - to remove Clawd completely, delete `~/.claude/themes/clawd.json`.
-- to give the desktop app its own look back, delete the `~/.claude/skills/huebox-theme` folder.
+- to give the desktop app its own look back, delete the `~/.claude/skills/huebox-theme` folder. chats already open keep the colors; new ones have the app's own.
 
 </details>
 
