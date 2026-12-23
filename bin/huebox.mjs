@@ -16,7 +16,7 @@ import {
   userThemesDir,
 } from '../lib/library.mjs';
 import { findContrastWarnings, formatContrastWarnings, resolvePalette } from '../lib/palette.mjs';
-import { colorDepth, swatches } from '../lib/style.mjs';
+import { colorDepth, printable, swatches } from '../lib/style.mjs';
 import { applyTheme, describeValue, findCurrent, getStatus, installThemes, revertTheme } from '../lib/themes.mjs';
 
 const NAMES = APP_NAMES.join(', ');
@@ -131,7 +131,7 @@ function printContrastWarnings(palette) {
 function printResults(results, { done, needsChoice, unchanged, dryRun }) {
   for (const { label, state, changes, notes, error, ...result } of results) {
     if (state === 'failed') {
-      console.error(`${label}: failed\n  ${error}`);
+      console.error(`${label}: failed\n  ${printable(error)}`);
       process.exitCode = 1;
       continue;
     }
@@ -139,7 +139,7 @@ function printResults(results, { done, needsChoice, unchanged, dryRun }) {
     const finished = result.needsChoice ? needsChoice : typeof done === 'function' ? done(result) : done;
     console.log(`${label}: ${isUnchanged ? unchanged : dryRun ? 'would change' : finished}`);
     if (dryRun) for (const { action, path } of changes) console.log(`  ${action} ${path}`);
-    for (const note of notes) console.log(`  ${note}`);
+    for (const note of notes) console.log(`  ${printable(note)}`);
   }
 }
 
@@ -205,7 +205,7 @@ function install(context, { args, themeNames, all, dryRun }) {
     unchanged: 'already has these themes',
     dryRun,
   });
-  for (const { name, error } of broken) console.error(`Skipped ${name}: ${error.replace(/\s+/g, ' ')}`);
+  for (const { name, error } of broken) console.error(printable(`Skipped ${name}: ${error.replace(/\s+/g, ' ')}`));
 }
 
 function revert(context, { args, dryRun }) {
@@ -246,10 +246,20 @@ function list(context) {
     // JSON errors can run over several lines.
     const detail = error?.replace(/\s+/g, ' ') ?? (builtIn ? 'built in' : file);
     const note = name === current ? ', in use' : '';
-    console.log(`${name.padEnd(nameWidth)}  ${displayName.padEnd(displayWidth)}  ${colors}${detail}${note}`);
+    const [shownName, shownDisplayName] = [name.padEnd(nameWidth), displayName.padEnd(displayWidth)].map(printable);
+    console.log(`${shownName}  ${shownDisplayName}  ${colors}${printable(detail)}${note}`);
   }
   console.log(`\nUse one with ${HUEBOX} <name>, or see it first with ${HUEBOX} preview <name>.`);
   console.log(`Your themes are in ${userThemesDir(context)}`);
+}
+
+/**
+ * A file path as it can be pasted into a command. It is only shown if every character in it is taken
+ * literally by bash, PowerShell and cmd, at least inside double quotes.
+ */
+function commandPath(file) {
+  if (/^[\w.:/\\-]+$/.test(file)) return file;
+  return /^[\p{L}\p{M}\p{N} _.,:/\\()[\]{}'&+=@#~^-]+$/u.test(file) ? `"${file}"` : '<your file>';
 }
 
 async function preview(context, { themeName, palettePath, noOpen }) {
@@ -261,7 +271,7 @@ async function preview(context, { themeName, palettePath, noOpen }) {
       name: path.basename(palettePath, '.json'),
       file: path.resolve(palettePath),
       load: () => readPaletteFile(palettePath),
-      applyCommand: `${HUEBOX} apply --palette ${/^[\w.:/\\-]+$/.test(palettePath) ? palettePath : `"${palettePath}"`}`,
+      applyCommand: `${HUEBOX} apply --palette ${commandPath(palettePath)}`,
     };
   } else {
     const name = themeName ?? DEFAULT_THEME;
@@ -277,8 +287,8 @@ async function preview(context, { themeName, palettePath, noOpen }) {
     list: () => listThemes(context),
     load: (name) => (name === undefined ? requested.load() : loadTheme(context, name)),
   });
-  console.log(`Previewing ${requested.name} at ${url}`);
-  if (requested.file) console.log(`Save ${requested.file} to see changes.`);
+  console.log(`Previewing ${printable(requested.name)} at ${url}`);
+  if (requested.file) console.log(`Save ${printable(requested.file)} to see changes.`);
   console.log('Press Ctrl+C to stop.');
   if (!noOpen) openInBrowser(url, context.platform);
 }
@@ -335,6 +345,6 @@ async function main() {
 try {
   await main();
 } catch (error) {
-  console.error(`Error: ${error.message}`);
+  console.error(`Error: ${printable(error.message)}`);
   process.exitCode = 1;
 }

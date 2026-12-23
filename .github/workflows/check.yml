@@ -19,6 +19,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: ${{ matrix.node }}
@@ -41,6 +43,8 @@ jobs:
         with:
           # the tags and commits since the last release
           fetch-depth: 0
+          # nothing here pushes with git, and `gh` gets the token from GH_TOKEN
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 26
@@ -59,7 +63,8 @@ jobs:
           if npm view "@nokeeffe/huebox@$version" version > /dev/null 2>&1; then
             echo "@nokeeffe/huebox@$version is already published to npm."
           else
-            npm publish
+            # `check` already ran on this commit, so no package script runs with the release token
+            npm publish --ignore-scripts
           fi
           previous=$(git describe --tags --abbrev=0 --match 'v*' 2> /dev/null || true)
           {
