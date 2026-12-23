@@ -252,3 +252,11 @@ test('the pre-push hook runs the CI checks before main is pushed, and only then'
   assert.deepEqual(push([['refs/heads/main', '0'.repeat(40)]]), { passed: true, ran: [] }, 'deleting main');
   assert.deepEqual(push([main, ['refs/heads/bad', '1'.repeat(40)]]), { passed: false, ran: [] }, 'bad name first');
 });
+
+// docs/developing.md points at these headers instead of listing the files
+test('every file in lib/ starts with a comment that says what it is for', () => {
+  const sources = tracked.filter((file) => /^lib\/(preview\/)?[^/]+\.mjs$/.test(file));
+  assert.ok(sources.includes('lib/apps.mjs') && sources.includes('lib/preview/page.mjs'));
+  const bare = sources.filter((file) => !/^\s*\/[/*]/.test(read(file)));
+  assert.deepEqual(bare, []);
+});
