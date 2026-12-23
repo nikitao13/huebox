@@ -993,6 +993,7 @@ export function generateThemeFiles(input) {
     [`ghostty/${slug}`]: buildGhosttyTheme(palette, input.colors),
     [`vscode/${slug}-color-theme.json`]: jsonFile(buildColorTheme(palette, terminalColors(palette, input.colors))),
     'vscode/package.json': jsonFile(EXTENSION_PACKAGE),
+    // docs/install-by-hand.md has people download this file from the repo, so it stays at this path.
     [`powershell/${slug}.ps1`]: buildPowerShellColors(palette),
     'assets/palette.svg': buildPaletteSvg(palette),
     'assets/syntax.svg': buildSyntaxSvg(palette),

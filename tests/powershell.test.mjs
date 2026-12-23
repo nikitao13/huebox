@@ -203,6 +203,24 @@ for (const [policy, why] of [['Restricted', NOT_RUN], ['Undefined', NOT_RUN], ['
   });
 }
 
+test('huebox never runs anything that sets the policy of a shell that blocks profiles', (t) => {
+  for (const policy of ['Restricted', 'Undefined', 'AllSigned']) {
+    const box = setUp(t, { powershell: [WINDOWS, policy], pwsh: [SEVEN, policy] });
+
+    apply(box);
+    status(box);
+    revert(box);
+
+    assert.ok(box.calls.length > 0, policy);
+    for (const call of box.calls) {
+      // Only the question for the profile and the policy, and no switch or variable that overrides it.
+      assert.deepEqual(call.slice(1, -1), ['-NoProfile', '-NonInteractive', '-Command'], policy);
+      assert.match(call.at(-1), /Get-ExecutionPolicy/);
+      assert.doesNotMatch(call.join(' '), /Set-ExecutionPolicy|PSExecutionPolicyPreference/i, policy);
+    }
+  }
+});
+
 test('one blocked shell does not stop the other', (t) => {
   const box = setUp(t, { powershell: [WINDOWS, 'Restricted'], pwsh: [SEVEN] });
 

@@ -66,6 +66,11 @@ describe('the list of extensions', () => {
   });
 });
 
+test('the extension contributes its theme as a watched one, so open windows follow a rewrite', () => {
+  const { contributes } = JSON.parse(generateThemeFiles(palette())['vscode/package.json']);
+  assert.deepEqual(contributes.themes.map(({ id, _watch }) => [id, _watch]), [['huebox', true]]);
+});
+
 const PLATFORMS = ['win32', 'darwin', 'linux'];
 const DATA = { win32: 'AppData/Roaming', darwin: 'Library/Application Support', linux: '.config' };
 const SETTINGS = '{\n  // mine\n  "workbench.colorTheme": "Monokai",\n  "editor.fontSize": 14\n}\n';
