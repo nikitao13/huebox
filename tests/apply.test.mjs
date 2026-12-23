@@ -243,13 +243,14 @@ test('every app name works alone and combined, for apply and revert', (t) => {
     vscode: ['vscode'],
     'windows-terminal': ['windows-terminal'],
     iterm2: ['iterm2'],
+    ghostty: ['ghostty'],
     powershell: ['powershell'],
     chatgpt: ['chatgpt'],
   };
   assert.deepEqual(APP_NAMES, Object.keys(apps));
-  const only = { 'windows-terminal': 'win32', iterm2: 'darwin' };
+  const only = { 'windows-terminal': ['win32'], iterm2: ['darwin'], ghostty: ['darwin', 'linux'] };
   for (const platform of ['win32', 'darwin', 'linux']) {
-    const names = Object.keys(apps).filter((name) => !only[name] || only[name] === platform);
+    const names = Object.keys(apps).filter((name) => !only[name] || only[name].includes(platform));
     for (const chosen of [...names.map((name) => [name]), ['opencode', 'claude'], names]) {
       // A PowerShell that says where its profile is.
       const profile = () => path.join(box.context.home, 'profile.ps1');
@@ -421,7 +422,7 @@ test('the huebox command explains mistakes and exits with an error', (t) => {
   const box = sandbox(t);
   for (const [args, message] of [
     [['aply'], /Unknown command or theme: aply/],
-    [['apply', 'zzzzzz'], /Unknown app or theme: zzzzzz.*claude, opencode, codex, antigravity, vscode, windows-terminal, iterm2, powershell, chatgpt/s],
+    [['apply', 'zzzzzz'], /Unknown app or theme: zzzzzz.*claude, opencode, codex, antigravity, vscode, windows-terminal, iterm2, ghostty, powershell, chatgpt/s],
     [['apply', '--nope'], /Unknown option: --nope/],
     [['apply', '--palette'], /--palette needs a file/],
     [['apply', '--palette', 'missing.json'], /missing\.json/],
