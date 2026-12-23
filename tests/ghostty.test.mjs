@@ -159,6 +159,12 @@ test('an empty config-file clears the ones before, but an empty optional one doe
   assert.deepEqual(pathsOf(box), [XDG]);
   box.write(XDG, 'config-file = a\nconfig-file = ?\n');
   assert.deepEqual(pathsOf(box), [XDG, '.config/ghostty/a']);
+  // Clearing inside an included file still reads files named after the reset.
+  box.write('.config/ghostty/a', 'config-file =\nconfig-file = c\n');
+  box.write('.config/ghostty/b', '');
+  box.write('.config/ghostty/c', 'theme = z\n');
+  box.write(XDG, 'config-file = a\nconfig-file = b\n');
+  assert.deepEqual(pathsOf(box), [XDG, '.config/ghostty/a', '.config/ghostty/c']);
 });
 
 test('colors of the user\'s own are named, once each', (t) => {
@@ -300,19 +306,22 @@ test('Ghostty itself takes the theme', { skip: !PROGRAM && 'set HUEBOX_TEST_GHOS
   box.write(XDG, 'font-size = 13\n');
   assert.equal(applyTo(box, 'ghostty').state, 'done');
 
-  const { error, status, stdout, stderr } = spawnSync(PROGRAM, ['+show-config', '--no-pager'], {
+  const { error, status, stdout, stderr } = spawnSync(PROGRAM, ['+show-config'], {
     env: cliEnv(box),
     encoding: 'utf8',
     timeout: 60_000,
   });
   assert.equal(error, undefined);
   assert.equal(status, 0, stderr);
+  const themeKeys = new Set([
+    'background', 'foreground', 'cursor-color', 'cursor-text', 'selection-background', 'selection-foreground', 'palette',
+  ]);
   const colors = (text) =>
     readLines(text)
-      .filter(({ key }) => key === 'background' || key === 'palette')
+      .filter(({ key }) => themeKeys.has(key))
       .map(({ key, value }) => `${key} ${value.toLowerCase()}`);
   const expected = colors(box.read(THEME_FILE));
-  assert.equal(expected.length, 17);
+  assert.equal(expected.length, 22);
   const shown = colors(stdout);
   assert.deepEqual(expected.filter((color) => !shown.includes(color)), [], stderr);
 });
