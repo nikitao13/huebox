@@ -251,6 +251,7 @@ test('a custom palette regenerates every platform and removes stale generated fi
       'codex/fixture-theme.txt',
       'windows-terminal/fixture.json',
       'iterm2/fixture.json',
+      'ghostty/fixture',
       'claude/desktop/fixture.js',
       'vscode/fixture-color-theme.json',
       'powershell/fixture.ps1',
@@ -270,6 +271,7 @@ test('a custom palette regenerates every platform and removes stale generated fi
       'codex/midnight-owl-theme.txt',
       'windows-terminal/midnight-owl.json',
       'iterm2/midnight-owl.json',
+      'ghostty/midnight-owl',
       'claude/desktop/midnight-owl.js',
       'claude/desktop/plugin.json',
       'claude/desktop/hooks.json',
@@ -797,4 +799,16 @@ test('a long name with quotes still makes a working desktop mod', async () => {
   let label;
   await hooks['session.start']({ theme: { set: async (look) => (label = look.colors.label) } }, 'e', async () => {});
   assert.ok(label.length <= 64 && label.startsWith('huebox "Quoted"'));
+});
+
+test('the Ghostty theme holds only colors', () => {
+  const lines = generateThemeFiles({ ...fixturePalette(), displayName: 'command = evil' })['ghostty/fixture'].trimEnd().split('\n');
+  assert.equal(lines[0], '# Colors for Ghostty, by huebox (https://github.com/nikitao13/huebox).');
+  const options = lines.slice(1);
+  assert.deepEqual(options.slice(0, 6).map((line) => line.split(' = ')[0]), [
+    'background', 'foreground', 'cursor-color', 'cursor-text', 'selection-background', 'selection-foreground',
+  ]);
+  assert.equal(options.length, 22);
+  options.slice(6).forEach((line, index) => assert.match(line, new RegExp(`^palette = ${index}=#[0-9A-Fa-f]{6}$`)));
+  for (const line of options.slice(0, 6)) assert.match(line, / = #[0-9A-Fa-f]{6}$/);
 });

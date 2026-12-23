@@ -803,6 +803,22 @@ function buildItermProfile(palette, colors) {
   return { Profiles: [profile] };
 }
 
+/** Ghostty runs what some options say, so nothing from the palette goes in but its colors, which are checked. */
+function buildGhosttyTheme(palette, colors) {
+  const { background, foreground, cursor, selection, ansi } = terminalColors(palette, colors);
+  return [
+    '# Colors for Ghostty, by huebox (https://github.com/nikitao13/huebox).',
+    `background = ${background}`,
+    `foreground = ${foreground}`,
+    `cursor-color = ${cursor}`,
+    `cursor-text = ${background}`,
+    `selection-background = ${selection}`,
+    `selection-foreground = ${foreground}`,
+    ...Object.values(ansi).map((hex, index) => `palette = ${index}=${hex}`),
+    '',
+  ].join('\n');
+}
+
 function buildSwatchSvg(title, items) {
   const tiles = items
     .map(([label, hex], index) => {
@@ -974,6 +990,7 @@ export function generateThemeFiles(input) {
     [`codex/${slug}-theme.txt`]: buildChatGptShareTheme(palette),
     [`windows-terminal/${slug}.json`]: jsonFile(buildWindowsTerminalFragment(palette, input.colors)),
     [`iterm2/${slug}.json`]: jsonFile(buildItermProfile(palette, input.colors)),
+    [`ghostty/${slug}`]: buildGhosttyTheme(palette, input.colors),
     [`vscode/${slug}-color-theme.json`]: jsonFile(buildColorTheme(palette, terminalColors(palette, input.colors))),
     'vscode/package.json': jsonFile(EXTENSION_PACKAGE),
     [`powershell/${slug}.ps1`]: buildPowerShellColors(palette),

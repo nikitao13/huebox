@@ -1,0 +1,23 @@
+# Colors for Ghostty, by huebox (https://github.com/nikitao13/huebox).
+background = #191919
+foreground = #EFEFEF
+cursor-color = #D97757
+cursor-text = #191919
+selection-background = #59342A
+selection-foreground = #EFEFEF
+palette = 0=#303030
+palette = 1=#F17778
+palette = 2=#53C556
+palette = 3=#E49C06
+palette = 4=#6AABF1
+palette = 5=#CC7BF4
+palette = 6=#5EEDED
+palette = 7=#C5C5C5
+palette = 8=#828282
+palette = 9=#FF7E7F
+palette = 10=#47D24E
+palette = 11=#F1A400
+palette = 12=#6FB5FF
+palette = 13=#D684FF
+palette = 14=#46FAFB
+palette = 15=#EFEFEF
