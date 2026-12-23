@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 import { findContrastWarnings, resolvePalette } from '../lib/palette.mjs';
 import { generateThemeFiles } from '../scripts/build-theme.mjs';
+import { sandboxLocalAppData } from './helpers.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const COLOR_NAMES = ['background', 'text', 'accent', 'red', 'yellow', 'green', 'blue', 'purple', 'cyan'];
@@ -71,7 +72,9 @@ test('a name and nine colors are enough to build every file', () => {
     'claude/nordic.json',
     'codex/nordic-theme.txt',
     'codex/nordic.tmTheme',
+    'iterm2/nordic.json',
     'opencode/nordic.json',
+    'windows-terminal/nordic.json',
   ]);
   for (const [file, content] of Object.entries(files)) {
     assert.doesNotMatch(content, /undefined|NaN|null<|#NAN/, file);
@@ -425,6 +428,7 @@ function runScript(t, input, script, ...args) {
   fs.writeFileSync(file, JSON.stringify(input));
   const env = { ...process.env, HOME: home, USERPROFILE: home, PATH: '' };
   for (const name of ['CODEX_HOME', 'XDG_CONFIG_HOME', 'XDG_STATE_HOME', 'HUEBOX_HOME', 'CLAUDE_CONFIG_DIR']) delete env[name];
+  sandboxLocalAppData(env, home);
   const filled = args.map((arg) => arg.replace('$palette', file).replace('$out', path.join(home, 'out')));
   return spawnSync(process.execPath, [path.join(ROOT, script), ...filled], { env, encoding: 'utf8' });
 }

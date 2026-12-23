@@ -15,7 +15,7 @@ import {
   userThemesDir,
 } from '../lib/library.mjs';
 import { findContrastWarnings, formatContrastWarnings } from '../lib/palette.mjs';
-import { applyTheme, getStatus, revertTheme } from '../lib/themes.mjs';
+import { applyTheme, describeValue, getStatus, installThemes, revertTheme } from '../lib/themes.mjs';
 
 const NAMES = APP_NAMES.join(', ');
 const PACKAGE = 'npx @nokeeffe/huebox';
@@ -23,6 +23,7 @@ const PACKAGE = 'npx @nokeeffe/huebox';
 // The options each command takes. --help works everywhere.
 const COMMANDS = {
   apply: ['--theme', '--palette', '--dry-run'],
+  install: ['--theme', '--all', '--dry-run'],
   revert: ['--dry-run'],
   status: ['--dry-run'],
   new: ['--theme', '--palette'],
@@ -33,7 +34,8 @@ const COMMANDS = {
 const HELP = `Usage: huebox <command> [options]
 
 Commands:
-  apply [apps]    Install a theme and switch your apps to it
+  apply [apps]    Switch your apps to a theme
+  install [apps]  Add themes to switch between inside your apps, keeping the one in use
   revert [apps]   Put your apps back as they were
   status          Show which apps are using a huebox theme
   new <name>      Make a theme of your own to edit
@@ -41,19 +43,22 @@ Commands:
   preview         See a theme in the browser while you edit it
 
 Apps: ${NAMES}
-Name one or more to apply or revert just those, e.g. huebox apply claude opencode
+Name one or more to change just those, e.g. huebox apply claude opencode
 Name none and apply themes every app it finds except chatgpt, and revert undoes all of them.
+install works with every app but iterm2 and chatgpt, which take one theme at a time.
 "antigravity" covers both the CLI and the app; use antigravity-cli or antigravity-app for one.
 
 Options:
   --theme <name>    Theme to apply or preview, or for new to copy (default: ${DEFAULT_THEME})
+                    With install, repeat it to add several
+  --all             Install every theme, yours included
   --palette <file>  Use a palette file instead of a named theme
-  --dry-run         Show what apply or revert would change without changing it
+  --dry-run         Show what apply, install or revert would change without changing it
   --no-open         Do not open the browser for preview
   --help, -h        Show this help`;
 
 function parseArgs(argv) {
-  const options = { args: [], given: [] };
+  const options = { args: [], given: [], themeNames: [] };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === '--help' || arg === '-h') {
@@ -67,6 +72,8 @@ function parseArgs(argv) {
     }
     if (arg === '--dry-run') {
       options.dryRun = true;
+    } else if (arg === '--all') {
+      options.all = true;
     } else if (arg === '--no-open') {
       options.noOpen = true;
     } else if (arg === '--palette') {
@@ -77,6 +84,7 @@ function parseArgs(argv) {
       i += 1;
       if (!argv[i]) throw new Error('--theme needs a name. See them with huebox list.');
       options.themeName = argv[i];
+      options.themeNames.push(argv[i]);
     } else {
       throw new Error(`Unknown option: ${arg}`);
     }
@@ -85,7 +93,7 @@ function parseArgs(argv) {
   return options;
 }
 
-function checkArgs({ command, args, given, themeName, palettePath }) {
+function checkArgs({ command, args, given, themeName, palettePath, all }) {
   if (!Object.hasOwn(COMMANDS, command)) {
     throw new Error(`Unknown command: ${command}. Run huebox --help to see them all.`);
   }
@@ -95,9 +103,14 @@ function checkArgs({ command, args, given, themeName, palettePath }) {
   }
   if (themeName !== undefined && palettePath !== undefined) throw new Error('Use --theme or --palette, not both.');
 
-  if (command === 'apply' || command === 'revert') {
+  if (command === 'apply' || command === 'install' || command === 'revert') {
     const unknown = args.find((arg) => !isAppName(arg));
-    if (unknown !== undefined) throw new Error(`Unknown app: ${unknown}. Choose from ${NAMES}.`);
+    const hint = command === 'install' ? ` For a theme, use --theme ${unknown}.` : '';
+    if (unknown !== undefined) throw new Error(`Unknown app: ${unknown}. Choose from ${NAMES}.${hint}`);
+    if (all && themeName !== undefined) throw new Error('Use --all or --theme, not both.');
+    if (command === 'install' && !all && themeName === undefined) {
+      throw new Error('Say which themes to install: --all, or --theme <name>.');
+    }
   } else if (command === 'new') {
     if (args.length === 0) throw new Error('new needs a name, e.g. huebox new harbor-night.');
     if (args.length > 1) throw new Error('new takes one name. Use hyphens in place of spaces, e.g. harbor-night.');
@@ -126,17 +139,25 @@ function printResults(results, { done, needsChoice, unchanged, dryRun }) {
       continue;
     }
     const isUnchanged = state === 'nothing' || (changes.length === 0 && notes.length === 0);
-    const finished = result.needsChoice ? needsChoice : done;
+    const finished = result.needsChoice ? needsChoice : typeof done === 'function' ? done(result) : done;
     console.log(`${label}: ${isUnchanged ? unchanged : dryRun ? 'would change' : finished}`);
     if (dryRun) for (const { action, path } of changes) console.log(`  ${action} ${path}`);
     for (const note of notes) console.log(`  ${note}`);
   }
 }
 
-function describeStatus({ isFound, isManual, theme, active, current, error }) {
+const countThemes = ({ length }) => `${length} ${length === 1 ? 'theme' : 'themes'}`;
+
+function describeStatus({ isFound, isManual, theme, active, current, error, installed }) {
   if (isManual) return 'set inside the app';
   if (error) return `unknown. ${error}`;
-  if (theme && active === false) return `${theme} is installed, but the app is set to ${current ?? 'its default'}`;
+  const elsewhere = `but the app is set to ${current === undefined ? 'its default' : describeValue(current)}`;
+  if (installed?.length > 0) {
+    const count = `${countThemes(installed)} installed`;
+    if (active === undefined) return `${count}; choose one inside the app`;
+    return active ? `using ${theme} (${count})` : `${count}, ${elsewhere}`;
+  }
+  if (theme && active === false) return `${theme} is installed, ${elsewhere}`;
   if (theme && active === undefined) return `${theme} is installed; choose it inside the app`;
   if (theme) return `using ${theme}`;
   return isFound ? 'not set up by huebox' : 'not found';
@@ -162,6 +183,21 @@ function apply(context, { args, themeName, palettePath, dryRun }) {
   });
   if (!named) console.log('\nUsing the ChatGPT app too? Run the same command with "chatgpt" after apply.');
   warn();
+}
+
+function install(context, { args, themeNames, all, dryRun }) {
+  const themes = listThemes(context);
+  const broken = all ? themes.filter(({ error }) => error) : [];
+  const names = all ? themes.filter(({ error }) => !error).map(({ name }) => name) : [...new Set(themeNames)];
+  const palettes = names.map((name) => loadTheme(context, name));
+  const results = installThemes(context, { palettes, apps: args.length ? args : undefined, dryRun, skipRefused: all });
+  if (results.length === 0) throw new Error(`No apps that take several themes were found. Name one to use it anyway: ${NAMES}.`);
+  printResults(results, {
+    done: (result) => `${countThemes(result.themes)} ready`,
+    unchanged: 'already has these themes',
+    dryRun,
+  });
+  for (const { name, error } of broken) console.error(`Skipped ${name}: ${error.replace(/\s+/g, ' ')}`);
 }
 
 function revert(context, { args, dryRun }) {
@@ -231,7 +267,7 @@ async function preview(context, { themeName, palettePath, noOpen }) {
   if (!noOpen) openInBrowser(url, context.platform);
 }
 
-const RUN = { apply, revert, status, new: createNew, list, preview };
+const RUN = { apply, install, revert, status, new: createNew, list, preview };
 
 async function main() {
   const options = parseArgs(process.argv.slice(2));

@@ -1,0 +1,15 @@
+{
+  "name": "overcast",
+  "description": "A soft slate dark theme with low glare and a sky-blue accent.",
+  "colors": {
+    "background": "#212831",
+    "text": "#D7DFE8",
+    "accent": "#82C8EA",
+    "red": "#F19696",
+    "yellow": "#E9CA89",
+    "green": "#9AD5A5",
+    "blue": "#90BAF1",
+    "purple": "#D3AAE6",
+    "cyan": "#8FD9E3"
+  }
+}

@@ -5,12 +5,19 @@ import test from 'node:test';
 
 import { createTheme, DEFAULT_THEME, listThemes, loadTheme } from '../lib/library.mjs';
 import { applyTheme } from '../lib/themes.mjs';
-import { cli, palette, sandbox, startCli, writeConfigs } from './helpers.mjs';
+import { cli, palette, ROOT, sandbox, startCli, writeConfigs } from './helpers.mjs';
 
 const CLAWD = palette('clawd', 'Clawd');
 const themeFile = (name) => `.huebox/themes/${name}.json`;
 const save = (box, name, theme = palette(name, name)) => box.write(themeFile(name), JSON.stringify(theme));
 const names = (box) => listThemes(box.context).map(({ name }) => name);
+// Read from the package, so that another built-in theme does not change these tests.
+const BUILT_IN = fs
+  .readdirSync(path.join(ROOT, 'themes'))
+  .filter((file) => file.endsWith('.json'))
+  .map((file) => file.slice(0, -'.json'.length));
+const sorted = (...yours) => [...new Set([...BUILT_IN, ...yours])].sort((a, b) => a.localeCompare(b));
+const find = (box, name) => listThemes(box.context).find((theme) => theme.name === name);
 const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
 
 function assertFails(result, message) {
@@ -23,11 +30,12 @@ function assertWorks(result) {
   return result.stdout;
 }
 
-test('the built-in theme is there without a themes folder', (t) => {
+test('the built-in themes are there without a themes folder', (t) => {
   const box = sandbox(t);
   assert.equal(DEFAULT_THEME, 'clawd');
-  const [clawd, ...others] = listThemes(box.context);
-  assert.deepEqual(others, []);
+  assert.deepEqual(names(box), sorted());
+  assert.ok(listThemes(box.context).every(({ builtIn, error }) => builtIn && !error));
+  const clawd = find(box, 'clawd');
   assert.deepEqual([clawd.name, clawd.displayName, clawd.builtIn, clawd.error], ['clawd', 'Clawd', true, undefined]);
   assert.deepEqual(loadTheme(box.context, 'clawd'), readJson(clawd.file));
   assert.equal(box.exists('.huebox'), false);
@@ -40,9 +48,8 @@ test('several themes are kept side by side, sorted by name', (t) => {
   box.write('.huebox/themes/notes.txt', 'not a theme');
   fs.mkdirSync(box.at('.huebox/themes/folder.json'));
 
-  assert.deepEqual(names(box), ['apple', 'clawd', 'zebra']);
-  const [apple] = listThemes(box.context);
-  assert.deepEqual(apple, { name: 'apple', displayName: 'apple', file: box.at(themeFile('apple')), builtIn: false });
+  assert.deepEqual(names(box), sorted('apple', 'zebra'));
+  assert.deepEqual(find(box, 'apple'), { name: 'apple', displayName: 'apple', file: box.at(themeFile('apple')), builtIn: false });
   assert.equal(loadTheme(box.context, 'zebra').name, 'zebra');
 });
 
@@ -57,7 +64,8 @@ test('a theme without a display name is listed with the one worked out for it', 
 test('your theme replaces a built-in one of the same name', (t) => {
   const box = sandbox(t);
   save(box, 'clawd', palette('clawd', 'My Clawd'));
-  assert.deepEqual(listThemes(box.context).map(({ displayName, builtIn }) => [displayName, builtIn]), [['My Clawd', false]]);
+  assert.deepEqual(names(box), sorted());
+  assert.deepEqual([find(box, 'clawd').displayName, find(box, 'clawd').builtIn], ['My Clawd', false]);
   assert.equal(loadTheme(box.context, 'clawd').displayName, 'My Clawd');
 
   assertWorks(cli(box, 'apply', 'codex'));
@@ -72,7 +80,7 @@ test('a broken theme file is listed and does not get in the way of the others', 
   save(box, 'mismatch', palette('other'));
 
   const byName = Object.fromEntries(listThemes(box.context).map((entry) => [entry.name, entry]));
-  assert.deepEqual(Object.keys(byName), ['bad-colors', 'bad-json', 'clawd', 'good', 'mismatch']);
+  assert.deepEqual(names(box), sorted('bad-colors', 'bad-json', 'good', 'mismatch'));
   assert.equal(byName.good.error, undefined);
   assert.equal(byName['bad-json'].displayName, 'bad-json');
   assert.match(byName['bad-json'].error, /bad-json\.json/);
@@ -94,7 +102,7 @@ test('an unknown theme name is answered with the ones you have', (t) => {
   const box = sandbox(t);
   save(box, 'harbor-night');
   assert.throws(() => loadTheme(box.context, 'harbour'), {
-    message: 'No theme called "harbour". You have: clawd, harbor-night.',
+    message: `No theme called "harbour". You have: ${sorted('harbor-night').join(', ')}.`,
   });
 });
 
@@ -161,7 +169,7 @@ test('HUEBOX_HOME moves the themes folder', (t) => {
   box.context.env.HUEBOX_HOME = box.at('elsewhere');
   const file = createTheme(box.context, 'moved');
   assert.equal(file, box.at('elsewhere/themes/moved.json'));
-  assert.deepEqual(names(box), ['clawd', 'moved']);
+  assert.deepEqual(names(box), sorted('moved'));
   assert.match(assertWorks(cli(box, 'list')), /moved/);
   assertWorks(cli(box, 'apply', 'codex', '--theme', 'moved'));
   assert.ok(box.exists('elsewhere/state.json'));
@@ -236,11 +244,14 @@ test('huebox list shows each theme, broken ones included', (t) => {
   box.write(themeFile('broken'), '{ oops');
 
   const lines = assertWorks(cli(box, 'list')).trimEnd().split('\n');
-  assert.equal(lines.length, 4, lines.join('\n'));
-  assert.match(lines[0], /^broken {2}broken {4}Could not read .*broken\.json/);
-  assert.match(lines[1], /^clawd {3}Clawd {5}built in$/);
-  assert.equal(lines[2], `mine    My Theme  ${box.at(themeFile('mine'))}`);
-  assert.equal(lines[3], `Your themes are in ${box.at('.huebox/themes')}`);
+  // One line for each theme in name order, then where yours are.
+  assert.deepEqual(lines.slice(0, -1).map((line) => line.split(' ')[0]), sorted('broken', 'mine'));
+  const line = (name) => lines.find((text) => text.startsWith(`${name} `));
+  assert.match(line('broken'), /^broken +broken +Could not read .*broken\.json/);
+  assert.match(line('clawd'), /^clawd +Clawd +built in$/);
+  assert.match(line('mine'), /^mine +My Theme +/);
+  assert.ok(line('mine').endsWith(`  ${box.at(themeFile('mine'))}`), line('mine'));
+  assert.equal(lines.at(-1), `Your themes are in ${box.at('.huebox/themes')}`);
 });
 
 test('the commands explain option and argument mistakes', (t) => {

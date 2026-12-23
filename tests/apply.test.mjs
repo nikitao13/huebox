@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import path from 'node:path';
 import test from 'node:test';
 
 import { APP_NAMES } from '../lib/apps.mjs';
+import { getJson } from '../lib/json-edit.mjs';
 import { applyTheme, getStatus, revertTheme } from '../lib/themes.mjs';
-import { cli, CONFIGS, palette, sandbox, writeConfigs } from './helpers.mjs';
+import { cli, cliEnv, CONFIGS, palette, sandbox, writeConfigs } from './helpers.mjs';
 
 const FILE_APPS = ['claude', 'opencode', 'codex', 'antigravity-cli'];
 
@@ -232,25 +234,38 @@ test('one app can be applied and reverted on its own', (t) => {
 });
 
 test('every app name works alone and combined, for apply and revert', (t) => {
-  const apps = { claude: ['claude'], opencode: ['opencode'], codex: ['codex'], antigravity: ['antigravity-cli'], chatgpt: ['chatgpt'] };
+  const apps = {
+    claude: ['claude'],
+    opencode: ['opencode'],
+    codex: ['codex'],
+    antigravity: ['antigravity-cli'],
+    'windows-terminal': ['windows-terminal'],
+    iterm2: ['iterm2'],
+    chatgpt: ['chatgpt'],
+  };
   assert.deepEqual(APP_NAMES, Object.keys(apps));
-  const names = Object.keys(apps);
-  for (const chosen of [...names.map((name) => [name]), ['opencode', 'claude'], names]) {
-    const box = sandbox(t);
-    writeConfigs(box);
-    const before = box.snapshot();
-    const expected = names.filter((name) => chosen.includes(name)).flatMap((name) => apps[name]);
+  const only = { 'windows-terminal': 'win32', iterm2: 'darwin' };
+  for (const platform of ['win32', 'darwin', 'linux']) {
+    const names = Object.keys(apps).filter((name) => !only[name] || only[name] === platform);
+    for (const chosen of [...names.map((name) => [name]), ['opencode', 'claude'], names]) {
+      const box = sandbox(t);
+      box.context.platform = platform;
+      writeConfigs(box);
+      box.write(WT_SETTINGS, wtSettings());
+      const before = box.snapshot();
+      const expected = names.filter((name) => chosen.includes(name)).flatMap((name) => apps[name]);
 
-    const applied = applyTheme(box.context, { palette: palette(), apps: chosen });
-    assert.deepEqual(applied.map(({ id, state }) => [id, state]), expected.map((id) => [id, 'done']));
-    assert.deepEqual(
-      getStatus(box.context).filter(({ theme }) => theme).map(({ id }) => id),
-      expected.filter((id) => id !== 'chatgpt'),
-    );
+      const applied = applyTheme(box.context, { palette: palette(), apps: chosen });
+      assert.deepEqual(applied.map(({ id, state }) => [id, state]), expected.map((id) => [id, 'done']));
+      assert.deepEqual(
+        getStatus(box.context).filter(({ theme }) => theme).map(({ id }) => id),
+        expected.filter((id) => id !== 'chatgpt'),
+      );
 
-    const reverted = revertTheme(box.context, { apps: chosen });
-    assert.deepEqual(reverted.map(({ id, state }) => [id, state]), expected.map((id) => [id, 'done']));
-    assert.deepEqual(box.snapshot(), before);
+      const reverted = revertTheme(box.context, { apps: chosen });
+      assert.deepEqual(reverted.map(({ id, state }) => [id, state]), expected.map((id) => [id, 'done']));
+      assert.deepEqual(box.snapshot(), before);
+    }
   }
 });
 
@@ -393,7 +408,7 @@ test('the huebox command explains mistakes and exits with an error', (t) => {
   const box = sandbox(t);
   for (const [args, message] of [
     [['aply'], /Unknown command: aply/],
-    [['apply', 'codx'], /Unknown app: codx.*claude, opencode, codex, antigravity, chatgpt/s],
+    [['apply', 'codx'], /Unknown app: codx.*claude, opencode, codex, antigravity, windows-terminal, iterm2, chatgpt/s],
     [['apply', '--nope'], /Unknown option: --nope/],
     [['apply', '--palette'], /--palette needs a file/],
     [['apply', '--palette', 'missing.json'], /missing\.json/],
@@ -405,4 +420,252 @@ test('the huebox command explains mistakes and exits with an error', (t) => {
   }
   assert.equal(cli(box, '--help').status, 0);
   assert.deepEqual(box.snapshot(), {});
+});
+
+const WT_BASE = 'AppData/Local';
+const WT_SETTINGS = `${WT_BASE}/Packages/Microsoft.WindowsTerminal_8wekyb3d8bbwe/LocalState/settings.json`;
+const WT_PREVIEW = `${WT_BASE}/Packages/Microsoft.WindowsTerminalPreview_8wekyb3d8bbwe/LocalState/settings.json`;
+const WT_UNPACKAGED = `${WT_BASE}/Microsoft/Windows Terminal/settings.json`;
+const wtFragment = (name = 'fixture') => `${WT_BASE}/Microsoft/Windows Terminal/Fragments/huebox/${name}.json`;
+
+function wtSettings({ defaults = '"defaults": {},', schemes = '[]', profile = '' } = {}) {
+  return `{
+    "$help": "https://aka.ms/terminal-documentation",
+    "defaultProfile": "{61c54bbd-c2c6-5271-96e7-009a87ff44bf}",
+    // selecting text should not copy it
+    "copyOnSelect": false,
+    "profiles":
+    {
+        ${defaults}
+        "list":
+        [
+            {
+                "guid": "{61c54bbd-c2c6-5271-96e7-009a87ff44bf}",
+                "name": "Windows PowerShell" /* the old one */
+            }${profile}
+        ]
+    },
+    "schemes": ${schemes},
+    "actions": []
+}
+`.replaceAll('\n', '\r\n');
+}
+
+function windows(t, settings = wtSettings(), file = WT_SETTINGS) {
+  const box = sandbox(t);
+  box.context.platform = 'win32';
+  if (settings !== null) box.write(file, settings);
+  return box;
+}
+
+const applyTo = (box, id, theme = palette()) => applyTheme(box.context, { palette: theme, apps: [id] })[0];
+const revertFrom = (box, id) => revertTheme(box.context, { apps: [id] })[0];
+const scheme = (box, file = WT_SETTINGS) => getJson(box.read(file), ['profiles', 'defaults', 'colorScheme']);
+
+const WT_CASES = {
+  'empty profile defaults': {},
+  'no profile defaults': { defaults: '' },
+  'a scheme of its own': { defaults: '"defaults": { "colorScheme": "One Half Dark", "opacity": 90 },' },
+  'a light and dark pair': {
+    defaults: `"defaults":
+        {
+            "colorScheme": { "light": "One Half Light", "dark": "One Half Dark" }
+        },`,
+  },
+};
+
+for (const [title, options] of Object.entries(WT_CASES)) {
+  test(`Windows Terminal with ${title}: apply, then revert byte for byte`, (t) => {
+    const box = windows(t, wtSettings(options));
+    const before = box.snapshot();
+
+    const result = applyTo(box, 'windows-terminal');
+
+    assert.equal(result.state, 'done', result.error);
+    assert.equal(result.needsChoice, false);
+    assert.equal(scheme(box), 'Fixture');
+    assert.match(box.read(WT_SETTINGS), /\/\/ selecting text should not copy it/);
+    assert.equal(JSON.parse(box.read(wtFragment())).schemes[0].name, 'Fixture');
+    assert.deepEqual(result.notes, ['Open a new tab to see it. If the colors have not changed, restart Windows Terminal.']);
+    assert.equal(revertFrom(box, 'windows-terminal').state, 'done');
+    assert.deepEqual(box.snapshot(), before);
+  });
+
+  test(`Windows Terminal with ${title}: revert after the settings were edited`, (t) => {
+    const settings = wtSettings(options);
+    const box = windows(t, settings);
+    const original = getJson(settings, ['profiles', 'defaults', 'colorScheme']);
+    applyTo(box, 'windows-terminal');
+    box.write(WT_SETTINGS, box.read(WT_SETTINGS).replace('"copyOnSelect": false', '"copyOnSelect": true'));
+
+    revertFrom(box, 'windows-terminal');
+
+    assert.deepEqual(scheme(box), original);
+    assert.match(box.read(WT_SETTINGS), /"copyOnSelect": true/);
+    assert.equal(box.exists(wtFragment()), false);
+  });
+}
+
+test('Windows Terminal switches themes and still goes back to the original', (t) => {
+  const box = windows(t, wtSettings(WT_CASES['a light and dark pair']));
+  const before = box.snapshot();
+  applyTo(box, 'windows-terminal', palette('first', 'First'));
+  applyTo(box, 'windows-terminal', palette('second', 'Second'));
+  assert.equal(box.exists(wtFragment('first')), false);
+  assert.equal(scheme(box), 'Second');
+  revertFrom(box, 'windows-terminal');
+  assert.deepEqual(box.snapshot(), before);
+});
+
+test('Windows Terminal gets the scheme before the settings that name it', (t) => {
+  const box = windows(t);
+  const rename = fs.renameSync;
+  const written = [];
+  t.mock.method(fs, 'renameSync', (from, to) => {
+    if (!to.includes('.huebox')) written.push(path.basename(to));
+    return rename(from, to);
+  });
+
+  applyTo(box, 'windows-terminal', palette('first', 'First'));
+  assert.deepEqual(written, ['first.json', 'settings.json']);
+  written.length = 0;
+  applyTo(box, 'windows-terminal', palette('second', 'Second'));
+  assert.deepEqual(written, ['second.json', 'settings.json']);
+});
+
+test('Windows Terminal profiles with their own scheme are named', (t) => {
+  const box = windows(
+    t,
+    wtSettings({ profile: ',\n            { "name": "Ubuntu", "colorScheme": "Campbell" },\n            { "colorScheme": "Vintage" }' }),
+  );
+  const { notes } = applyTo(box, 'windows-terminal');
+  assert.equal(notes[1], '2 profiles have color schemes of their own and keep them: Ubuntu, unnamed.');
+});
+
+test('Windows Terminal settings are found where each kind of install keeps them', (t) => {
+  for (const file of [WT_SETTINGS, WT_PREVIEW, WT_UNPACKAGED]) {
+    const box = windows(t, wtSettings(), file);
+    const [result] = applyTheme(box.context, { palette: palette() });
+    assert.deepEqual([result.id, result.state], ['windows-terminal', 'done']);
+    assert.equal(scheme(box, file), 'Fixture');
+    assert.ok(box.exists(wtFragment()));
+  }
+  const box = windows(t, wtSettings(), WT_UNPACKAGED);
+  box.write(WT_PREVIEW, wtSettings());
+  applyTo(box, 'windows-terminal');
+  assert.equal(scheme(box, WT_PREVIEW), 'Fixture');
+  assert.equal(box.read(WT_UNPACKAGED), wtSettings());
+});
+
+test('LOCALAPPDATA moves where Windows Terminal is looked for', (t) => {
+  const box = windows(t, null);
+  box.context.env.LOCALAPPDATA = box.at('local');
+  box.write('local/Microsoft/Windows Terminal/settings.json', '{}');
+  assert.equal(applyTo(box, 'windows-terminal').state, 'done');
+  assert.ok(box.exists('local/Microsoft/Windows Terminal/Fragments/huebox/fixture.json'));
+});
+
+test('Windows Terminal is left alone when it cannot be themed safely', (t) => {
+  const refused = [
+    [wtSettings({ schemes: '[{ "name": "fixture", "background": "#000000" }]' }), palette(), /already has a color scheme called "Fixture".*Rename/],
+    [wtSettings(), palette('one-half', 'One Half Dark'), /built-in theme called "One Half Dark"/],
+    ['{ "profiles": [ { "name": "cmd" } ] }', palette(), /settings\.json.*"profiles" is not an object/],
+    ['{ "profiles": ', palette(), /Could not edit .*settings\.json/],
+  ];
+  for (const [settings, theme, message] of refused) {
+    const box = windows(t, settings);
+    const before = box.snapshot();
+    const result = applyTo(box, 'windows-terminal', theme);
+    assert.equal(result.state, 'failed');
+    assert.match(result.error, message);
+    assert.deepEqual(box.snapshot(), before);
+    assert.equal(box.exists('.huebox'), false);
+  }
+});
+
+test('Windows Terminal explains where it cannot be themed', (t) => {
+  const missing = windows(t, null);
+  assert.match(applyTo(missing, 'windows-terminal').error, /Open Windows Terminal once.*run this again/);
+  assert.deepEqual(applyTheme(missing.context, { palette: palette() }), []);
+
+  for (const platform of ['darwin', 'linux']) {
+    const box = windows(t);
+    box.context.platform = platform;
+    assert.equal(applyTo(box, 'windows-terminal').error, 'Windows Terminal is only for Windows.');
+    assert.deepEqual(applyTheme(box.context, { palette: palette() }), []);
+    assert.deepEqual(box.snapshot(), { [WT_SETTINGS]: wtSettings() });
+  }
+});
+
+test('a light and dark pair picked after apply is reported in words', (t) => {
+  const box = windows(t);
+  applyTo(box, 'windows-terminal');
+  const pair = '{ "light": "One Half Light", "dark": "Campbell" }';
+  box.write(WT_SETTINGS, box.read(WT_SETTINGS).replace('"Fixture"', pair));
+
+  const { stdout } = cli(box, 'status');
+  assert.match(stdout, /Windows Terminal\s+fixture is installed, but the app is set to light: One Half Light, dark: Campbell/);
+  const { notes } = revertFrom(box, 'windows-terminal');
+  assert.match(notes.join('\n'), /\(light: One Half Light, dark: Campbell\), because it was changed since/);
+});
+
+const ITERM = 'Library/Application Support/iTerm2';
+const ITERM_PROFILE = `${ITERM}/DynamicProfiles/huebox.json`;
+
+function mac(t) {
+  const box = sandbox(t);
+  box.context.platform = 'darwin';
+  box.write(`${ITERM}/marker`, '');
+  return box;
+}
+
+test('iTerm2 gets one profile file, updated by the next theme and removed by revert', (t) => {
+  const box = mac(t);
+  const before = box.snapshot();
+
+  const [result] = applyTheme(box.context, { palette: palette('first', 'First') });
+  assert.deepEqual([result.id, result.state, result.needsChoice], ['iterm2', 'done', true]);
+  assert.deepEqual(result.notes, [
+    'In iTerm2, open Settings > Profiles, select First, then Other Actions > Set as Default. You only need to do this once; later huebox themes update the same profile.',
+  ]);
+
+  const second = applyTo(box, 'iterm2', palette('second', 'Second'));
+  assert.deepEqual(second.changes, [{ action: 'update', path: box.at(ITERM_PROFILE) }]);
+  assert.equal(JSON.parse(box.read(ITERM_PROFILE)).Profiles[0].Name, 'Second');
+
+  revertFrom(box, 'iterm2');
+  assert.deepEqual(box.snapshot(), before);
+});
+
+test('revert restores an iTerm2 profile file that was there before', (t) => {
+  const box = mac(t);
+  box.write(ITERM_PROFILE, 'mine');
+  applyTo(box, 'iterm2');
+  revertFrom(box, 'iterm2');
+  assert.equal(box.read(ITERM_PROFILE), 'mine');
+});
+
+test('iTerm2 is only offered on macOS', (t) => {
+  for (const platform of ['win32', 'linux']) {
+    const box = mac(t);
+    box.context.platform = platform;
+    assert.equal(applyTo(box, 'iterm2').error, 'iTerm2 is only for macOS.');
+    assert.deepEqual(applyTheme(box.context, { palette: palette() }), []);
+  }
+});
+
+test('a command run by the tests only sees Windows Terminal inside the sandbox', (t) => {
+  const box = sandbox(t);
+  const env = cliEnv(box);
+  const names = Object.keys(env).filter((name) => name.toUpperCase() === 'LOCALAPPDATA');
+  assert.deepEqual(names, ['LOCALAPPDATA']);
+  assert.equal(env.LOCALAPPDATA, path.join(box.context.home, 'AppData', 'Local'));
+  // Only Windows looks for it from the command line.
+  if (process.platform !== 'win32') return;
+
+  box.write(WT_SETTINGS, wtSettings());
+  const result = cli(box, 'apply', 'windows-terminal', '--dry-run');
+  assert.equal(result.status, 0, result.stderr);
+  assert.ok(result.stdout.includes(`create ${box.at(wtFragment('clawd'))}`), result.stdout);
+  assert.ok(result.stdout.includes(`update ${box.at(WT_SETTINGS)}`), result.stdout);
 });

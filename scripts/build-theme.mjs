@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { mix } from '../lib/color.mjs';
 import { findContrastWarnings, formatContrastWarnings, resolvePalette } from '../lib/palette.mjs';
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
@@ -719,6 +720,78 @@ function buildChatGptShareTheme(palette) {
   return `codex-theme-v1:${JSON.stringify(share)}\n`;
 }
 
+const ANSI_NAMES = ['black', 'red', 'green', 'yellow', 'blue', 'purple', 'cyan', 'white'];
+
+/** The colors of a terminal theme. `ansi` lists the 16 in their numbered order, named as Windows Terminal does. */
+function terminalColors({ core: c, shades: x }, colors) {
+  const white = mix(c.textSecondary, c.text, 0.5);
+  // The hues are the typed ones: overrides are tuned to one app each, and a terminal shows every app.
+  const hues = ['red', 'green', 'yellow', 'blue', 'purple', 'cyan'].map((name) => colors[name]);
+  const normal = [c.raised, ...hues, white];
+  // Bright black is what command-line tools print dim text in, so it has to be readable.
+  const bright = [c.textMuted, ...hues.map((hue) => mix(hue, '#FFFFFF', 0.35)), c.text];
+  const brightName = (name) => `bright${name[0].toUpperCase()}${name.slice(1)}`;
+  return {
+    background: c.canvas,
+    foreground: c.text,
+    cursor: c.accent,
+    selection: x.accent600,
+    ansi: Object.fromEntries([
+      ...ANSI_NAMES.map((name, index) => [name, normal[index]]),
+      ...ANSI_NAMES.map((name, index) => [brightName(name), bright[index]]),
+    ]),
+  };
+}
+
+function buildWindowsTerminalFragment(palette, colors) {
+  const { background, foreground, cursor, selection, ansi } = terminalColors(palette, colors);
+  const scheme = {
+    name: palette.displayName,
+    background,
+    foreground,
+    cursorColor: cursor,
+    selectionBackground: selection,
+    ...ansi,
+  };
+  return { schemes: [scheme] };
+}
+
+function itermColor(hex) {
+  const component = (start) => Number((parseInt(hex.slice(start, start + 2), 16) / 255).toFixed(6));
+  return {
+    'Red Component': component(1),
+    'Green Component': component(3),
+    'Blue Component': component(5),
+    'Alpha Component': 1,
+    'Color Space': 'sRGB',
+  };
+}
+
+function buildItermProfile(palette, colors) {
+  const { background, foreground, cursor, selection, ansi } = terminalColors(palette, colors);
+  const attributes = {
+    ...Object.fromEntries(Object.values(ansi).map((hex, index) => [`Ansi ${index} Color`, hex])),
+    'Foreground Color': foreground,
+    'Background Color': background,
+    'Cursor Color': cursor,
+    'Cursor Text Color': background,
+    'Selection Color': selection,
+    'Selected Text Color': foreground,
+    'Bold Color': foreground,
+    'Link Color': palette.ui.link,
+  };
+  // Attributes left out, such as the font, come from the user's default profile.
+  const profile = {
+    Name: palette.displayName,
+    // The same for every huebox theme on purpose: iTerm2 tracks profiles by Guid, so whoever makes
+    // this one their default keeps it when they switch huebox themes.
+    Guid: 'huebox',
+    'Use Separate Colors for Light and Dark Mode': false,
+    ...Object.fromEntries(Object.entries(attributes).map(([key, hex]) => [key, itermColor(hex)])),
+  };
+  return { Profiles: [profile] };
+}
+
 function buildSwatchSvg(title, items) {
   const tiles = items
     .map(([label, hex], index) => {
@@ -781,6 +854,8 @@ export function generateThemeFiles(input) {
     [`claude/${slug}.json`]: jsonFile(buildClaudeCodeTheme(palette)),
     [`codex/${slug}.tmTheme`]: buildCodexTmTheme(palette),
     [`codex/${slug}-theme.txt`]: buildChatGptShareTheme(palette),
+    [`windows-terminal/${slug}.json`]: jsonFile(buildWindowsTerminalFragment(palette, input.colors)),
+    [`iterm2/${slug}.json`]: jsonFile(buildItermProfile(palette, input.colors)),
     'assets/palette.svg': buildPaletteSvg(palette),
     'assets/syntax.svg': buildSyntaxSvg(palette),
   };

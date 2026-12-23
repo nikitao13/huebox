@@ -6,6 +6,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+import { mix } from '../lib/color.mjs';
 import { resolvePalette } from '../lib/palette.mjs';
 import { buildTheme, generateThemeFiles } from '../scripts/build-theme.mjs';
 
@@ -233,6 +234,8 @@ test('a custom palette regenerates every platform and removes stale generated fi
       'claude/fixture.json',
       'codex/fixture.tmTheme',
       'codex/fixture-theme.txt',
+      'windows-terminal/fixture.json',
+      'iterm2/fixture.json',
     ];
     for (const relativePath of stale) {
       assert.equal(fs.existsSync(path.join(outDir, relativePath)), false, `${relativePath} should be removed`);
@@ -247,6 +250,8 @@ test('a custom palette regenerates every platform and removes stale generated fi
       'claude/midnight-owl.json',
       'codex/midnight-owl.tmTheme',
       'codex/midnight-owl-theme.txt',
+      'windows-terminal/midnight-owl.json',
+      'iterm2/midnight-owl.json',
       'assets/palette.svg',
       'assets/syntax.svg',
     ];
@@ -647,4 +652,87 @@ test('a build that cannot swap a file in keeps the old theme and cleans up', (t)
   } finally {
     removeDir(outDir);
   }
+});
+
+const ANSI = ['black', 'red', 'green', 'yellow', 'blue', 'purple', 'cyan', 'white'];
+const BRIGHT = ANSI.map((name) => `bright${name[0].toUpperCase()}${name.slice(1)}`);
+
+// The terminal colors by name, written out here so both terminal themes are held to the same list.
+function expectedTerminalColors({ core: c }, colors) {
+  const lighter = (name) => mix(colors[name], '#FFFFFF', 0.35);
+  return {
+    black: c.raised,
+    red: colors.red,
+    green: colors.green,
+    yellow: colors.yellow,
+    blue: colors.blue,
+    purple: colors.purple,
+    cyan: colors.cyan,
+    white: mix(c.textSecondary, c.text, 0.5),
+    brightBlack: c.textMuted,
+    brightRed: lighter('red'),
+    brightGreen: lighter('green'),
+    brightYellow: lighter('yellow'),
+    brightBlue: lighter('blue'),
+    brightPurple: lighter('purple'),
+    brightCyan: lighter('cyan'),
+    brightWhite: c.text,
+  };
+}
+
+test('Windows Terminal roles use the matching palette colors', () => {
+  const input = uniqueColorPalette();
+  const palette = resolvePalette(input);
+  const { core: c, shades: x } = palette;
+
+  assert.deepEqual(JSON.parse(generateThemeFiles(input)['windows-terminal/fixture.json']), {
+    schemes: [
+      {
+        name: 'Fixture',
+        background: c.canvas,
+        foreground: c.text,
+        cursorColor: c.accent,
+        selectionBackground: x.accent600,
+        ...expectedTerminalColors(palette, input.colors),
+      },
+    ],
+  });
+});
+
+test('iTerm2 roles use the matching palette colors', () => {
+  const input = uniqueColorPalette();
+  const palette = resolvePalette(input);
+  const { core: c, ui: u, shades: x } = palette;
+  const { Profiles } = JSON.parse(generateThemeFiles(input)['iterm2/fixture.json']);
+  assert.equal(Profiles.length, 1);
+  const { Name, Guid, 'Use Separate Colors for Light and Dark Mode': separate, ...colors } = Profiles[0];
+  assert.deepEqual([Name, Guid, separate], ['Fixture', 'huebox', false]);
+
+  const toHex = (color) => {
+    assert.equal(color['Alpha Component'], 1);
+    assert.equal(color['Color Space'], 'sRGB');
+    const bytes = ['Red', 'Green', 'Blue'].map((channel) => {
+      const value = color[`${channel} Component`];
+      const byte = Math.round(value * 255);
+      assert.equal(value, Number((byte / 255).toFixed(6)));
+      return byte.toString(16).padStart(2, '0');
+    });
+    return `#${bytes.join('').toUpperCase()}`;
+  };
+  const terminal = expectedTerminalColors(palette, input.colors);
+  const expected = {
+    ...Object.fromEntries([...ANSI, ...BRIGHT].map((name, index) => [`Ansi ${index} Color`, terminal[name]])),
+    'Foreground Color': c.text,
+    'Background Color': c.canvas,
+    'Cursor Color': c.accent,
+    'Cursor Text Color': c.canvas,
+    'Selection Color': x.accent600,
+    'Selected Text Color': c.text,
+    'Bold Color': c.text,
+    'Link Color': u.link,
+  };
+  assert.deepEqual(
+    Object.fromEntries(Object.entries(colors).map(([key, value]) => [key, toHex(value)])),
+    Object.fromEntries(Object.entries(expected).map(([key, hex]) => [key, hex.toUpperCase()])),
+  );
 });

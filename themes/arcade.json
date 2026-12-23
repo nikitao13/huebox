@@ -1,0 +1,15 @@
+{
+  "name": "arcade",
+  "description": "A vivid dark theme: midnight indigo with hot pink and electric colors.",
+  "colors": {
+    "background": "#121029",
+    "text": "#E7E6F5",
+    "accent": "#FF70BB",
+    "red": "#FE6A71",
+    "yellow": "#F2D855",
+    "green": "#63EA89",
+    "blue": "#73B1FF",
+    "purple": "#C793FF",
+    "cyan": "#5CE9F0"
+  }
+}

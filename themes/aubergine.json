@@ -1,0 +1,15 @@
+{
+  "name": "aubergine",
+  "description": "A dark theme in ripe purples with an orchid accent.",
+  "colors": {
+    "background": "#211526",
+    "text": "#EAE1EC",
+    "accent": "#E894E0",
+    "red": "#F68389",
+    "yellow": "#F0C57A",
+    "green": "#8CD99C",
+    "blue": "#83B4F3",
+    "purple": "#B99EF2",
+    "cyan": "#81D8DD"
+  }
+}

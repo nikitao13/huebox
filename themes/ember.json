@@ -1,0 +1,15 @@
+{
+  "name": "ember",
+  "description": "A warm dark theme lit like a fire: charred brown with an amber accent.",
+  "colors": {
+    "background": "#1E1510",
+    "text": "#EFE3CF",
+    "accent": "#FAAA49",
+    "red": "#F27A6D",
+    "yellow": "#EBD06B",
+    "green": "#A4C880",
+    "blue": "#82B5D9",
+    "purple": "#D998C3",
+    "cyan": "#88CDC8"
+  }
+}

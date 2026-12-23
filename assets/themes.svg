@@ -1,0 +1,233 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 1024" width="840" height="1024" role="img" aria-label="huebox themes: Clawd, Arcade, Aubergine, Ember, Fathom, Graphite, Inkwell, Overcast, Rosewood, Understory">
+  <title>huebox themes: Clawd, Arcade, Aubergine, Ember, Fathom, Graphite, Inkwell, Overcast, Rosewood, Understory</title>
+  <g transform="translate(0 0)">
+    <rect x="0.5" y="0.5" width="411" height="191" rx="12" fill="#191919" stroke="#282828"/>
+    <text x="20" y="31" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#EFEFEF">Clawd</text>
+    <text x="392" y="31" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" text-anchor="end" fill="#828282">--theme clawd</text>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5">
+      <text x="20" y="62" xml:space="preserve"><tspan fill="#818898">// nine colors in, one theme out</tspan></text>
+      <text x="20" y="81" xml:space="preserve"><tspan fill="#CC7BF4">function</tspan><tspan fill="#70B8FF"> paint</tspan><tspan fill="#D3D7DE">(</tspan><tspan fill="#FBAD60">hue</tspan><tspan fill="#D3D7DE">: </tspan><tspan fill="#FBAD60">Color</tspan><tspan fill="#D3D7DE">) {</tspan></text>
+      <rect x="1" y="86.5" width="410" height="19" fill="#471D25"/>
+      <text x="9" y="100" fill="#FF2C56">-</text>
+      <text x="35" y="100" xml:space="preserve"><tspan fill="#CC7BF4">return</tspan><tspan fill="#70B8FF"> fill</tspan><tspan fill="#D3D7DE">(</tspan><tspan fill="#FBAD60">hue</tspan><tspan fill="#D3D7DE">, </tspan><tspan fill="#5EEDED">0.5</tspan><tspan fill="#D3D7DE">);</tspan></text>
+      <rect x="1" y="105.5" width="410" height="19" fill="#1E3F23"/>
+      <text x="9" y="119" fill="#32D74B">+</text>
+      <text x="35" y="119" xml:space="preserve"><tspan fill="#CC7BF4">return</tspan><tspan fill="#70B8FF"> tint</tspan><tspan fill="#D3D7DE">(</tspan><tspan fill="#FBAD60">hue</tspan><tspan fill="#D3D7DE">, </tspan><tspan fill="#9BE963">&quot;soft&quot;</tspan><tspan fill="#D3D7DE">, </tspan><tspan fill="#5EEDED">0.8</tspan><tspan fill="#D3D7DE">);</tspan></text>
+      <text x="20" y="138" xml:space="preserve"><tspan fill="#D3D7DE">}</tspan></text>
+    </g>
+    <rect x="20" y="162" width="18" height="12" rx="4" fill="#D97757"/>
+    <rect x="54" y="162" width="18" height="12" rx="4" fill="#F17778"/>
+    <rect x="80" y="162" width="18" height="12" rx="4" fill="#E49C06"/>
+    <rect x="106" y="162" width="18" height="12" rx="4" fill="#53C556"/>
+    <rect x="132" y="162" width="18" height="12" rx="4" fill="#5EEDED"/>
+    <rect x="158" y="162" width="18" height="12" rx="4" fill="#6AABF1"/>
+    <rect x="184" y="162" width="18" height="12" rx="4" fill="#CC7BF4"/>
+  </g>
+  <g transform="translate(428 0)">
+    <rect x="0.5" y="0.5" width="411" height="191" rx="12" fill="#121029" stroke="#2A2942"/>
+    <text x="20" y="31" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#E7E6F5">Arcade</text>
+    <text x="392" y="31" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" text-anchor="end" fill="#828197">--theme arcade</text>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5">
+      <text x="20" y="62" xml:space="preserve"><tspan fill="#828197">// nine colors in, one theme out</tspan></text>
+      <text x="20" y="81" xml:space="preserve"><tspan fill="#C793FF">function</tspan><tspan fill="#73B1FF"> paint</tspan><tspan fill="#C5C4D6">(</tspan><tspan fill="#E7E6F5">hue</tspan><tspan fill="#C5C4D6">: </tspan><tspan fill="#F2D855">Color</tspan><tspan fill="#C5C4D6">) {</tspan></text>
+      <rect x="1" y="86.5" width="410" height="19" fill="#401819"/>
+      <text x="9" y="100" fill="#FE6A71">-</text>
+      <text x="35" y="100" xml:space="preserve"><tspan fill="#C793FF">return</tspan><tspan fill="#73B1FF"> fill</tspan><tspan fill="#C5C4D6">(</tspan><tspan fill="#E7E6F5">hue</tspan><tspan fill="#C5C4D6">, </tspan><tspan fill="#5CE9F0">0.5</tspan><tspan fill="#C5C4D6">);</tspan></text>
+      <rect x="1" y="105.5" width="410" height="19" fill="#173B20"/>
+      <text x="9" y="119" fill="#63EA89">+</text>
+      <text x="35" y="119" xml:space="preserve"><tspan fill="#C793FF">return</tspan><tspan fill="#73B1FF"> tint</tspan><tspan fill="#C5C4D6">(</tspan><tspan fill="#E7E6F5">hue</tspan><tspan fill="#C5C4D6">, </tspan><tspan fill="#63EA89">&quot;soft&quot;</tspan><tspan fill="#C5C4D6">, </tspan><tspan fill="#5CE9F0">0.8</tspan><tspan fill="#C5C4D6">);</tspan></text>
+      <text x="20" y="138" xml:space="preserve"><tspan fill="#C5C4D6">}</tspan></text>
+    </g>
+    <rect x="20" y="162" width="18" height="12" rx="4" fill="#FF70BB"/>
+    <rect x="54" y="162" width="18" height="12" rx="4" fill="#FE6A71"/>
+    <rect x="80" y="162" width="18" height="12" rx="4" fill="#F2D855"/>
+    <rect x="106" y="162" width="18" height="12" rx="4" fill="#63EA89"/>
+    <rect x="132" y="162" width="18" height="12" rx="4" fill="#5CE9F0"/>
+    <rect x="158" y="162" width="18" height="12" rx="4" fill="#73B1FF"/>
+    <rect x="184" y="162" width="18" height="12" rx="4" fill="#C793FF"/>
+  </g>
+  <g transform="translate(0 208)">
+    <rect x="0.5" y="0.5" width="411" height="191" rx="12" fill="#211526" stroke="#372B3C"/>
+    <text x="20" y="31" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#EAE1EC">Aubergine</text>
+    <text x="392" y="31" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" text-anchor="end" fill="#8E8392">--theme aubergine</text>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5">
+      <text x="20" y="62" xml:space="preserve"><tspan fill="#8E8392">// nine colors in, one theme out</tspan></text>
+      <text x="20" y="81" xml:space="preserve"><tspan fill="#B99EF2">function</tspan><tspan fill="#83B4F3"> paint</tspan><tspan fill="#CBC1CD">(</tspan><tspan fill="#EAE1EC">hue</tspan><tspan fill="#CBC1CD">: </tspan><tspan fill="#F0C57A">Color</tspan><tspan fill="#CBC1CD">) {</tspan></text>
+      <rect x="1" y="86.5" width="410" height="19" fill="#402122"/>
+      <text x="9" y="100" fill="#F68389">-</text>
+      <text x="35" y="100" xml:space="preserve"><tspan fill="#B99EF2">return</tspan><tspan fill="#83B4F3"> fill</tspan><tspan fill="#CBC1CD">(</tspan><tspan fill="#EAE1EC">hue</tspan><tspan fill="#CBC1CD">, </tspan><tspan fill="#81D8DD">0.5</tspan><tspan fill="#CBC1CD">);</tspan></text>
+      <rect x="1" y="105.5" width="410" height="19" fill="#263B2A"/>
+      <text x="9" y="119" fill="#8CD99C">+</text>
+      <text x="35" y="119" xml:space="preserve"><tspan fill="#B99EF2">return</tspan><tspan fill="#83B4F3"> tint</tspan><tspan fill="#CBC1CD">(</tspan><tspan fill="#EAE1EC">hue</tspan><tspan fill="#CBC1CD">, </tspan><tspan fill="#8CD99C">&quot;soft&quot;</tspan><tspan fill="#CBC1CD">, </tspan><tspan fill="#81D8DD">0.8</tspan><tspan fill="#CBC1CD">);</tspan></text>
+      <text x="20" y="138" xml:space="preserve"><tspan fill="#CBC1CD">}</tspan></text>
+    </g>
+    <rect x="20" y="162" width="18" height="12" rx="4" fill="#E894E0"/>
+    <rect x="54" y="162" width="18" height="12" rx="4" fill="#F68389"/>
+    <rect x="80" y="162" width="18" height="12" rx="4" fill="#F0C57A"/>
+    <rect x="106" y="162" width="18" height="12" rx="4" fill="#8CD99C"/>
+    <rect x="132" y="162" width="18" height="12" rx="4" fill="#81D8DD"/>
+    <rect x="158" y="162" width="18" height="12" rx="4" fill="#83B4F3"/>
+    <rect x="184" y="162" width="18" height="12" rx="4" fill="#B99EF2"/>
+  </g>
+  <g transform="translate(428 208)">
+    <rect x="0.5" y="0.5" width="411" height="191" rx="12" fill="#1E1510" stroke="#352B24"/>
+    <text x="20" y="31" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#EFE3CF">Ember</text>
+    <text x="392" y="31" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" text-anchor="end" fill="#8D8275">--theme ember</text>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5">
+      <text x="20" y="62" xml:space="preserve"><tspan fill="#8D8275">// nine colors in, one theme out</tspan></text>
+      <text x="20" y="81" xml:space="preserve"><tspan fill="#D998C3">function</tspan><tspan fill="#82B5D9"> paint</tspan><tspan fill="#CEC2B1">(</tspan><tspan fill="#EFE3CF">hue</tspan><tspan fill="#CEC2B1">: </tspan><tspan fill="#EBD06B">Color</tspan><tspan fill="#CEC2B1">) {</tspan></text>
+      <rect x="1" y="86.5" width="410" height="19" fill="#3F1E1A"/>
+      <text x="9" y="100" fill="#F27A6D">-</text>
+      <text x="35" y="100" xml:space="preserve"><tspan fill="#D998C3">return</tspan><tspan fill="#82B5D9"> fill</tspan><tspan fill="#CEC2B1">(</tspan><tspan fill="#EFE3CF">hue</tspan><tspan fill="#CEC2B1">, </tspan><tspan fill="#88CDC8">0.5</tspan><tspan fill="#CEC2B1">);</tspan></text>
+      <rect x="1" y="105.5" width="410" height="19" fill="#2E3824"/>
+      <text x="9" y="119" fill="#A4C880">+</text>
+      <text x="35" y="119" xml:space="preserve"><tspan fill="#D998C3">return</tspan><tspan fill="#82B5D9"> tint</tspan><tspan fill="#CEC2B1">(</tspan><tspan fill="#EFE3CF">hue</tspan><tspan fill="#CEC2B1">, </tspan><tspan fill="#A4C880">&quot;soft&quot;</tspan><tspan fill="#CEC2B1">, </tspan><tspan fill="#88CDC8">0.8</tspan><tspan fill="#CEC2B1">);</tspan></text>
+      <text x="20" y="138" xml:space="preserve"><tspan fill="#CEC2B1">}</tspan></text>
+    </g>
+    <rect x="20" y="162" width="18" height="12" rx="4" fill="#FAAA49"/>
+    <rect x="54" y="162" width="18" height="12" rx="4" fill="#F27A6D"/>
+    <rect x="80" y="162" width="18" height="12" rx="4" fill="#EBD06B"/>
+    <rect x="106" y="162" width="18" height="12" rx="4" fill="#A4C880"/>
+    <rect x="132" y="162" width="18" height="12" rx="4" fill="#88CDC8"/>
+    <rect x="158" y="162" width="18" height="12" rx="4" fill="#82B5D9"/>
+    <rect x="184" y="162" width="18" height="12" rx="4" fill="#D998C3"/>
+  </g>
+  <g transform="translate(0 416)">
+    <rect x="0.5" y="0.5" width="411" height="191" rx="12" fill="#091C26" stroke="#20323C"/>
+    <text x="20" y="31" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#D8E8EB">Fathom</text>
+    <text x="392" y="31" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" text-anchor="end" fill="#778990">--theme fathom</text>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5">
+      <text x="20" y="62" xml:space="preserve"><tspan fill="#778990">// nine colors in, one theme out</tspan></text>
+      <text x="20" y="81" xml:space="preserve"><tspan fill="#BDA3EC">function</tspan><tspan fill="#78B5EF"> paint</tspan><tspan fill="#B7C8CC">(</tspan><tspan fill="#D8E8EB">hue</tspan><tspan fill="#B7C8CC">: </tspan><tspan fill="#E8C476">Color</tspan><tspan fill="#B7C8CC">) {</tspan></text>
+      <rect x="1" y="86.5" width="410" height="19" fill="#402221"/>
+      <text x="9" y="100" fill="#F28482">-</text>
+      <text x="35" y="100" xml:space="preserve"><tspan fill="#BDA3EC">return</tspan><tspan fill="#78B5EF"> fill</tspan><tspan fill="#B7C8CC">(</tspan><tspan fill="#D8E8EB">hue</tspan><tspan fill="#B7C8CC">, </tspan><tspan fill="#81D8E2">0.5</tspan><tspan fill="#B7C8CC">);</tspan></text>
+      <rect x="1" y="105.5" width="410" height="19" fill="#263C2A"/>
+      <text x="9" y="119" fill="#83D494">+</text>
+      <text x="35" y="119" xml:space="preserve"><tspan fill="#BDA3EC">return</tspan><tspan fill="#78B5EF"> tint</tspan><tspan fill="#B7C8CC">(</tspan><tspan fill="#D8E8EB">hue</tspan><tspan fill="#B7C8CC">, </tspan><tspan fill="#83D494">&quot;soft&quot;</tspan><tspan fill="#B7C8CC">, </tspan><tspan fill="#81D8E2">0.8</tspan><tspan fill="#B7C8CC">);</tspan></text>
+      <text x="20" y="138" xml:space="preserve"><tspan fill="#B7C8CC">}</tspan></text>
+    </g>
+    <rect x="20" y="162" width="18" height="12" rx="4" fill="#57D6C3"/>
+    <rect x="54" y="162" width="18" height="12" rx="4" fill="#F28482"/>
+    <rect x="80" y="162" width="18" height="12" rx="4" fill="#E8C476"/>
+    <rect x="106" y="162" width="18" height="12" rx="4" fill="#83D494"/>
+    <rect x="132" y="162" width="18" height="12" rx="4" fill="#81D8E2"/>
+    <rect x="158" y="162" width="18" height="12" rx="4" fill="#78B5EF"/>
+    <rect x="184" y="162" width="18" height="12" rx="4" fill="#BDA3EC"/>
+  </g>
+  <g transform="translate(428 416)">
+    <rect x="0.5" y="0.5" width="411" height="191" rx="12" fill="#1A1C1E" stroke="#2F3134"/>
+    <text x="20" y="31" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#DDE0E3">Graphite</text>
+    <text x="392" y="31" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" text-anchor="end" fill="#86888B">--theme graphite</text>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5">
+      <text x="20" y="62" xml:space="preserve"><tspan fill="#86888B">// nine colors in, one theme out</tspan></text>
+      <text x="20" y="81" xml:space="preserve"><tspan fill="#CDA8D9">function</tspan><tspan fill="#93B5E2"> paint</tspan><tspan fill="#BEC1C4">(</tspan><tspan fill="#DDE0E3">hue</tspan><tspan fill="#BEC1C4">: </tspan><tspan fill="#E1C58D">Color</tspan><tspan fill="#BEC1C4">) {</tspan></text>
+      <rect x="1" y="86.5" width="410" height="19" fill="#3C2625"/>
+      <text x="9" y="100" fill="#E29491">-</text>
+      <text x="35" y="100" xml:space="preserve"><tspan fill="#CDA8D9">return</tspan><tspan fill="#93B5E2"> fill</tspan><tspan fill="#BEC1C4">(</tspan><tspan fill="#DDE0E3">hue</tspan><tspan fill="#BEC1C4">, </tspan><tspan fill="#8FD3DD">0.5</tspan><tspan fill="#BEC1C4">);</tspan></text>
+      <rect x="1" y="105.5" width="410" height="19" fill="#2E3D2E"/>
+      <text x="9" y="119" fill="#99CE9A">+</text>
+      <text x="35" y="119" xml:space="preserve"><tspan fill="#CDA8D9">return</tspan><tspan fill="#93B5E2"> tint</tspan><tspan fill="#BEC1C4">(</tspan><tspan fill="#DDE0E3">hue</tspan><tspan fill="#BEC1C4">, </tspan><tspan fill="#99CE9A">&quot;soft&quot;</tspan><tspan fill="#BEC1C4">, </tspan><tspan fill="#8FD3DD">0.8</tspan><tspan fill="#BEC1C4">);</tspan></text>
+      <text x="20" y="138" xml:space="preserve"><tspan fill="#BEC1C4">}</tspan></text>
+    </g>
+    <rect x="20" y="162" width="18" height="12" rx="4" fill="#A5CEE6"/>
+    <rect x="54" y="162" width="18" height="12" rx="4" fill="#E29491"/>
+    <rect x="80" y="162" width="18" height="12" rx="4" fill="#E1C58D"/>
+    <rect x="106" y="162" width="18" height="12" rx="4" fill="#99CE9A"/>
+    <rect x="132" y="162" width="18" height="12" rx="4" fill="#8FD3DD"/>
+    <rect x="158" y="162" width="18" height="12" rx="4" fill="#93B5E2"/>
+    <rect x="184" y="162" width="18" height="12" rx="4" fill="#CDA8D9"/>
+  </g>
+  <g transform="translate(0 624)">
+    <rect x="0.5" y="0.5" width="411" height="191" rx="12" fill="#080A0F" stroke="#25272D"/>
+    <text x="20" y="31" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#EAEDF2">Inkwell</text>
+    <text x="392" y="31" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" text-anchor="end" fill="#7B7E84">--theme inkwell</text>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5">
+      <text x="20" y="62" xml:space="preserve"><tspan fill="#7B7E84">// nine colors in, one theme out</tspan></text>
+      <text x="20" y="81" xml:space="preserve"><tspan fill="#C399F2">function</tspan><tspan fill="#70BFF5"> paint</tspan><tspan fill="#C5C8CE">(</tspan><tspan fill="#EAEDF2">hue</tspan><tspan fill="#C5C8CE">: </tspan><tspan fill="#F1C961">Color</tspan><tspan fill="#C5C8CE">) {</tspan></text>
+      <rect x="1" y="86.5" width="410" height="19" fill="#381515"/>
+      <text x="9" y="100" fill="#F97676">-</text>
+      <text x="35" y="100" xml:space="preserve"><tspan fill="#C399F2">return</tspan><tspan fill="#70BFF5"> fill</tspan><tspan fill="#C5C8CE">(</tspan><tspan fill="#EAEDF2">hue</tspan><tspan fill="#C5C8CE">, </tspan><tspan fill="#65E0E7">0.5</tspan><tspan fill="#C5C8CE">);</tspan></text>
+      <rect x="1" y="105.5" width="410" height="19" fill="#17341E"/>
+      <text x="9" y="119" fill="#6ED889">+</text>
+      <text x="35" y="119" xml:space="preserve"><tspan fill="#C399F2">return</tspan><tspan fill="#70BFF5"> tint</tspan><tspan fill="#C5C8CE">(</tspan><tspan fill="#EAEDF2">hue</tspan><tspan fill="#C5C8CE">, </tspan><tspan fill="#6ED889">&quot;soft&quot;</tspan><tspan fill="#C5C8CE">, </tspan><tspan fill="#65E0E7">0.8</tspan><tspan fill="#C5C8CE">);</tspan></text>
+      <text x="20" y="138" xml:space="preserve"><tspan fill="#C5C8CE">}</tspan></text>
+    </g>
+    <rect x="20" y="162" width="18" height="12" rx="4" fill="#68A5FF"/>
+    <rect x="54" y="162" width="18" height="12" rx="4" fill="#F97676"/>
+    <rect x="80" y="162" width="18" height="12" rx="4" fill="#F1C961"/>
+    <rect x="106" y="162" width="18" height="12" rx="4" fill="#6ED889"/>
+    <rect x="132" y="162" width="18" height="12" rx="4" fill="#65E0E7"/>
+    <rect x="158" y="162" width="18" height="12" rx="4" fill="#70BFF5"/>
+    <rect x="184" y="162" width="18" height="12" rx="4" fill="#C399F2"/>
+  </g>
+  <g transform="translate(428 624)">
+    <rect x="0.5" y="0.5" width="411" height="191" rx="12" fill="#212831" stroke="#343B44"/>
+    <text x="20" y="31" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#D7DFE8">Overcast</text>
+    <text x="392" y="31" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" text-anchor="end" fill="#8C949D">--theme overcast</text>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5">
+      <text x="20" y="62" xml:space="preserve"><tspan fill="#8C949D">// nine colors in, one theme out</tspan></text>
+      <text x="20" y="81" xml:space="preserve"><tspan fill="#D3AAE6">function</tspan><tspan fill="#90BAF1"> paint</tspan><tspan fill="#BBC3CC">(</tspan><tspan fill="#D7DFE8">hue</tspan><tspan fill="#BBC3CC">: </tspan><tspan fill="#E9CA89">Color</tspan><tspan fill="#BBC3CC">) {</tspan></text>
+      <rect x="1" y="86.5" width="410" height="19" fill="#482E2E"/>
+      <text x="9" y="100" fill="#F19696">-</text>
+      <text x="35" y="100" xml:space="preserve"><tspan fill="#D3AAE6">return</tspan><tspan fill="#90BAF1"> fill</tspan><tspan fill="#BBC3CC">(</tspan><tspan fill="#D7DFE8">hue</tspan><tspan fill="#BBC3CC">, </tspan><tspan fill="#8FD9E3">0.5</tspan><tspan fill="#BBC3CC">);</tspan></text>
+      <rect x="1" y="105.5" width="410" height="19" fill="#354638"/>
+      <text x="9" y="119" fill="#9AD5A5">+</text>
+      <text x="35" y="119" xml:space="preserve"><tspan fill="#D3AAE6">return</tspan><tspan fill="#90BAF1"> tint</tspan><tspan fill="#BBC3CC">(</tspan><tspan fill="#D7DFE8">hue</tspan><tspan fill="#BBC3CC">, </tspan><tspan fill="#9AD5A5">&quot;soft&quot;</tspan><tspan fill="#BBC3CC">, </tspan><tspan fill="#8FD9E3">0.8</tspan><tspan fill="#BBC3CC">);</tspan></text>
+      <text x="20" y="138" xml:space="preserve"><tspan fill="#BBC3CC">}</tspan></text>
+    </g>
+    <rect x="20" y="162" width="18" height="12" rx="4" fill="#82C8EA"/>
+    <rect x="54" y="162" width="18" height="12" rx="4" fill="#F19696"/>
+    <rect x="80" y="162" width="18" height="12" rx="4" fill="#E9CA89"/>
+    <rect x="106" y="162" width="18" height="12" rx="4" fill="#9AD5A5"/>
+    <rect x="132" y="162" width="18" height="12" rx="4" fill="#8FD9E3"/>
+    <rect x="158" y="162" width="18" height="12" rx="4" fill="#90BAF1"/>
+    <rect x="184" y="162" width="18" height="12" rx="4" fill="#D3AAE6"/>
+  </g>
+  <g transform="translate(0 832)">
+    <rect x="0.5" y="0.5" width="411" height="191" rx="12" fill="#231415" stroke="#3A2A2A"/>
+    <text x="20" y="31" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#F0E1DC">Rosewood</text>
+    <text x="392" y="31" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" text-anchor="end" fill="#91817E">--theme rosewood</text>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5">
+      <text x="20" y="62" xml:space="preserve"><tspan fill="#91817E">// nine colors in, one theme out</tspan></text>
+      <text x="20" y="81" xml:space="preserve"><tspan fill="#CCA1E0">function</tspan><tspan fill="#88B6E6"> paint</tspan><tspan fill="#D0C1BC">(</tspan><tspan fill="#F0E1DC">hue</tspan><tspan fill="#D0C1BC">: </tspan><tspan fill="#EFC379">Color</tspan><tspan fill="#D0C1BC">) {</tspan></text>
+      <rect x="1" y="86.5" width="410" height="19" fill="#421F1B"/>
+      <text x="9" y="100" fill="#F37366">-</text>
+      <text x="35" y="100" xml:space="preserve"><tspan fill="#CCA1E0">return</tspan><tspan fill="#88B6E6"> fill</tspan><tspan fill="#D0C1BC">(</tspan><tspan fill="#F0E1DC">hue</tspan><tspan fill="#D0C1BC">, </tspan><tspan fill="#8DD3D2">0.5</tspan><tspan fill="#D0C1BC">);</tspan></text>
+      <rect x="1" y="105.5" width="410" height="19" fill="#2B3B2B"/>
+      <text x="9" y="119" fill="#95CF96">+</text>
+      <text x="35" y="119" xml:space="preserve"><tspan fill="#CCA1E0">return</tspan><tspan fill="#88B6E6"> tint</tspan><tspan fill="#D0C1BC">(</tspan><tspan fill="#F0E1DC">hue</tspan><tspan fill="#D0C1BC">, </tspan><tspan fill="#95CF96">&quot;soft&quot;</tspan><tspan fill="#D0C1BC">, </tspan><tspan fill="#8DD3D2">0.8</tspan><tspan fill="#D0C1BC">);</tspan></text>
+      <text x="20" y="138" xml:space="preserve"><tspan fill="#D0C1BC">}</tspan></text>
+    </g>
+    <rect x="20" y="162" width="18" height="12" rx="4" fill="#F3A4B5"/>
+    <rect x="54" y="162" width="18" height="12" rx="4" fill="#F37366"/>
+    <rect x="80" y="162" width="18" height="12" rx="4" fill="#EFC379"/>
+    <rect x="106" y="162" width="18" height="12" rx="4" fill="#95CF96"/>
+    <rect x="132" y="162" width="18" height="12" rx="4" fill="#8DD3D2"/>
+    <rect x="158" y="162" width="18" height="12" rx="4" fill="#88B6E6"/>
+    <rect x="184" y="162" width="18" height="12" rx="4" fill="#CCA1E0"/>
+  </g>
+  <g transform="translate(428 832)">
+    <rect x="0.5" y="0.5" width="411" height="191" rx="12" fill="#141C15" stroke="#2A3229"/>
+    <text x="20" y="31" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#E2E1CE">Understory</text>
+    <text x="392" y="31" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" text-anchor="end" fill="#85897B">--theme understory</text>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5">
+      <text x="20" y="62" xml:space="preserve"><tspan fill="#85897B">// nine colors in, one theme out</tspan></text>
+      <text x="20" y="81" xml:space="preserve"><tspan fill="#CFA0D1">function</tspan><tspan fill="#7BB7DA"> paint</tspan><tspan fill="#C1C2B1">(</tspan><tspan fill="#E2E1CE">hue</tspan><tspan fill="#C1C2B1">: </tspan><tspan fill="#E8BD6D">Color</tspan><tspan fill="#C1C2B1">) {</tspan></text>
+      <rect x="1" y="86.5" width="410" height="19" fill="#3F231F"/>
+      <text x="9" y="100" fill="#EA8677">-</text>
+      <text x="35" y="100" xml:space="preserve"><tspan fill="#CFA0D1">return</tspan><tspan fill="#7BB7DA"> fill</tspan><tspan fill="#C1C2B1">(</tspan><tspan fill="#E2E1CE">hue</tspan><tspan fill="#C1C2B1">, </tspan><tspan fill="#88D1C7">0.5</tspan><tspan fill="#C1C2B1">);</tspan></text>
+      <rect x="1" y="105.5" width="410" height="19" fill="#2A3C2A"/>
+      <text x="9" y="119" fill="#89CD8B">+</text>
+      <text x="35" y="119" xml:space="preserve"><tspan fill="#CFA0D1">return</tspan><tspan fill="#7BB7DA"> tint</tspan><tspan fill="#C1C2B1">(</tspan><tspan fill="#E2E1CE">hue</tspan><tspan fill="#C1C2B1">, </tspan><tspan fill="#89CD8B">&quot;soft&quot;</tspan><tspan fill="#C1C2B1">, </tspan><tspan fill="#88D1C7">0.8</tspan><tspan fill="#C1C2B1">);</tspan></text>
+      <text x="20" y="138" xml:space="preserve"><tspan fill="#C1C2B1">}</tspan></text>
+    </g>
+    <rect x="20" y="162" width="18" height="12" rx="4" fill="#A6CD73"/>
+    <rect x="54" y="162" width="18" height="12" rx="4" fill="#EA8677"/>
+    <rect x="80" y="162" width="18" height="12" rx="4" fill="#E8BD6D"/>
+    <rect x="106" y="162" width="18" height="12" rx="4" fill="#89CD8B"/>
+    <rect x="132" y="162" width="18" height="12" rx="4" fill="#88D1C7"/>
+    <rect x="158" y="162" width="18" height="12" rx="4" fill="#7BB7DA"/>
+    <rect x="184" y="162" width="18" height="12" rx="4" fill="#CFA0D1"/>
+  </g>
+</svg>

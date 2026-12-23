@@ -1,0 +1,15 @@
+{
+  "name": "fathom",
+  "description": "A deep sea-blue dark theme with a seafoam accent.",
+  "colors": {
+    "background": "#091C26",
+    "text": "#D8E8EB",
+    "accent": "#57D6C3",
+    "red": "#F28482",
+    "yellow": "#E8C476",
+    "green": "#83D494",
+    "blue": "#78B5EF",
+    "purple": "#BDA3EC",
+    "cyan": "#81D8E2"
+  }
+}

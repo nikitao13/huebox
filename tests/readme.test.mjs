@@ -28,6 +28,15 @@ test('the README overrides example builds on top of the example palette', () => 
   assert.doesNotThrow(() => generateThemeFiles(palette));
 });
 
+test('the README names every built-in theme beside the gallery', () => {
+  const alt = /<img src="assets\/themes\.svg"[^>]* alt="([^"]*)"/.exec(readme);
+  assert.ok(alt, 'README.md does not show assets/themes.svg');
+  for (const file of fs.readdirSync(new URL('../themes', import.meta.url))) {
+    const { displayName } = resolvePalette(JSON.parse(read(`themes/${file}`)));
+    assert.ok(alt[1].includes(displayName), `the gallery's alt text does not name ${displayName}`);
+  }
+});
+
 test('the README lists every override section and key', () => {
   const clawd = resolvePalette(JSON.parse(read('themes/clawd.json')));
   const fromColors = ['canvas', 'text', 'accent'];

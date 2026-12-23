@@ -9,6 +9,8 @@
     "claude/clawd.json",
     "codex/clawd-theme.txt",
     "codex/clawd.tmTheme",
-    "opencode/clawd.json"
+    "iterm2/clawd.json",
+    "opencode/clawd.json",
+    "windows-terminal/clawd.json"
   ]
 }

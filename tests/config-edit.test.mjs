@@ -59,6 +59,14 @@ test('getJson reads through comments and returns undefined for missing keys', ()
   assert.equal(getJson('', THEME), undefined);
 });
 
+test('getJson returns whole objects and arrays', () => {
+  const text = '{ "scheme": { "light": "a", /* c */ "dark": "b" }, "list": [ { "name": "x" }, [1, true, null], ], "e": {} }';
+  assert.deepEqual(getJson(text, ['scheme']), { light: 'a', dark: 'b' });
+  assert.deepEqual(getJson(text, ['list']), [{ name: 'x' }, [1, true, null]]);
+  assert.deepEqual(getJson(text, ['e']), {});
+  assert.equal(getJson(text, ['list', 'name']), undefined);
+});
+
 test('removeJson undoes setJson', () => {
   for (const text of [
     '{\n  "a": 1\n}\n',

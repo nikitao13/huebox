@@ -1,0 +1,27 @@
+{
+  "schemes": [
+    {
+      "name": "Clawd",
+      "background": "#191919",
+      "foreground": "#EFEFEF",
+      "cursorColor": "#D97757",
+      "selectionBackground": "#59342A",
+      "black": "#303030",
+      "red": "#F17778",
+      "green": "#53C556",
+      "yellow": "#E49C06",
+      "blue": "#6AABF1",
+      "purple": "#CC7BF4",
+      "cyan": "#5EEDED",
+      "white": "#C5C5C5",
+      "brightBlack": "#828282",
+      "brightRed": "#FBA8A6",
+      "brightGreen": "#96DB94",
+      "brightYellow": "#EFC07C",
+      "brightBlue": "#9FC9F8",
+      "brightPurple": "#DFABFA",
+      "brightCyan": "#A3F4F3",
+      "brightWhite": "#EFEFEF"
+    }
+  ]
+}

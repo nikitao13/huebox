@@ -1,0 +1,15 @@
+{
+  "name": "graphite",
+  "description": "A quiet, nearly gray dark theme with soft colors and an ice-blue accent.",
+  "colors": {
+    "background": "#1A1C1E",
+    "text": "#DDE0E3",
+    "accent": "#A5CEE6",
+    "red": "#E29491",
+    "yellow": "#E1C58D",
+    "green": "#99CE9A",
+    "blue": "#93B5E2",
+    "purple": "#CDA8D9",
+    "cyan": "#8FD3DD"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "rosewood",
+  "description": "A dark red-brown theme with a dusty rose accent.",
+  "colors": {
+    "background": "#231415",
+    "text": "#F0E1DC",
+    "accent": "#F3A4B5",
+    "red": "#F37366",
+    "yellow": "#EFC379",
+    "green": "#95CF96",
+    "blue": "#88B6E6",
+    "purple": "#CCA1E0",
+    "cyan": "#8DD3D2"
+  }
+}

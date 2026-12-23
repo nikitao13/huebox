@@ -6,7 +6,7 @@
 
 <p align="center">
   a tiny theme factory: one palette, every platform.<br>
-  default preset <strong>Clawd</strong>: a warm charcoal-and-clay dark theme for Claude Code, OpenCode, Antigravity CLI, Antigravity App, Codex CLI, and the ChatGPT desktop app.
+  built-in dark themes, or your own, for Claude Code, OpenCode, Antigravity CLI, Antigravity App, Codex CLI, the ChatGPT desktop app, Windows Terminal, and iTerm2. the default is <strong>Clawd</strong>.
 </p>
 
 <p align="center">
@@ -16,13 +16,47 @@
   <a href="#user-content-install-antigravity-app"><img src="https://img.shields.io/badge/Antigravity_App-install-FBAD60?style=flat-square&amp;labelColor=1F1F1F" alt="install Clawd for Antigravity App"></a>
   <a href="#user-content-install-codex-cli"><img src="https://img.shields.io/badge/Codex_CLI-install-9BE963?style=flat-square&amp;labelColor=1F1F1F" alt="install Clawd for Codex CLI"></a>
   <a href="#user-content-install-chatgpt-desktop-app"><img src="https://img.shields.io/badge/ChatGPT_app-install-5EEDED?style=flat-square&amp;labelColor=1F1F1F" alt="install Clawd for the ChatGPT desktop app"></a>
+  <a href="#user-content-install-windows-terminal"><img src="https://img.shields.io/badge/Windows_Terminal-install-F47B85?style=flat-square&amp;labelColor=1F1F1F" alt="install Clawd for Windows Terminal"></a>
+  <a href="#user-content-install-iterm2"><img src="https://img.shields.io/badge/iTerm2-install-E59B80?style=flat-square&amp;labelColor=1F1F1F" alt="install Clawd for iTerm2"></a>
 </p>
 
 <p align="center"><sub>pick your platform to jump straight to its install steps.</sub></p>
 
 ---
 
-huebox is a tiny theme factory: you pick nine colors, and it generates every supported theme from them. the default preset is Clawd, matched to Claude Desktop's dark palette: neutral charcoal surfaces, off-white text, a clay accent, and syntax colors that stay readable without shouting. [make it your own](#make-it-your-own) by editing those nine.
+huebox is a tiny theme factory: you pick nine colors, and it generates every supported theme from them. it comes with [a set of themes](#themes). the default is Clawd, matched to Claude Desktop's dark palette: neutral charcoal surfaces, off-white text, a clay accent, and syntax colors that stay readable without shouting. [make it your own](#make-it-your-own) by editing those nine.
+
+## themes
+
+<p align="center">
+  <img src="assets/themes.svg" width="840" alt="the built-in huebox themes, each with a code and diff sample and its colors: Clawd, Arcade, Aubergine, Ember, Fathom, Graphite, Inkwell, Overcast, Rosewood, Understory">
+</p>
+
+Clawd is the default. to see another first, then use it:
+
+```sh
+npx @nokeeffe/huebox preview --theme fathom
+npx @nokeeffe/huebox apply --theme fathom
+```
+
+### switch themes inside your apps
+
+`apply` puts one theme in each app, in place of the last one. to have them all there and switch whenever you like, install them:
+
+```sh
+npx @nokeeffe/huebox install --all
+```
+
+this adds every theme, yours included, and keeps the one you're using. for just some, name them: `huebox install opencode --theme fathom --theme ember`. run it again after you make or edit a theme.
+
+| app | where to switch |
+| --- | --- |
+| Claude Code, Codex CLI, Antigravity CLI | `/theme` |
+| OpenCode | `/themes` |
+| Antigravity App | **Settings → Appearance → Preset** |
+| Windows Terminal | **Settings → Defaults → Appearance → Color scheme** |
+
+restart the app once after installing. iTerm2 and the ChatGPT app take one theme at a time, so use `apply` for those. `huebox revert` removes the installed themes too, and goes back to the theme you had before huebox if you're using one of them.
 
 ## install
 
@@ -40,6 +74,7 @@ npx @nokeeffe/huebox apply
 | `huebox list` | shows the themes you can use |
 | `huebox preview` | shows a theme in your browser before you apply it |
 | `huebox apply --theme <name>` | applies that theme |
+| `huebox install --all` | adds every theme, to [switch between inside your apps](#switch-themes-inside-your-apps) |
 | `huebox status` | shows which apps are using a huebox theme |
 | `huebox revert` | puts everything back |
 | `huebox revert <app>` | puts just that app back |
@@ -53,16 +88,20 @@ type `npx @nokeeffe/huebox` wherever the table says `huebox`. for `<app>`, use o
 | `codex` | Codex CLI |
 | `antigravity` | Antigravity CLI and Antigravity App, whichever you have (`antigravity-cli` or `antigravity-app` for just one) |
 | `chatgpt` | ChatGPT desktop app. this copies the import text for you to paste in, so it only runs when you name it |
+| `windows-terminal` | Windows Terminal |
+| `iterm2` | iTerm2. you [choose the profile](#user-content-install-iterm2) once in iTerm2 |
 
-add `--dry-run` to `apply` or `revert` to see what would change first.
+`huebox apply` with no app name includes Windows Terminal if you have it, which changes the colors of every shell you open there, apart from profiles with a color scheme of their own.
+
+add `--dry-run` to `apply`, `install` or `revert` to see what would change first.
 
 huebox changes only the theme setting in each config file and keeps your comments and other settings. to make `revert` possible, it saves a copy of the files it changes in `~/.huebox/state.json`. that copy stays on your computer and is removed when you revert. if you pick another theme yourself later, `revert` leaves your choice alone.
 
 ### install by hand
 
-click a platform below to expand its steps.
+click a platform below to expand its steps. they install Clawd; for another theme, use `huebox apply --theme <name>`.
 
-> **dark-only for now.** Clawd is made for dark backgrounds. on a light terminal, Claude Code and Codex CLI can be hard to read, because their themes don't change the terminal background.
+> **dark only.** these themes are made for dark backgrounds. on a light terminal, Claude Code and Codex CLI can be hard to read, because their themes don't change the terminal background. theming [Windows Terminal](#user-content-install-windows-terminal) or [iTerm2](#user-content-install-iterm2) too completes the look.
 
 > **already have a config file?** the settings shown below go *into* your existing file. add the setting next to what's there rather than replacing the file or pasting a second copy of the same section.
 
@@ -258,6 +297,57 @@ open **Settings → Appearance** and select a built-in base preset. this replace
 
 </details>
 
+<details>
+<summary><strong>Windows Terminal</strong> &middot; color scheme fragment</summary>
+
+<a id="user-content-install-windows-terminal"></a>
+
+### install Windows Terminal
+
+Windows Terminal picks up extra color schemes from fragment files. download Clawd in PowerShell:
+
+```powershell
+New-Item -ItemType Directory -Force "$env:LOCALAPPDATA\Microsoft\Windows Terminal\Fragments\huebox" | Out-Null
+curl.exe -fsSL https://raw.githubusercontent.com/nikitao13/huebox/main/windows-terminal/clawd.json -o "$env:LOCALAPPDATA\Microsoft\Windows Terminal\Fragments\huebox\clawd.json"
+```
+
+restart Windows Terminal, then open **Settings → Defaults → Appearance → Color scheme** and choose **Clawd**. it colors every shell you open in Windows Terminal. a profile that has its own color scheme keeps it.
+
+`huebox apply windows-terminal` does the same: it adds the fragment file and sets `profiles.defaults.colorScheme` to `Clawd` in `settings.json`.
+
+#### revert
+
+- open **Settings → Defaults → Appearance → Color scheme** and choose the scheme you had before.
+- to remove Clawd completely, delete `%LOCALAPPDATA%\Microsoft\Windows Terminal\Fragments\huebox\clawd.json`.
+
+</details>
+
+<details>
+<summary><strong>iTerm2</strong> &middot; dynamic profile</summary>
+
+<a id="user-content-install-iterm2"></a>
+
+### install iTerm2
+
+iTerm2 loads extra profiles from its `DynamicProfiles` folder. download Clawd:
+
+```sh
+mkdir -p ~/Library/Application\ Support/iTerm2/DynamicProfiles
+curl -fsSL https://raw.githubusercontent.com/nikitao13/huebox/main/iterm2/clawd.json \
+  -o ~/Library/Application\ Support/iTerm2/DynamicProfiles/huebox.json
+```
+
+then pick it once: open **Settings → Profiles**, select **Clawd**, and choose **Other Actions → Set as Default**. the profile only sets colors; other settings, such as the font, come from your default profile.
+
+`huebox apply iterm2` adds the same file. later huebox themes update that profile, so you don't have to pick it again.
+
+#### revert
+
+- open **Settings → Profiles**, select the profile you used before, and choose **Other Actions → Set as Default**.
+- to remove Clawd completely, delete `~/Library/Application Support/iTerm2/DynamicProfiles/huebox.json`.
+
+</details>
+
 ## palette
 
 [`themes/clawd.json`](themes/clawd.json) is the source for every Clawd theme file. these swatches show its palette.
@@ -343,7 +433,7 @@ use `overrides` to set any single color yourself. add it next to `colors`:
 | `diff` | added, removed and unchanged lines | `added`, `removed`, `addedBg`, `removedBg`, `context`, `contextBg`, `addedLineNumberBg`, `removedLineNumberBg` |
 | `shades` | lighter and darker steps of each hue, used by OpenCode and Claude Code | `gray500`; `accent100`, `accent600` to `accent900`; `red100`, `red200`, `red500` to `red900`; `yellow100`, `yellow200`, `yellow400` to `yellow900`; `green100`, `green200`, `green400` to `green900`; `cyan100` to `cyan900`; `blue100`, `blue400` to `blue900`; `purple100` to `purple900` |
 
-the background, text and accent colors are only set in `colors`. themes are dark only for now, so `background` must be darker than `text`.
+the background, text and accent colors are only set in `colors`. themes are dark only, so `background` must be darker than `text`.
 
 you can also add these, all optional:
 
@@ -356,14 +446,16 @@ you can also add these, all optional:
 to change Clawd or the generator, fork and clone this repository. Clawd lives in [`themes/clawd.json`](themes/clawd.json), in the same format as your own themes (nine colors plus overrides). after editing:
 
 ```sh
-npm run build   # regenerate every theme file and the readme swatches
+npm run build   # regenerate every theme file, the readme swatches and the theme gallery
 npm run check   # make sure the generated files are up to date
 npm test
 ```
 
+a new built-in theme is one file in `themes/`. the tests check that it is readable, and `npm run build` adds it to the gallery.
+
 apply your build with `node bin/huebox.mjs apply`. to install by hand instead, follow the same steps as Clawd, replacing `clawd` with your `name` (for example `opencode/<name>.json` and `~/.config/opencode/themes/<name>.json`).
 
-the build script rewrites the Claude Code, OpenCode, Antigravity CLI, Antigravity App, Codex CLI, and ChatGPT desktop app themes, updates `antigravity/app/plugin.json` and the palette swatches, and tracks its outputs in `.theme-manifest.json`. if you rename the theme, files generated under the previous name are removed automatically. use `node scripts/build-theme.mjs --palette <path> --out <dir>` to build from a different palette into another folder.
+the build script rewrites the Claude Code, OpenCode, Antigravity CLI, Antigravity App, Codex CLI, ChatGPT desktop app, Windows Terminal, and iTerm2 themes, updates `antigravity/app/plugin.json` and the palette swatches, and tracks its outputs in `.theme-manifest.json`. if you rename the theme, files generated under the previous name are removed automatically. use `node scripts/build-theme.mjs --palette <path> --out <dir>` to build from a different palette into another folder.
 
 ## repository layout
 
@@ -374,11 +466,16 @@ antigravity/cli/clawd.json     Antigravity CLI native theme
 antigravity/app/               Antigravity App plugin (theme + logo)
 codex/clawd.tmTheme            Codex CLI theme
 codex/clawd-theme.txt          ChatGPT desktop app share theme
+windows-terminal/clawd.json    Windows Terminal color scheme fragment
+iterm2/clawd.json              iTerm2 dynamic profile
 assets/huebox.svg              huebox logo
 assets/palette.svg             core palette swatch strip
 assets/syntax.svg              syntax color swatch strip
+assets/themes.svg              gallery of the built-in themes
 themes/clawd.json              Clawd's source palette (edit this)
+themes/                        the other built-in palettes, one file each
 scripts/build-theme.mjs        theme generator
+scripts/build-gallery.mjs      draws the theme gallery
 bin/huebox.mjs                 the huebox command
 lib/color.mjs                  color math and contrast
 lib/palette.mjs                works out a full palette from nine colors
@@ -396,7 +493,7 @@ to validate the Antigravity App plugin locally:
 agy plugin validate --strict ./antigravity/app
 ```
 
-> Windows Terminal, iTerm2, and PowerShell files are kept in the repository for a later port and are not part of this release.
+> PowerShell files are kept in the repository for a later port and are not part of this release.
 
 ## license
 

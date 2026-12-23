@@ -1,0 +1,15 @@
+{
+  "name": "understory",
+  "description": "A forest-floor dark theme: mossy greens and warm bark on near-black green.",
+  "colors": {
+    "background": "#141C15",
+    "text": "#E2E1CE",
+    "accent": "#A6CD73",
+    "red": "#EA8677",
+    "yellow": "#E8BD6D",
+    "green": "#89CD8B",
+    "blue": "#7BB7DA",
+    "purple": "#CFA0D1",
+    "cyan": "#88D1C7"
+  }
+}

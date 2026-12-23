@@ -1,0 +1,15 @@
+{
+  "name": "inkwell",
+  "description": "A near-black dark theme with crisp text and a clear blue accent.",
+  "colors": {
+    "background": "#080A0F",
+    "text": "#EAEDF2",
+    "accent": "#68A5FF",
+    "red": "#F97676",
+    "yellow": "#F1C961",
+    "green": "#6ED889",
+    "blue": "#70BFF5",
+    "purple": "#C399F2",
+    "cyan": "#65E0E7"
+  }
+}

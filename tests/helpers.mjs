@@ -63,11 +63,23 @@ export function writeConfigs(box) {
   for (const [file, content] of Object.entries(CONFIGS)) box.write(file, content);
 }
 
-function cliEnv(box) {
+/*
+ * %LOCALAPPDATA% is where Windows Terminal is found, so a command run by a test must never see the real one.
+ * Windows ignores the case of variable names, so every spelling is dropped before setting ours.
+ */
+export function sandboxLocalAppData(env, home) {
+  for (const name of Object.keys(env)) {
+    if (name.toUpperCase() === 'LOCALAPPDATA') delete env[name];
+  }
+  env.LOCALAPPDATA = path.join(home, 'AppData', 'Local');
+  return env;
+}
+
+export function cliEnv(box) {
   const env = { ...process.env, HOME: box.context.home, USERPROFILE: box.context.home, PATH: '' };
   for (const name of ['CODEX_HOME', 'XDG_CONFIG_HOME', 'XDG_STATE_HOME', 'HUEBOX_HOME', 'CLAUDE_CONFIG_DIR']) delete env[name];
   // Anything the test set on the sandbox applies to the command too.
-  return { ...env, ...box.context.env };
+  return { ...sandboxLocalAppData(env, box.context.home), ...box.context.env };
 }
 
 export function cli(box, ...args) {
