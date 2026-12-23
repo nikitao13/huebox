@@ -20,7 +20,7 @@ thanks for helping. this repo is small; these rules keep `main` releasable.
 
 ## local hooks
 
-`npm run hooks:install` sets `core.hooksPath` to `.githooks`, which blocks direct pushes to `main` and badly named branches on your machine. GitHub's ruleset enforces the same rules remotely; `--no-verify` only skips the local check.
+`npm run hooks:install` sets `core.hooksPath` to `.githooks`, which blocks badly named branches on your machine. GitHub's rulesets protect `main`: everyone but the repo owner needs a PR. `--no-verify` only skips the local check.
 
 ## generated files
 
@@ -28,4 +28,4 @@ palettes live in `themes/`. after changing a palette or the generator, run `npm 
 
 ## releases
 
-maintainers bump `version` in `package.json` in a PR. when it lands on `main`, the `check` workflow publishes `@nokeeffe/huebox@<version>` to npm using trusted publishing (OIDC, no npm token), then tags `v<version>` and creates the GitHub release. if the tag already exists the job skips; if the version is already on npm it skips only the publish step.
+maintainers bump `version` in `package.json`. when it lands on `main`, the `check` workflow publishes `@nokeeffe/huebox@<version>` to npm using trusted publishing (OIDC, no npm token), then tags `v<version>` and creates the GitHub release. if the tag already exists the job skips; if the version is already on npm it skips only the publish step.

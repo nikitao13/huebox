@@ -4,7 +4,8 @@ huebox is a dependency-free Node.js CLI and theme generator published to npm as 
 
 ## repo rules
 
-- never push directly to `main`. work on a branch and open a PR. `main` is protected by a GitHub ruleset: PR required, squash merge only, linear history, required checks, no force pushes or deletions.
+- while huebox is in early development, the owner, and agents working for the owner, may push directly to `main` without a PR. run `npm run check`, `npm test` and `npm pack --dry-run` first: CI only runs after the push. outside contributors work on a branch and open a PR.
+- `main` has two GitHub rulesets. the owner can bypass the one requiring PRs (squash merge only) and checks. linear history and the ban on force pushes and deletions apply to everyone.
 - branch names: `<type>/<lowercase-name>` where `<type>` is `feat`, `fix`, `chore`, `docs`, `refactor`, `test` or `release`, for example `fix/windows-terminal-fragment`. `dependabot/...` branches are allowed. the `branch-name` check enforces this on PRs.
 - PR titles are `<type>(<optional-scope>): <lowercase summary>` with the same type list, lowercase, no trailing period, for example `fix(windows-terminal): keep existing defaults`. the `pr-title` check enforces this. PR titles become squash commit subjects.
 - before opening a PR, run `npm run check`, `npm test` and `npm pack --dry-run`. CI runs the first two on Ubuntu and Windows with Node 22 and 26.
@@ -15,7 +16,7 @@ huebox is a dependency-free Node.js CLI and theme generator published to npm as 
 
 ## local setup
 
-run `npm run hooks:install` once per clone. it sets `core.hooksPath` to `.githooks`, whose `pre-push` hook rejects pushes to `main` and badly named branches. the hook is fast feedback only (`--no-verify` skips it); GitHub rulesets and required checks are the real enforcement. `package.json` has no `postinstall` on purpose, because huebox is published to npm.
+run `npm run hooks:install` once per clone. it sets `core.hooksPath` to `.githooks`, whose `pre-push` hook rejects badly named branches. the hook is fast feedback only (`--no-verify` skips it); GitHub rulesets and required checks are the real enforcement. `package.json` has no `postinstall` on purpose, because huebox is published to npm.
 
 ## layout
 
