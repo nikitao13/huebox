@@ -12,7 +12,7 @@ a new built-in theme is one file in `themes/`. the tests check that it is readab
 
 apply your build with `node bin/huebox.mjs apply`. to [install by hand](install-by-hand.md) instead, follow the same steps as Clawd, replacing `clawd` with your `name` (for example `opencode/<name>.json` and `~/.config/opencode/themes/<name>.json`).
 
-the build script rewrites the Claude Code, OpenCode, Antigravity CLI, Antigravity App, Codex CLI, ChatGPT desktop app, Windows Terminal, iTerm2, VS Code, and PowerShell themes, the Claude desktop app mod, updates `antigravity/app/plugin.json` and the palette swatches, and tracks its outputs in `.theme-manifest.json`. if you rename the theme, files generated under the previous name are removed automatically. use `node scripts/build-theme.mjs --palette <path> --out <dir>` to build from a different palette into another folder.
+the build script rewrites the Claude Code, OpenCode, Antigravity CLI, Antigravity App, Codex CLI, ChatGPT desktop app, Windows Terminal, iTerm2, Ghostty, VS Code, and PowerShell themes, the Claude desktop app mod, updates `antigravity/app/plugin.json` and the palette swatches, and tracks its outputs in `.theme-manifest.json`. if you rename the theme, files generated under the previous name are removed automatically. use `node scripts/build-theme.mjs --palette <path> --out <dir>` to build from a different palette into another folder.
 
 ## repository layout
 
@@ -25,6 +25,7 @@ codex/clawd.tmTheme            Codex CLI theme
 codex/clawd-theme.txt          ChatGPT desktop app share theme
 windows-terminal/clawd.json    Windows Terminal color scheme fragment
 iterm2/clawd.json              iTerm2 dynamic profile
+ghostty/clawd                  Ghostty theme
 vscode/                        VS Code theme extension (theme + manifest)
 powershell/clawd.ps1           PowerShell line colors
 assets/huebox.svg              huebox logo
@@ -48,6 +49,8 @@ lib/vscode.mjs                 VS Code as an app
 lib/vscode-theme.mjs           works out the editor theme from a palette
 lib/extension-list.mjs         edits VS Code's list of extensions
 lib/powershell.mjs             PowerShell as an app
+lib/ghostty.mjs                Ghostty as an app, and where its config files are
+lib/ghostty-edit.mjs           edits one option in a Ghostty config
 lib/profile-edit.mjs           edits huebox's block in a PowerShell profile
 lib/preview.mjs, lib/preview/  the preview page and its local server
 lib/studio.mjs                 what the page's controls do: save, apply, revert

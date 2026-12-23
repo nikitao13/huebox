@@ -1,7 +1,7 @@
 {
   "name": "@nokeeffe/huebox",
   "version": "0.5.0",
-  "description": "One theme for all your terminals, VS Code and AI coding apps: Claude Code, OpenCode, Codex, Antigravity, ChatGPT, Windows Terminal, iTerm2 and PowerShell.",
+  "description": "One theme for all your terminals, VS Code and AI coding apps: Claude Code, OpenCode, Codex, Antigravity, ChatGPT, Windows Terminal, iTerm2, Ghostty and PowerShell.",
   "keywords": [
     "theme",
     "color-scheme",
@@ -14,7 +14,8 @@
     "vscode",
     "powershell",
     "windows-terminal",
-    "iterm2"
+    "iterm2",
+    "ghostty"
   ],
   "license": "MIT",
   "author": "Nikita O'Keeffe",
