@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
@@ -7,7 +8,7 @@ import { getGhostty, readLines, removeGhostty, setGhostty } from '../lib/ghostty
 import { configFiles } from '../lib/ghostty.mjs';
 import { applyTheme, getStatus, installThemes, revertTheme } from '../lib/themes.mjs';
 import { generateThemeFiles } from '../scripts/build-theme.mjs';
-import { palette, sandbox } from './helpers.mjs';
+import { cliEnv, palette, sandbox } from './helpers.mjs';
 
 const THEME = ['theme'];
 
@@ -245,4 +246,32 @@ test('Ghostty is not offered on Windows', (t) => {
   box.write(XDG, 'theme = Nord\n');
   assert.equal(applyTo(box, 'ghostty').error, 'Ghostty is only for macOS and Linux.');
   assert.ok(!applyTheme(box.context, { palette: palette() }).some(({ id }) => id === 'ghostty'));
+});
+
+/*
+ * Runs only when asked, with the path of the program: on macOS, Ghostty finds the config in Library/Application
+ * Support without looking at HOME, so it may read the real one. It only prints what it has read.
+ */
+const PROGRAM = process.env.HUEBOX_TEST_GHOSTTY;
+test('Ghostty itself takes the theme', { skip: !PROGRAM && 'set HUEBOX_TEST_GHOSTTY to the path of Ghostty' }, (t) => {
+  const box = sandbox(t);
+  box.context.env.XDG_CONFIG_HOME = box.at('.config');
+  box.write(XDG, 'font-size = 13\n');
+  assert.equal(applyTo(box, 'ghostty').state, 'done');
+
+  const { error, status, stdout, stderr } = spawnSync(PROGRAM, ['+show-config', '--no-pager'], {
+    env: cliEnv(box),
+    encoding: 'utf8',
+    timeout: 60_000,
+  });
+  assert.equal(error, undefined);
+  assert.equal(status, 0, stderr);
+  const colors = (text) =>
+    readLines(text)
+      .filter(({ key }) => key === 'background' || key === 'palette')
+      .map(({ key, value }) => `${key} ${value.toLowerCase()}`);
+  const expected = colors(box.read(THEME_FILE));
+  assert.equal(expected.length, 17);
+  const shown = colors(stdout);
+  assert.deepEqual(expected.filter((color) => !shown.includes(color)), [], stderr);
 });
