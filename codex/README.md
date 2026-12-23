@@ -30,7 +30,7 @@ Clawd is available for both OpenAI coding surfaces:
 
 ## ChatGPT desktop app
 
-The app's custom appearance is an in-app theme, not a file drop-in. Clawd targets **dark mode** because the palette is dark-only.
+The app's custom appearance is an in-app theme, not a file drop-in. Clawd targets **dark mode** because the palette is dark-only. The app's **Codex themes** submenu lists built-in code themes only and does not read `.tmTheme` files; use the import flow below instead.
 
 1. Open **Settings → Appearance** and make sure the app is in **Dark** mode.
 2. Choose **Import theme**, paste the contents of [`clawd-theme.txt`](clawd-theme.txt), and submit.

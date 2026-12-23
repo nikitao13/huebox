@@ -100,7 +100,7 @@ curl -fsSL https://raw.githubusercontent.com/nikitao13/clawd-theme/main/codex/cl
   -o ~/.codex/themes/clawd.tmTheme
 ```
 
-Then run `/theme` inside Codex CLI and select **clawd**. To make it the default, add this to `~/.codex/config.toml`:
+Then run `/theme` inside Codex CLI and select **clawd**. It appears in the Codex CLI picker as `clawd (custom)`. To make it the default, add this to `~/.codex/config.toml`:
 
 ```toml
 [tui]
@@ -121,7 +121,7 @@ The ChatGPT desktop app includes Codex, but it uses its own Appearance theme rat
 2. Choose **Import theme** and paste the contents of [`codex/clawd-theme.txt`](codex/clawd-theme.txt).
 3. Submit the import.
 
-This themes the app chrome (background, foreground, accent, diff colors, and fonts). Syntax highlighting in code blocks stays controlled by the app's code theme selector.
+This themes the app chrome (background, foreground, accent, diff colors, and fonts). Syntax highlighting in code blocks stays controlled by the app's code theme selector. The app's **Codex themes** submenu lists built-in code themes only and does not read `.tmTheme` files, so Clawd will not appear there; use the import flow above.
 
 #### Revert
 
