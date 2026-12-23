@@ -217,6 +217,47 @@ test('a linked config stays a link, and the file it leads to changes', (t) => {
   assert.equal(box.read('dotfiles/ghostty'), 'x = 1\n');
 });
 
+test('a file included through a link has its own includes looked for where it really is', (t) => {
+  for (const [link, target, files] of [
+    ['.config/ghostty/colors', 'dot/colors', { 'dot/colors': 'config-file = extra\n', [XDG]: 'config-file = colors\n' }],
+    ['.config/ghostty', 'dot', { 'dot/config': 'config-file = ../extra\n' }],
+  ]) {
+    const box = mac(t);
+    const extra = link === '.config/ghostty' ? 'extra' : 'dot/extra';
+    box.write(extra, 'theme = Nord\n');
+    fs.mkdirSync(box.at('dot'), { recursive: true });
+    fs.mkdirSync(path.dirname(box.at(link)), { recursive: true });
+    for (const [file, text] of Object.entries(files)) box.write(file, text);
+    try {
+      fs.symlinkSync(box.at(target), box.at(link));
+    } catch (error) {
+      if (error.code === 'EPERM') return t.skip('creating links needs extra rights on Windows');
+      throw error;
+    }
+    applyTo(box, 'ghostty');
+    assert.equal(box.read(extra), 'theme = huebox\n');
+    revertFrom(box, 'ghostty');
+    assert.equal(box.read(extra), 'theme = Nord\n');
+  }
+});
+
+test('the theme from before huebox is not forgotten for a pair of installed ones', (t) => {
+  const install = (box, name) => installThemes(box.context, { palettes: [palette(name, name)], apps: ['ghostty'] });
+  for (const next of [
+    (box) => (install(box, 'three'), box.write(XDG, 'theme = three\n')),
+    (box) => applyTo(box, 'ghostty'),
+  ]) {
+    const box = mac(t);
+    box.write(XDG, 'theme = Nord\n');
+    install(box, 'one');
+    install(box, 'two');
+    box.write(XDG, 'theme = light:one,dark:two\n');
+    next(box);
+    assert.deepEqual(revertFrom(box, 'ghostty').notes, []);
+    assert.equal(box.read(XDG), 'theme = Nord\n');
+  }
+});
+
 test('XDG_CONFIG_HOME moves both the theme and the config', (t) => {
   const box = mac(t);
   box.context.env.XDG_CONFIG_HOME = box.at('xdg');
