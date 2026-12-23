@@ -21,5 +21,5 @@ run `npm run hooks:install` once per clone. it sets `core.hooksPath` to `.githoo
 
 - `bin/huebox.mjs` CLI entry, `lib/` theme and config logic, `scripts/` build and repo scripts, `tests/` `node --test` suites
 - `themes/*.json` source palettes, `.theme-manifest.json` generated-file manifest
-- `claude/`, `opencode/`, `codex/`, `antigravity/`, `windows-terminal/`, `iterm2/`, `vscode/`, `powershell/`, `assets/` generated outputs
-- `.github/workflows/check.yml` CI, npm publish and release, `.github/workflows/branch-name.yml` PR branch-name check, `.github/workflows/pr-title.yml` PR title check
+- `claude/`, `opencode/`, `codex/`, `antigravity/`, `windows-terminal/`, `iterm2/`, `ghostty/`, `vscode/`, `powershell/`, `assets/` generated outputs
+- `.github/workflows/check.yml` CI, npm publish and release, `.github/workflows/ghostty.yml` live Ghostty check, `.github/workflows/branch-name.yml` PR branch-name check, `.github/workflows/pr-title.yml` PR title check

@@ -12,6 +12,7 @@
     "claude/desktop/plugin.json",
     "codex/clawd-theme.txt",
     "codex/clawd.tmTheme",
+    "ghostty/clawd",
     "iterm2/clawd.json",
     "opencode/clawd.json",
     "powershell/clawd.ps1",

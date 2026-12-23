@@ -1,0 +1,28 @@
+name: ghostty
+
+# huebox's other tests can't tell whether Ghostty accepts the theme, so this asks the real program on a Mac
+on:
+  pull_request:
+    paths:
+      - 'lib/ghostty*.mjs'
+      - 'scripts/build-theme.mjs'
+      - 'tests/ghostty.test.mjs'
+      - '.github/workflows/ghostty.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  ghostty:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 26
+      - run: brew install --cask ghostty
+      - run: node --test tests/ghostty.test.mjs
+        env:
+          HUEBOX_TEST_GHOSTTY: /Applications/Ghostty.app/Contents/MacOS/ghostty

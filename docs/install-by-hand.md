@@ -344,3 +344,39 @@ then pick it once: open **Settings → Profiles**, select **Clawd**, and choose 
 - to remove Clawd completely, delete `~/Library/Application Support/iTerm2/DynamicProfiles/huebox.json`.
 
 </details>
+
+<details>
+<summary><strong>Ghostty</strong> &middot; theme file</summary>
+
+<a id="user-content-install-ghostty"></a>
+
+### install Ghostty
+
+for macOS and Linux. these steps have not been tried in a running Ghostty yet. Ghostty loads themes from `~/.config/ghostty/themes`. download Clawd:
+
+```sh
+mkdir -p ~/.config/ghostty/themes
+curl -fsSL https://raw.githubusercontent.com/nikitao13/huebox/main/ghostty/clawd \
+  -o ~/.config/ghostty/themes/clawd
+```
+
+then add this line to your Ghostty config, usually `~/.config/ghostty/config`. if you already have a `theme` line, change that one instead:
+
+```text
+theme = clawd
+```
+
+reload Ghostty with Cmd+Shift+, on macOS or Ctrl+Shift+, on Linux. colors you set in your config yourself win over the theme.
+
+Ghostty can read more than one config file, and later ones win: `~/.config/ghostty/config`, then `config.ghostty` beside it (1.3.0 and later), then on macOS `config` and `config.ghostty` in `~/Library/Application Support/com.mitchellh.ghostty`. files named by `config-file` lines come after all of these.
+
+`huebox apply ghostty` does this for you: it writes the theme to `~/.config/ghostty/themes/huebox` and sets `theme = huebox` in your config.
+
+#### revert
+
+- if you used huebox, run `huebox revert ghostty`.
+- otherwise, remove `theme = clawd` or put your old `theme` line back.
+- reload Ghostty.
+- to remove Clawd completely, delete `~/.config/ghostty/themes/clawd`.
+
+</details>
