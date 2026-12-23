@@ -32,10 +32,37 @@ then run `/theme` inside Claude Code and select **Clawd**. if it isn't listed, r
 
 the theme colors the interface and diffs. its themes don't cover syntax highlighting or the terminal background.
 
+#### the Claude desktop app
+
+the Code tab of the desktop app doesn't read theme files, so a small mod colors it instead. it needs Claude Code 2.1.324 or later in the app. put its three files in `~/.claude/skills/huebox-theme`:
+
+```sh
+mod=~/.claude/skills/huebox-theme
+raw=https://raw.githubusercontent.com/nikitao13/huebox/main/claude/desktop
+mkdir -p "$mod/.claude-plugin" "$mod/hooks"
+curl -fsSL "$raw/hooks.json" -o "$mod/hooks/hooks.json"
+curl -fsSL "$raw/clawd.js" -o "$mod/hooks/register.js"
+curl -fsSL "$raw/plugin.json" -o "$mod/.claude-plugin/plugin.json"
+```
+
+on Windows in PowerShell:
+
+```powershell
+$mod = "$HOME\.claude\skills\huebox-theme"
+$raw = "https://raw.githubusercontent.com/nikitao13/huebox/main/claude/desktop"
+New-Item -ItemType Directory -Force "$mod\.claude-plugin", "$mod\hooks" | Out-Null
+curl.exe -fsSL "$raw/hooks.json" -o "$mod\hooks\hooks.json"
+curl.exe -fsSL "$raw/clawd.js" -o "$mod\hooks\register.js"
+curl.exe -fsSL "$raw/plugin.json" -o "$mod\.claude-plugin\plugin.json"
+```
+
+then open a new session in the app's Code tab.
+
 #### revert
 
 - run `/theme` and choose a built-in theme.
 - to remove Clawd completely, delete `~/.claude/themes/clawd.json`.
+- to give the desktop app its own look back, delete the `~/.claude/skills/huebox-theme` folder. chats already open keep the colors; new ones have the app's own. if a new chat still has them, open **Settings** from the Code tab, search for `code appearance` and select **Remove colors**.
 
 </details>
 

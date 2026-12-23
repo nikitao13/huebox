@@ -61,6 +61,8 @@ none of them right? [make your own](#make-your-own) from nine colors.
 | iTerm2 | `iterm2` | after you [choose the profile](docs/install-by-hand.md#user-content-install-iterm2) once in iTerm2 |
 | ChatGPT desktop | `chatgpt` | after you paste it in. huebox copies the import text for you, so this only runs when you name it |
 
+**Claude desktop app:** applying a theme also adds a small [mod](https://code.claude.com/docs/en/plugins/mods/overview) in `~/.claude/skills/huebox-theme`, which colors the app's Code tab with `$.theme.set`. it needs Claude Code 2.1.324 or later there. the colors show once a session is running, so a new chat changes after you send your first message. a chat that is already open can keep the colors it has, so start a new one to see a change. ordinary chats and permission prompts keep the app's own look, and picking a theme with `/theme` changes Claude Code in the terminal only. while the mod is there, it covers the app's Appearance settings in the Code tab; `huebox revert claude` gives them back in new chats. if a new chat still has the colors, open **Settings** from the Code tab, search for `code appearance` and select **Remove colors**. another mod that sets a theme competes with this one, and an organization's settings can block it. if you set `CLAUDE_CONFIG_DIR` only in your terminal, the app won't see the mod.
+
 `antigravity` means both the CLI and the app. prefer to do it yourself? see [install by hand](docs/install-by-hand.md).
 
 ## commands
