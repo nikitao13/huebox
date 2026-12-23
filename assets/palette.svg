@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 128" width="840" height="128" role="img" aria-label="Clawd core palette">
+  <title>Clawd core palette</title>
+  <rect x="1" y="1" width="838" height="126" rx="18" fill="#191919" stroke="#303030" stroke-width="2"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <g transform="translate(26 22)">
+      <rect width="88" height="44" rx="10" fill="#191919" stroke="#FFFFFF" stroke-opacity="0.14"/>
+      <text x="0" y="63" font-size="12" fill="#EFEFEF">Canvas</text>
+      <text x="0" y="80" font-size="11" fill="#9C9C9C" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">#191919</text>
+    </g>
+    <g transform="translate(126 22)">
+      <rect width="88" height="44" rx="10" fill="#1F1F1F" stroke="#FFFFFF" stroke-opacity="0.14"/>
+      <text x="0" y="63" font-size="12" fill="#EFEFEF">Surface</text>
+      <text x="0" y="80" font-size="11" fill="#9C9C9C" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">#1F1F1F</text>
+    </g>
+    <g transform="translate(226 22)">
+      <rect width="88" height="44" rx="10" fill="#303030" stroke="#FFFFFF" stroke-opacity="0.14"/>
+      <text x="0" y="63" font-size="12" fill="#EFEFEF">Raised</text>
+      <text x="0" y="80" font-size="11" fill="#9C9C9C" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">#303030</text>
+    </g>
+    <g transform="translate(326 22)">
+      <rect width="88" height="44" rx="10" fill="#282828" stroke="#FFFFFF" stroke-opacity="0.14"/>
+      <text x="0" y="63" font-size="12" fill="#EFEFEF">Border</text>
+      <text x="0" y="80" font-size="11" fill="#9C9C9C" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">#282828</text>
+    </g>
+    <g transform="translate(426 22)">
+      <rect width="88" height="44" rx="10" fill="#EFEFEF" stroke="#FFFFFF" stroke-opacity="0.14"/>
+      <text x="0" y="63" font-size="12" fill="#EFEFEF">Text</text>
+      <text x="0" y="80" font-size="11" fill="#9C9C9C" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">#EFEFEF</text>
+    </g>
+    <g transform="translate(526 22)">
+      <rect width="88" height="44" rx="10" fill="#9C9C9C" stroke="#FFFFFF" stroke-opacity="0.14"/>
+      <text x="0" y="63" font-size="12" fill="#EFEFEF">Muted text</text>
+      <text x="0" y="80" font-size="11" fill="#9C9C9C" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">#9C9C9C</text>
+    </g>
+    <g transform="translate(626 22)">
+      <rect width="88" height="44" rx="10" fill="#D97757" stroke="#FFFFFF" stroke-opacity="0.14"/>
+      <text x="0" y="63" font-size="12" fill="#EFEFEF">Accent</text>
+      <text x="0" y="80" font-size="11" fill="#9C9C9C" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">#D97757</text>
+    </g>
+    <g transform="translate(726 22)">
+      <rect width="88" height="44" rx="10" fill="#BA5B3C" stroke="#FFFFFF" stroke-opacity="0.14"/>
+      <text x="0" y="63" font-size="12" fill="#EFEFEF">Accent hover</text>
+      <text x="0" y="80" font-size="11" fill="#9C9C9C" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">#BA5B3C</text>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 128" width="840" height="128" role="img" aria-label="Clawd syntax colors">
+  <title>Clawd syntax colors</title>
+  <rect x="1" y="1" width="838" height="126" rx="18" fill="#191919" stroke="#303030" stroke-width="2"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <g transform="translate(26 22)">
+      <rect width="88" height="44" rx="10" fill="#CC7BF4" stroke="#FFFFFF" stroke-opacity="0.14"/>
+      <text x="0" y="63" font-size="12" fill="#EFEFEF">Keywords</text>
+      <text x="0" y="80" font-size="11" fill="#9C9C9C" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">#CC7BF4</text>
+    </g>
+    <g transform="translate(126 22)">
+      <rect width="88" height="44" rx="10" fill="#70B8FF" stroke="#FFFFFF" stroke-opacity="0.14"/>
+      <text x="0" y="63" font-size="12" fill="#EFEFEF">Functions</text>
+      <text x="0" y="80" font-size="11" fill="#9C9C9C" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">#70B8FF</text>
+    </g>
+    <g transform="translate(226 22)">
+      <rect width="88" height="44" rx="10" fill="#FBAD60" stroke="#FFFFFF" stroke-opacity="0.14"/>
+      <text x="0" y="63" font-size="12" fill="#EFEFEF">Vars / types</text>
+      <text x="0" y="80" font-size="11" fill="#9C9C9C" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">#FBAD60</text>
+    </g>
+    <g transform="translate(326 22)">
+      <rect width="88" height="44" rx="10" fill="#9BE963" stroke="#FFFFFF" stroke-opacity="0.14"/>
+      <text x="0" y="63" font-size="12" fill="#EFEFEF">Strings</text>
+      <text x="0" y="80" font-size="11" fill="#9C9C9C" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">#9BE963</text>
+    </g>
+    <g transform="translate(426 22)">
+      <rect width="88" height="44" rx="10" fill="#5EEDED" stroke="#FFFFFF" stroke-opacity="0.14"/>
+      <text x="0" y="63" font-size="12" fill="#EFEFEF">Numbers</text>
+      <text x="0" y="80" font-size="11" fill="#9C9C9C" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">#5EEDED</text>
+    </g>
+    <g transform="translate(526 22)">
+      <rect width="88" height="44" rx="10" fill="#818898" stroke="#FFFFFF" stroke-opacity="0.14"/>
+      <text x="0" y="63" font-size="12" fill="#EFEFEF">Comments</text>
+      <text x="0" y="80" font-size="11" fill="#9C9C9C" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">#818898</text>
+    </g>
+    <g transform="translate(626 22)">
+      <rect width="88" height="44" rx="10" fill="#32D74B" stroke="#FFFFFF" stroke-opacity="0.14"/>
+      <text x="0" y="63" font-size="12" fill="#EFEFEF">Additions</text>
+      <text x="0" y="80" font-size="11" fill="#9C9C9C" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">#32D74B</text>
+    </g>
+    <g transform="translate(726 22)">
+      <rect width="88" height="44" rx="10" fill="#FF2C56" stroke="#FFFFFF" stroke-opacity="0.14"/>
+      <text x="0" y="63" font-size="12" fill="#EFEFEF">Removals</text>
+      <text x="0" y="80" font-size="11" fill="#9C9C9C" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">#FF2C56</text>
+    </g>
+  </g>
+</svg>

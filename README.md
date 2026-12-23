@@ -4,13 +4,35 @@
 
 <h1 align="center">Clawd</h1>
 
-<p align="center">A warm charcoal-and-clay dark theme for OpenCode, Antigravity CLI, Antigravity App, Codex CLI, and the ChatGPT desktop app.</p>
+<p align="center">
+  A warm charcoal-and-clay dark theme for OpenCode, Antigravity CLI,<br>
+  Antigravity App, Codex CLI, and the ChatGPT desktop app.
+</p>
+
+<p align="center">
+  <a href="#user-content-install-opencode"><img src="https://img.shields.io/badge/OpenCode-Install-D97757?style=flat-square&amp;labelColor=1F1F1F" alt="Install Clawd for OpenCode"></a>
+  <a href="#user-content-install-antigravity-cli"><img src="https://img.shields.io/badge/Antigravity_CLI-Install-D97757?style=flat-square&amp;labelColor=1F1F1F" alt="Install Clawd for Antigravity CLI"></a>
+  <a href="#user-content-install-antigravity-app"><img src="https://img.shields.io/badge/Antigravity_App-Install-D97757?style=flat-square&amp;labelColor=1F1F1F" alt="Install Clawd for Antigravity App"></a>
+  <a href="#user-content-install-codex-cli"><img src="https://img.shields.io/badge/Codex_CLI-Install-D97757?style=flat-square&amp;labelColor=1F1F1F" alt="Install Clawd for Codex CLI"></a>
+  <a href="#user-content-install-chatgpt-desktop-app"><img src="https://img.shields.io/badge/ChatGPT_app-Install-D97757?style=flat-square&amp;labelColor=1F1F1F" alt="Install Clawd for the ChatGPT desktop app"></a>
+</p>
+
+<p align="center"><sub>Pick your platform to jump straight to its install steps.</sub></p>
+
+---
 
 Clawd is matched to Claude Desktop's dark palette: neutral charcoal surfaces, off-white text, a clay accent, and syntax colors that stay readable without shouting.
 
 ## Install
 
-### OpenCode
+Click a platform below to expand its steps.
+
+<details>
+<summary><strong>OpenCode</strong> &middot; global theme file</summary>
+
+<a id="user-content-install-opencode"></a>
+
+### Install OpenCode
 
 OpenCode themes are JSON files in your global themes folder. Download Clawd:
 
@@ -44,7 +66,14 @@ Restart OpenCode, then run `/themes` and select **clawd**. To make it the defaul
 - If you changed `theme.name` in `~/.config/opencode/cli.json`, set it back to `opencode` or remove the `theme` block.
 - To remove Clawd completely, delete `~/.config/opencode/themes/clawd.json`.
 
-### Antigravity CLI
+</details>
+
+<details>
+<summary><strong>Antigravity CLI</strong> &middot; import from GitHub</summary>
+
+<a id="user-content-install-antigravity-cli"></a>
+
+### Install Antigravity CLI
 
 Import Clawd directly from GitHub. Run this inside Antigravity CLI:
 
@@ -73,7 +102,14 @@ Copy `antigravity/cli/clawd.json` to `~/.gemini/antigravity-cli/themes/clawd.jso
 - If you changed `colorScheme` in `~/.gemini/antigravity-cli/settings.json`, set it back to `terminal` or remove the line.
 - To remove Clawd completely, run `/theme delete clawd` (or delete `~/.gemini/antigravity-cli/themes/clawd.json`).
 
-### Antigravity App
+</details>
+
+<details>
+<summary><strong>Antigravity App</strong> &middot; plugin from a local clone</summary>
+
+<a id="user-content-install-antigravity-app"></a>
+
+### Install Antigravity App
 
 Install the plugin from a local clone of this repository:
 
@@ -90,7 +126,14 @@ Once the plugin is listed in the Antigravity Marketplace, you'll also be able to
 
 Open **Settings → Appearance → Preset**, choose **Default** (or another built-in preset), and click **Apply**. Reverting changes the preset; it does not uninstall the plugin.
 
-### Codex CLI
+</details>
+
+<details>
+<summary><strong>Codex CLI</strong> &middot; custom tmTheme file</summary>
+
+<a id="user-content-install-codex-cli"></a>
+
+### Install Codex CLI
 
 Codex CLI loads custom themes from `$CODEX_HOME/themes` (normally `~/.codex/themes`). Download Clawd:
 
@@ -113,7 +156,14 @@ theme = "clawd"
 - To return to the automatic default, remove `theme = "clawd"` from `[tui]` in `~/.codex/config.toml`. Codex CLI then uses Catppuccin Mocha on dark terminals and Catppuccin Latte on light terminals.
 - To remove Clawd completely, delete `~/.codex/themes/clawd.tmTheme`.
 
-### ChatGPT desktop app
+</details>
+
+<details>
+<summary><strong>ChatGPT desktop app</strong> &middot; dark-only appearance import</summary>
+
+<a id="user-content-install-chatgpt-desktop-app"></a>
+
+### Install ChatGPT desktop app
 
 The ChatGPT desktop app includes Codex, but it uses its own Appearance theme rather than a `.tmTheme` file. Clawd is **dark-only** here.
 
@@ -127,22 +177,23 @@ This themes the app chrome (background, foreground, accent, diff colors, and fon
 
 Open **Settings → Appearance**, select a built-in base preset (or the **Default** appearance), and apply it. This replaces the custom theme without changing your other settings. For manual cleanup, remove the `[desktop.appearanceDarkChromeTheme]` tables and `appearanceDarkCodeThemeId` from `~/.codex/config.toml`, then restart the app.
 
+</details>
+
 ## Palette
 
 `palette.json` is the source of truth for every platform.
 
-| Role | Hex |
-| --- | --- |
-| Canvas | `#191919` |
-| Surface | `#1F1F1F` |
-| Raised | `#303030` |
-| Border | `#282828` |
-| Text | `#EFEFEF` |
-| Muted text | `#9C9C9C` |
-| Accent (clay) | `#D97757` |
-| Accent hover | `#BA5B3C` |
+<p align="center"><sub>Core</sub></p>
 
-Syntax colors: keywords `#CC7BF4`, functions `#70B8FF`, variables and types `#FBAD60`, strings `#9BE963`, numbers `#5EEDED`, comments `#818898`, additions `#32D74B`, removals `#FF2C56`.
+<p align="center">
+  <img src="assets/palette.svg" width="840" alt="Clawd core palette swatches: Canvas #191919, Surface #1F1F1F, Raised #303030, Border #282828, Text #EFEFEF, Muted text #9C9C9C, Accent #D97757, Accent hover #BA5B3C">
+</p>
+
+<p align="center"><sub>Syntax</sub></p>
+
+<p align="center">
+  <img src="assets/syntax.svg" width="840" alt="Clawd syntax colors: Keywords #CC7BF4, Functions #70B8FF, Variables and types #FBAD60, Strings #9BE963, Numbers #5EEDED, Comments #818898, Additions #32D74B, Removals #FF2C56">
+</p>
 
 ## Repository layout
 
@@ -153,6 +204,8 @@ antigravity/app/               Antigravity App plugin (theme + logo)
 codex/clawd.tmTheme            Codex CLI theme
 codex/clawd-theme.txt          ChatGPT desktop app share theme
 assets/logo.svg                Clawd logo
+assets/palette.svg             Core palette swatch strip
+assets/syntax.svg              Syntax color swatch strip
 palette.json                   Source palette
 ```
 
@@ -162,7 +215,7 @@ To validate the Antigravity App plugin locally:
 agy plugin validate --strict ./antigravity/app
 ```
 
-Windows Terminal, iTerm2, and PowerShell files are kept in the repository for a later port and are not part of this release.
+> Windows Terminal, iTerm2, and PowerShell files are kept in the repository for a later port and are not part of this release.
 
 ## License
 
