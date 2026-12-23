@@ -223,27 +223,48 @@ test('a linked config stays a link, and the file it leads to changes', (t) => {
   assert.equal(box.read('dotfiles/ghostty'), 'x = 1\n');
 });
 
-test('a file included through a link has its own includes looked for where it really is', (t) => {
-  for (const [link, target, files] of [
-    ['.config/ghostty/colors', 'dot/colors', { 'dot/colors': 'config-file = extra\n', [XDG]: 'config-file = colors\n' }],
-    ['.config/ghostty', 'dot', { 'dot/config': 'config-file = ../extra\n' }],
+// Under some Windows processes, such as the shell of a Claude Code session in the desktop app, a folder under
+// AppData cannot be made through a directory link, even with plain `fs.mkdirSync`.
+function canMakeFolderThrough(link) {
+  if (process.platform !== 'win32') return true;
+  const probe = path.join(link, 'probe');
+  try {
+    fs.mkdirSync(probe, { recursive: true });
+  } catch (error) {
+    if (error.code === 'ENOENT') return false;
+    throw error;
+  }
+  fs.rmdirSync(probe);
+  return true;
+}
+
+test('a file included through a link has its own includes looked for where it really is', async (t) => {
+  for (const [name, link, target, extra, files] of [
+    ['a linked file', '.config/ghostty/colors', 'dot/colors', 'dot/extra', { 'dot/colors': 'config-file = extra\n', [XDG]: 'config-file = colors\n' }],
+    ['a linked folder', '.config/ghostty', 'dot', 'extra', { 'dot/config': 'config-file = ../extra\n' }],
   ]) {
-    const box = mac(t);
-    const extra = link === '.config/ghostty' ? 'extra' : 'dot/extra';
-    box.write(extra, 'theme = Nord\n');
-    fs.mkdirSync(box.at('dot'), { recursive: true });
-    fs.mkdirSync(path.dirname(box.at(link)), { recursive: true });
-    for (const [file, text] of Object.entries(files)) box.write(file, text);
-    try {
-      fs.symlinkSync(box.at(target), box.at(link));
-    } catch (error) {
-      if (error.code === 'EPERM') return t.skip('creating links needs extra rights on Windows');
-      throw error;
-    }
-    applyTo(box, 'ghostty');
-    assert.equal(box.read(extra), 'theme = huebox\n');
-    revertFrom(box, 'ghostty');
-    assert.equal(box.read(extra), 'theme = Nord\n');
+    await t.test(name, (t) => {
+      const box = mac(t);
+      box.write(extra, 'theme = Nord\n');
+      fs.mkdirSync(box.at('dot'), { recursive: true });
+      fs.mkdirSync(path.dirname(box.at(link)), { recursive: true });
+      for (const [file, text] of Object.entries(files)) box.write(file, text);
+      try {
+        fs.symlinkSync(box.at(target), box.at(link));
+      } catch (error) {
+        if (error.code === 'EPERM') return t.skip('creating links needs extra rights on Windows');
+        throw error;
+      }
+      // apply has to add the themes folder inside the linked one.
+      if (fs.statSync(box.at(link)).isDirectory() && !canMakeFolderThrough(box.at(link))) {
+        return t.skip('this Windows process cannot make folders through a directory link');
+      }
+      const { state, error } = applyTo(box, 'ghostty');
+      assert.equal(state, 'done', error);
+      assert.equal(box.read(extra), 'theme = huebox\n');
+      revertFrom(box, 'ghostty');
+      assert.equal(box.read(extra), 'theme = Nord\n');
+    });
   }
 });
 
