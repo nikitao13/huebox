@@ -714,7 +714,7 @@ function buildAntigravityPlugin(palette) {
     displayName: palette.displayName,
     description: palette.description,
     version: plugin.version,
-    logo: 'assets/logo.svg',
+    logo: 'assets/huebox.svg',
     suggestedPrompts: [
       `Preview the ${palette.displayName} theme palette`,
       `Show the ${palette.displayName} syntax colors`,

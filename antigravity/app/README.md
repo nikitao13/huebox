@@ -32,5 +32,5 @@ Syntax colors: keywords `#CC7BF4`, functions and builtins `#70B8FF`, variables a
 
 ## Links
 
-- [Source repository](https://github.com/nikitao13/clawd-theme)
-- [MIT License](https://github.com/nikitao13/clawd-theme/blob/main/LICENSE)
+- [Source repository](https://github.com/nikitao13/huebox)
+- [MIT License](https://github.com/nikitao13/huebox/blob/main/LICENSE)

@@ -11,7 +11,7 @@ Clawd is available for both OpenAI coding surfaces:
 
    ```sh
    mkdir -p ~/.codex/themes
-   curl -fsSL https://raw.githubusercontent.com/nikitao13/clawd-theme/main/codex/clawd.tmTheme \
+   curl -fsSL https://raw.githubusercontent.com/nikitao13/huebox/main/codex/clawd.tmTheme \
      -o ~/.codex/themes/clawd.tmTheme
    ```
 

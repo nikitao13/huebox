@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="huebox">
+  <defs>
+    <linearGradient id="tile-b" x1="24" y1="24" x2="232" y2="232" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#262626"/>
+      <stop offset="1" stop-color="#191919"/>
+    </linearGradient>
+    <linearGradient id="clay-b" x1="113" y1="58" x2="143" y2="172" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F0B49F"/>
+      <stop offset="0.46" stop-color="#D97757"/>
+      <stop offset="1" stop-color="#BA5B3C"/>
+    </linearGradient>
+  </defs>
+  <rect x="24" y="24" width="208" height="208" rx="48" fill="url(#tile-b)"/>
+  <rect x="25" y="25" width="206" height="206" rx="47" fill="none" stroke="#303030" stroke-width="1.5"/>
+  <g>
+    <rect x="78" y="82" width="30" height="96" rx="15" fill="#CC7BF4"/>
+    <rect x="113" y="58" width="30" height="120" rx="15" fill="url(#clay-b)"/>
+    <rect x="148" y="72" width="30" height="106" rx="15" fill="#70B8FF"/>
+  </g>
+  <rect x="60" y="118" width="136" height="76" rx="22" fill="#1F1F1F" stroke="#3B3B3B" stroke-width="3"/>
+  <circle cx="108" cy="151" r="4.5" fill="#EFEFEF"/>
+  <circle cx="148" cy="151" r="4.5" fill="#EFEFEF"/>
+  <path d="M116 164 C 122 171 134 171 140 164" fill="none" stroke="#EFEFEF" stroke-width="4" stroke-linecap="round"/>
+</svg>

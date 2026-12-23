@@ -1,6 +1,14 @@
 {
-  "name": "clawd-theme",
+  "name": "huebox",
+  "description": "a tiny theme factory",
   "private": true,
+  "license": "MIT",
+  "author": "Nikita O'Keeffe",
+  "homepage": "https://github.com/nikitao13/huebox#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nikitao13/huebox.git"
+  },
   "type": "module",
   "engines": {
     "node": ">=18"
