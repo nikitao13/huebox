@@ -10,7 +10,9 @@ Requires Antigravity App v2.42.0 or later.
 2. Open **Settings → Appearance → Preset**.
 3. Select **Clawd** and click **Apply**.
 
-You can revert to **Default** at any time from the same menu.
+## Revert
+
+Open **Settings → Appearance → Preset**, choose **Default** (or another built-in preset), and click **Apply**. This restores the built-in preset without uninstalling the plugin.
 
 ## Palette
 

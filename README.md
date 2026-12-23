@@ -38,6 +38,12 @@ Restart OpenCode, then run `/themes` and select **clawd**. To make it the defaul
 }
 ```
 
+#### Revert
+
+- Run `/themes` and select **opencode** to return to the OpenCode default.
+- If you changed `theme.name` in `~/.config/opencode/cli.json`, set it back to `opencode` or remove the `theme` block.
+- To remove Clawd completely, delete `~/.config/opencode/themes/clawd.json`.
+
 ### Antigravity CLI
 
 Import Clawd directly from GitHub. Run this inside Antigravity CLI:
@@ -61,6 +67,12 @@ Copy `antigravity/cli/clawd.json` to `~/.gemini/antigravity-cli/themes/clawd.jso
 
 </details>
 
+#### Revert
+
+- Run `/theme terminal` to return to Antigravity CLI's default terminal colors, or `/theme dark` to use the built-in dark scheme. Running `/theme` alone opens the picker.
+- If you changed `colorScheme` in `~/.gemini/antigravity-cli/settings.json`, set it back to `terminal` or remove the line.
+- To remove Clawd completely, run `/theme delete clawd` (or delete `~/.gemini/antigravity-cli/themes/clawd.json`).
+
 ### Antigravity App
 
 Install the plugin from a local clone of this repository:
@@ -73,6 +85,10 @@ agy plugin install ./clawd-theme/antigravity/app
 Then open **Settings → Appearance → Preset**, select **Clawd**, and click **Apply**. You can also open the plugin card with [customization://clawd-theme](customization://clawd-theme) and click **Apply** there.
 
 Once the plugin is listed in the Antigravity Marketplace, you'll also be able to install it from **Plugins → Marketplace** inside the app.
+
+#### Revert
+
+Open **Settings → Appearance → Preset**, choose **Default** (or another built-in preset), and click **Apply**. Reverting changes the preset; it does not uninstall the plugin.
 
 ## Palette
 
