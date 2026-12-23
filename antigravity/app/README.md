@@ -28,7 +28,7 @@ Open **Settings → Appearance → Preset**, choose **Default** (or another buil
 | Warning | `#E49C06` |
 | Error | `#F17778` |
 
-Syntax colors: keywords `#CC7BF4`, functions and builtins `#70B8FF`, variables and types `#FBAD60`, strings `#9BE963`, numbers and constants `#5EEDED`, comments `#818898`, insertions `#9BE963`, deletions `#FF2C56`.
+Syntax colors: keywords `#CC7BF4`, functions and builtins `#70B8FF`, variables and types `#FBAD60`, strings `#9BE963`, numbers and constants `#5EEDED`, comments `#818898`, insertions `#32D74B`, deletions `#FF2C56`.
 
 ## Links
 

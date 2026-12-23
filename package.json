@@ -1,5 +1,6 @@
 {
   "name": "huebox",
+  "version": "0.1.0",
   "description": "a tiny theme factory",
   "private": true,
   "license": "MIT",
@@ -10,12 +11,24 @@
     "url": "git+https://github.com/nikitao13/huebox.git"
   },
   "type": "module",
+  "bin": {
+    "huebox": "bin/huebox.mjs"
+  },
+  "files": [
+    "bin",
+    "lib",
+    "scripts",
+    "palette.json",
+    "antigravity/app/assets",
+    "codex/LICENSE-APACHE-2.0",
+    "codex/THIRD_PARTY_NOTICES.md"
+  ],
   "engines": {
     "node": ">=18"
   },
   "scripts": {
     "build": "node scripts/build-theme.mjs",
     "check": "node scripts/build-theme.mjs --check",
-    "test": "node --test tests/build-theme.test.mjs"
+    "test": "node --test tests/build-theme.test.mjs tests/config-edit.test.mjs tests/apply.test.mjs"
   }
 }

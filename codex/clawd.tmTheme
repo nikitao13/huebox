@@ -23,7 +23,7 @@
       <key>settings</key><dict><key>foreground</key><string>#CC7BF4</string></dict>
     </dict>
     <dict>
-      <key>scope</key><string>support.type, support.class, support.variable, entity.name.type</string>
+      <key>scope</key><string>support.type, support.class, entity.name.type</string>
       <key>settings</key><dict><key>foreground</key><string>#FBAD60</string></dict>
     </dict>
     <dict>
@@ -31,7 +31,11 @@
       <key>settings</key><dict><key>foreground</key><string>#5EEDED</string></dict>
     </dict>
     <dict>
-      <key>scope</key><string>punctuation, keyword.operator</string>
+      <key>scope</key><string>punctuation</string>
+      <key>settings</key><dict><key>foreground</key><string>#D3D7DE</string></dict>
+    </dict>
+    <dict>
+      <key>scope</key><string>keyword.operator</string>
       <key>settings</key><dict><key>foreground</key><string>#EAECF0</string></dict>
     </dict>
     <dict>
@@ -39,7 +43,7 @@
       <key>settings</key><dict><key>foreground</key><string>#70B8FF</string></dict>
     </dict>
     <dict>
-      <key>scope</key><string>variable, variable.parameter, variable.other</string>
+      <key>scope</key><string>variable, variable.parameter, variable.other, support.variable</string>
       <key>settings</key><dict><key>foreground</key><string>#FBAD60</string></dict>
     </dict>
     <dict>

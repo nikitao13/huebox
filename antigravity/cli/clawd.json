@@ -2,6 +2,7 @@
   "name": "clawd",
   "light": false,
   "base": "dark",
+  "paintScreen": true,
   "cursor": "#D97757",
   "colors": {
     "bg": "#191919",

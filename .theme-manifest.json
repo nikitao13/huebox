@@ -6,6 +6,7 @@
     "antigravity/cli/clawd.json",
     "assets/palette.svg",
     "assets/syntax.svg",
+    "claude/clawd.json",
     "codex/clawd-theme.txt",
     "codex/clawd.tmTheme",
     "opencode/clawd.json"

@@ -484,7 +484,7 @@ function buildOpencodeTheme(palette) {
         },
         feedback: {
           error: {
-            base: '$hue.red.400',
+            base: '$hue.red.300',
           },
           warning: {
             base: '$hue.yellow.300',
@@ -616,6 +616,7 @@ function buildAntigravityCliTheme(palette) {
     name: palette.name,
     light: false,
     base: 'dark',
+    paintScreen: true,
     cursor: c.accent,
     colors: {
       bg: c.canvas,
@@ -688,7 +689,7 @@ function buildAntigravityAppTheme(palette) {
       punctuation: s.punctuation,
       property: s.tag,
       deleted: d.removed,
-      inserted: s.string,
+      inserted: d.added,
       tag: s.tag,
       constant: s.number,
       number: s.number,
@@ -728,6 +729,65 @@ function buildAntigravityPlugin(palette) {
   };
 }
 
+function buildClaudeCodeTheme(palette) {
+  const { core: c, ui: u, syntax: s, diff: d } = palette;
+  const x = palette.opencode.hueExtras;
+  return {
+    name: palette.displayName,
+    base: 'dark',
+    overrides: {
+      claude: c.accent,
+      claudeShimmer: c.accentSoft,
+      text: c.text,
+      inverseText: c.canvas,
+      inactive: c.textSecondary,
+      inactiveShimmer: c.text,
+      subtle: c.lineNumber,
+      suggestion: u.link,
+      permission: u.info,
+      permissionShimmer: u.link,
+      remember: u.link,
+      success: u.success,
+      error: u.error,
+      warning: u.warning,
+      warningShimmer: x.yellow200,
+      merged: x.purple300,
+      promptBorder: c.lineNumber,
+      promptBorderShimmer: c.textSecondary,
+      planMode: x.cyan300,
+      autoAccept: x.purple300,
+      bashBorder: s.tag,
+      ide: u.info,
+      fastMode: c.accent,
+      fastModeShimmer: c.accentSoft,
+      diffAdded: d.addedBg,
+      diffRemoved: d.removedBg,
+      diffAddedDimmed: d.addedLineNumberBg,
+      diffRemovedDimmed: d.removedLineNumberBg,
+      diffAddedWord: x.green500,
+      diffRemovedWord: x.red500,
+      userMessageBackground: c.raised,
+      userMessageBackgroundHover: u.searchActive,
+      bashMessageBackgroundColor: c.card,
+      memoryBackgroundColor: c.card,
+      selectionBg: x.accent600,
+      composerSidebarBackground: c.surface,
+      rate_limit_fill: c.accent,
+      rate_limit_empty: x.gray500,
+      briefLabelYou: u.link,
+      briefLabelClaude: c.accent,
+      // pink keeps its default: the palette has no pink that stands apart from red
+      red_FOR_SUBAGENTS_ONLY: u.error,
+      blue_FOR_SUBAGENTS_ONLY: u.info,
+      green_FOR_SUBAGENTS_ONLY: u.success,
+      yellow_FOR_SUBAGENTS_ONLY: u.warning,
+      purple_FOR_SUBAGENTS_ONLY: x.purple300,
+      orange_FOR_SUBAGENTS_ONLY: c.accent,
+      cyan_FOR_SUBAGENTS_ONLY: x.cyan300,
+    },
+  };
+}
+
 function buildCodexTmTheme(palette) {
   const { core: c, syntax: s, diff: d } = palette;
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -755,15 +815,19 @@ function buildCodexTmTheme(palette) {
       <key>settings</key><dict><key>foreground</key><string>${s.keyword}</string></dict>
     </dict>
     <dict>
-      <key>scope</key><string>support.type, support.class, support.variable, entity.name.type</string>
-      <key>settings</key><dict><key>foreground</key><string>${s.variable}</string></dict>
+      <key>scope</key><string>support.type, support.class, entity.name.type</string>
+      <key>settings</key><dict><key>foreground</key><string>${s.type}</string></dict>
     </dict>
     <dict>
       <key>scope</key><string>constant, constant.numeric</string>
       <key>settings</key><dict><key>foreground</key><string>${s.number}</string></dict>
     </dict>
     <dict>
-      <key>scope</key><string>punctuation, keyword.operator</string>
+      <key>scope</key><string>punctuation</string>
+      <key>settings</key><dict><key>foreground</key><string>${s.punctuation}</string></dict>
+    </dict>
+    <dict>
+      <key>scope</key><string>keyword.operator</string>
       <key>settings</key><dict><key>foreground</key><string>${s.operator}</string></dict>
     </dict>
     <dict>
@@ -771,7 +835,7 @@ function buildCodexTmTheme(palette) {
       <key>settings</key><dict><key>foreground</key><string>${s.function}</string></dict>
     </dict>
     <dict>
-      <key>scope</key><string>variable, variable.parameter, variable.other</string>
+      <key>scope</key><string>variable, variable.parameter, variable.other, support.variable</string>
       <key>settings</key><dict><key>foreground</key><string>${s.variable}</string></dict>
     </dict>
     <dict>
@@ -883,6 +947,7 @@ export function generateThemeFiles(palette) {
     [`antigravity/cli/${slug}.json`]: jsonFile(buildAntigravityCliTheme(palette)),
     [`antigravity/app/themes/${slug}-dark.json`]: jsonFile(buildAntigravityAppTheme(palette)),
     'antigravity/app/plugin.json': jsonFile(buildAntigravityPlugin(palette)),
+    [`claude/${slug}.json`]: jsonFile(buildClaudeCodeTheme(palette)),
     [`codex/${slug}.tmTheme`]: buildCodexTmTheme(palette),
     [`codex/${slug}-theme.txt`]: buildChatGptShareTheme(palette),
     'assets/palette.svg': buildPaletteSvg(palette),
@@ -932,6 +997,24 @@ function safeResolve(outDir, relativePath) {
   return resolved;
 }
 
+// Stages every file next to its target before swapping any of them in, so a write that fails
+// (full disk, no permission) leaves the existing theme as it was.
+function writeFiles(outDir, contents) {
+  const staged = [];
+  try {
+    for (const [relativePath, content] of contents) {
+      const target = path.join(outDir, relativePath);
+      const temp = `${target}.${process.pid}.tmp`;
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      staged.push({ temp, target });
+      fs.writeFileSync(temp, content, 'utf8');
+    }
+    for (const { temp, target } of staged) fs.renameSync(temp, target);
+  } finally {
+    for (const { temp } of staged) fs.rmSync(temp, { force: true });
+  }
+}
+
 export function buildTheme({ palette, outDir, check = false }) {
   validatePalette(palette);
   const files = generateThemeFiles(palette);
@@ -967,27 +1050,25 @@ export function buildTheme({ palette, outDir, check = false }) {
     return { ok: mismatches.length === 0, files, mismatches, staleFiles: staleFiles.map(({ entry }) => entry) };
   }
 
-  const written = [];
+  const changed = Object.entries(files).filter(([relativePath, content]) => {
+    const absolutePath = safeResolve(outDir, relativePath);
+    if (!absolutePath) throw new Error(`Output path escapes out directory: ${relativePath}`);
+    const current = readIfExists(absolutePath);
+    return current === null || normalizeEol(current) !== normalizeEol(content);
+  });
+  writeFiles(outDir, changed);
+  const written = changed.map(([relativePath]) => relativePath);
+
   const removed = [];
   for (const { entry, absolutePath } of staleFiles) {
     fs.rmSync(absolutePath, { force: true });
     removed.push(entry);
   }
 
-  for (const [relativePath, content] of Object.entries(files)) {
-    const absolutePath = safeResolve(outDir, relativePath);
-    if (!absolutePath) throw new Error(`Output path escapes out directory: ${relativePath}`);
-    const current = readIfExists(absolutePath);
-    if (current === null || normalizeEol(current) !== normalizeEol(content)) {
-      fs.mkdirSync(path.dirname(absolutePath), { recursive: true });
-      fs.writeFileSync(absolutePath, content, 'utf8');
-      written.push(relativePath);
-    }
-  }
-
+  // The manifest goes last: until then the old one still lists any stale file left to remove.
   const currentManifest = readIfExists(manifestPath);
   if (currentManifest === null || normalizeEol(currentManifest) !== normalizeEol(expectedManifest)) {
-    fs.writeFileSync(manifestPath, expectedManifest, 'utf8');
+    writeFiles(outDir, [[MANIFEST_NAME, expectedManifest]]);
     written.push(MANIFEST_NAME);
   }
 
@@ -1085,6 +1166,16 @@ function main() {
   }
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+// Compare real paths: Node resolves links in import.meta.url but not in argv[1].
+function isMainModule() {
+  if (!process.argv[1]) return false;
+  try {
+    return fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+}
+
+if (isMainModule()) {
   main();
 }

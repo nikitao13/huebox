@@ -1,8 +1,8 @@
-# Claude dark theme for PSReadLine (Windows PowerShell 5.1 and PowerShell 7+).
-# Source it from your profile:  . "$env:USERPROFILE\claude-theme\powershell\claude-theme.ps1"
+# Clawd dark theme for PSReadLine (Windows PowerShell 5.1 and PowerShell 7+).
+# Source it from your profile:  . "$env:USERPROFILE\huebox\powershell\clawd.ps1"
 if (Get-Module -ListAvailable -Name PSReadLine) {
     Import-Module PSReadLine -ErrorAction SilentlyContinue
-    $claudePsReadLineColors = @{
+    $clawdPsReadLineColors = @{
         Command            = '#70B8FF'
         Comment            = '#818898'
         ContinuationPrompt = '#9C9C9C'
@@ -19,6 +19,6 @@ if (Get-Module -ListAvailable -Name PSReadLine) {
         Type               = '#FBAD60'
         Variable           = '#FBAD60'
     }
-    Set-PSReadLineOption -Colors $claudePsReadLineColors
-    Remove-Variable claudePsReadLineColors
+    Set-PSReadLineOption -Colors $clawdPsReadLineColors
+    Remove-Variable clawdPsReadLineColors
 }

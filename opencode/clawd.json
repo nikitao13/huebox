@@ -296,7 +296,7 @@
       },
       "feedback": {
         "error": {
-          "base": "$hue.red.400"
+          "base": "$hue.red.300"
         },
         "warning": {
           "base": "$hue.yellow.300"

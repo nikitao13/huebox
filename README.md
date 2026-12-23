@@ -6,10 +6,11 @@
 
 <p align="center">
   a tiny theme factory: one palette, every platform.<br>
-  default preset <strong>Clawd</strong>: a warm charcoal-and-clay dark theme for OpenCode, Antigravity CLI, Antigravity App, Codex CLI, and the ChatGPT desktop app.
+  default preset <strong>Clawd</strong>: a warm charcoal-and-clay dark theme for Claude Code, OpenCode, Antigravity CLI, Antigravity App, Codex CLI, and the ChatGPT desktop app.
 </p>
 
 <p align="center">
+  <a href="#user-content-install-claude-code"><img src="https://img.shields.io/badge/Claude_Code-install-D97757?style=flat-square&amp;labelColor=1F1F1F" alt="install Clawd for Claude Code"></a>
   <a href="#user-content-install-opencode"><img src="https://img.shields.io/badge/OpenCode-install-CC7BF4?style=flat-square&amp;labelColor=1F1F1F" alt="install Clawd for OpenCode"></a>
   <a href="#user-content-install-antigravity-cli"><img src="https://img.shields.io/badge/Antigravity_CLI-install-70B8FF?style=flat-square&amp;labelColor=1F1F1F" alt="install Clawd for Antigravity CLI"></a>
   <a href="#user-content-install-antigravity-app"><img src="https://img.shields.io/badge/Antigravity_App-install-FBAD60?style=flat-square&amp;labelColor=1F1F1F" alt="install Clawd for Antigravity App"></a>
@@ -25,7 +26,75 @@ huebox is a tiny theme factory: [`palette.json`](palette.json) holds one palette
 
 ## install
 
+with [Node.js](https://nodejs.org) 18 or newer, one command themes every supported app it finds:
+
+```sh
+npx github:nikitao13/huebox apply
+```
+
+| command | what it does |
+| --- | --- |
+| `huebox apply` | themes every supported app it finds |
+| `huebox apply <app>` | themes just that app, for example `huebox apply claude` |
+| `huebox apply --palette mine.json` | applies [your own palette](#make-it-your-own), no fork needed |
+| `huebox status` | shows which apps are using a huebox theme |
+| `huebox revert` | puts everything back |
+| `huebox revert <app>` | puts just that app back |
+
+type `npx github:nikitao13/huebox` wherever the table says `huebox`. for `<app>`, use one or more of these names, separated by spaces:
+
+| name | app |
+| --- | --- |
+| `claude` | Claude Code |
+| `opencode` | OpenCode |
+| `codex` | Codex CLI |
+| `antigravity` | Antigravity CLI and Antigravity App, whichever you have (`antigravity-cli` or `antigravity-app` for just one) |
+| `chatgpt` | ChatGPT desktop app. this copies the import text for you to paste in, so it only runs when you name it |
+
+add `--dry-run` to `apply` or `revert` to see what would change first.
+
+huebox changes only the theme setting in each config file and keeps your comments and other settings. to make `revert` possible, it saves a copy of the files it changes in `~/.huebox/state.json`. that copy stays on your computer and is removed when you revert. if you pick another theme yourself later, `revert` leaves your choice alone.
+
+### install by hand
+
 click a platform below to expand its steps.
+
+> **dark-only for now.** Clawd is made for dark backgrounds. on a light terminal, Claude Code and Codex CLI can be hard to read, because their themes don't change the terminal background.
+
+> **already have a config file?** the settings shown below go *into* your existing file. add the setting next to what's there rather than replacing the file or pasting a second copy of the same section.
+
+<details>
+<summary><strong>Claude Code</strong> &middot; custom theme file</summary>
+
+<a id="user-content-install-claude-code"></a>
+
+### install Claude Code
+
+Claude Code themes are JSON files in `~/.claude/themes`. download Clawd:
+
+```sh
+mkdir -p ~/.claude/themes
+curl -fsSL https://raw.githubusercontent.com/nikitao13/huebox/main/claude/clawd.json \
+  -o ~/.claude/themes/clawd.json
+```
+
+on Windows in PowerShell:
+
+```powershell
+New-Item -ItemType Directory -Force "$HOME\.claude\themes" | Out-Null
+curl.exe -fsSL https://raw.githubusercontent.com/nikitao13/huebox/main/claude/clawd.json -o "$HOME\.claude\themes\clawd.json"
+```
+
+then run `/theme` inside Claude Code and select **Clawd**. if it isn't listed, restart Claude Code once. choosing it saves `"theme": "custom:clawd"` in `~/.claude/settings.json`.
+
+the theme colors the interface and diffs. its themes don't cover syntax highlighting or the terminal background.
+
+#### revert
+
+- run `/theme` and choose a built-in theme.
+- to remove Clawd completely, delete `~/.claude/themes/clawd.json`.
+
+</details>
 
 <details>
 <summary><strong>OpenCode</strong> &middot; global theme file</summary>
@@ -34,7 +103,7 @@ click a platform below to expand its steps.
 
 ### install OpenCode
 
-OpenCode themes are JSON files in your global themes folder. download Clawd:
+requires OpenCode v2; v1 uses a different theme format and won't list Clawd. OpenCode themes are JSON files in your global themes folder. download Clawd:
 
 ```sh
 mkdir -p ~/.config/opencode/themes
@@ -49,7 +118,7 @@ New-Item -ItemType Directory -Force "$HOME\.config\opencode\themes" | Out-Null
 curl.exe -fsSL https://raw.githubusercontent.com/nikitao13/huebox/main/opencode/clawd.json -o "$HOME\.config\opencode\themes\clawd.json"
 ```
 
-restart OpenCode, then run `/themes` and select **clawd**. to make it the default, set `theme.name` to `clawd` in `~/.config/opencode/cli.json`:
+restart OpenCode, then run `/themes` and select **clawd**. to make it the default, set `theme.name` to `clawd` in `~/.config/opencode/cli.json`. if you've just upgraded from v1, start OpenCode once before creating that file so it can carry your old settings over:
 
 ```json
 {
@@ -75,13 +144,13 @@ restart OpenCode, then run `/themes` and select **clawd**. to make it the defaul
 
 ### install Antigravity CLI
 
-import Clawd directly from GitHub. run this inside Antigravity CLI:
+requires Antigravity CLI v1.6.1 or later. import Clawd directly from GitHub by running this inside Antigravity CLI:
 
 ```text
 /theme import https://github.com/nikitao13/huebox/blob/main/antigravity/cli/clawd.json
 ```
 
-importing writes the theme to `~/.gemini/antigravity-cli/themes/clawd.json` and activates it. use `/theme` to switch to another scheme or `/theme clawd` to come back. to make it the default, set `colorScheme` in `~/.gemini/antigravity-cli/settings.json`:
+importing writes the theme to `~/.gemini/antigravity-cli/themes/clawd.json` and activates it. while it's active, Clawd also sets your terminal's background, text, and cursor colors; to keep your own, set `"paintScreen": false` in that file. use `/theme` to switch to another scheme or `/theme clawd` to come back. to make it the default, set `colorScheme` in `~/.gemini/antigravity-cli/settings.json`:
 
 ```json
 {
@@ -111,14 +180,14 @@ copy `antigravity/cli/clawd.json` to `~/.gemini/antigravity-cli/themes/clawd.jso
 
 ### install Antigravity App
 
-install the plugin from a local clone of this repository:
+requires Antigravity App v2.42.0 or later. install the plugin from a local clone of this repository:
 
 ```sh
 git clone https://github.com/nikitao13/huebox.git
 agy plugin install ./huebox/antigravity/app
 ```
 
-then open **Settings → Appearance → Preset**, select **Clawd**, and click **Apply**. you can also open the plugin card with [customization://clawd-theme](customization://clawd-theme) and click **Apply** there.
+then open **Settings → Appearance → Preset**, select **Clawd**, and click **Apply**.
 
 once the plugin is listed in the Antigravity Marketplace, you'll also be able to install it from **Plugins → Marketplace** inside the app.
 
@@ -143,7 +212,14 @@ curl -fsSL https://raw.githubusercontent.com/nikitao13/huebox/main/codex/clawd.t
   -o ~/.codex/themes/clawd.tmTheme
 ```
 
-then run `/theme` inside Codex CLI and select **clawd**. it appears in the Codex CLI picker as `clawd (custom)`. to make it the default, add this to `~/.codex/config.toml`:
+on Windows in PowerShell:
+
+```powershell
+New-Item -ItemType Directory -Force "$HOME\.codex\themes" | Out-Null
+curl.exe -fsSL https://raw.githubusercontent.com/nikitao13/huebox/main/codex/clawd.tmTheme -o "$HOME\.codex\themes\clawd.tmTheme"
+```
+
+then run `/theme` inside Codex CLI and select **clawd**. it appears in the Codex CLI picker as `clawd (custom)`. to make it the default, set `theme` in `~/.codex/config.toml`. if the file already has a `[tui]` section, add only the `theme` line to it, because a second `[tui]` makes the file invalid:
 
 ```toml
 [tui]
@@ -171,11 +247,11 @@ the ChatGPT desktop app includes Codex, but it uses its own Appearance theme rat
 2. choose **Import theme** and paste the contents of [`codex/clawd-theme.txt`](codex/clawd-theme.txt).
 3. submit the import.
 
-this themes the app chrome (background, foreground, accent, diff colors, and fonts). syntax highlighting in code blocks stays controlled by the app's code theme selector. the app's **Codex themes** submenu lists built-in code themes only and does not read `.tmTheme` files, so Clawd will not appear there; use the import flow above.
+this themes the app chrome (background, foreground, accent, and diff colors); it doesn't set any fonts. importing also switches the app's dark code theme to **Codex**; pick another one afterwards if you prefer different syntax highlighting. the app's **Codex themes** submenu lists built-in code themes only and does not read `.tmTheme` files, so Clawd will not appear there; use the import flow above.
 
 #### revert
 
-open **Settings → Appearance**, select a built-in base preset (or the **Default** appearance), and apply it. this replaces the custom theme without changing your other settings. for manual cleanup, remove the `[desktop.appearanceDarkChromeTheme]` tables and `appearanceDarkCodeThemeId` from `~/.codex/config.toml`, then restart the app.
+open **Settings → Appearance** and select a built-in base preset. this replaces the custom theme and also sets the matching code theme. for manual cleanup, remove the `[desktop.appearanceDarkChromeTheme]` tables and `appearanceDarkCodeThemeId` from `~/.codex/config.toml`, then restart the app.
 
 </details>
 
@@ -222,13 +298,22 @@ requires Node.js 18 or newer.
    npm test
    ```
 
-5. **install your theme** using the same steps as Clawd, replacing `clawd` with your `name` (for example `opencode/<name>.json` and `~/.config/opencode/themes/<name>.json`).
+5. **apply your theme** to your apps:
 
-the build script rewrites the OpenCode, Antigravity CLI, Antigravity App, Codex CLI, and ChatGPT desktop app themes, updates `antigravity/app/plugin.json` and the palette swatches, and tracks its outputs in `.theme-manifest.json`. if you rename the theme, files generated under the previous name are removed automatically. use `node scripts/build-theme.mjs --palette <path> --out <dir>` to build from a different palette into another folder.
+   ```sh
+   node bin/huebox.mjs apply
+   ```
+
+   to install it by hand instead, follow the same steps as Clawd, replacing `clawd` with your `name` (for example `opencode/<name>.json` and `~/.config/opencode/themes/<name>.json`).
+
+only want the theme for yourself? you don't need a fork: save a copy of `palette.json`, edit it, and run `npx github:nikitao13/huebox apply --palette my-palette.json`.
+
+the build script rewrites the Claude Code, OpenCode, Antigravity CLI, Antigravity App, Codex CLI, and ChatGPT desktop app themes, updates `antigravity/app/plugin.json` and the palette swatches, and tracks its outputs in `.theme-manifest.json`. if you rename the theme, files generated under the previous name are removed automatically. use `node scripts/build-theme.mjs --palette <path> --out <dir>` to build from a different palette into another folder.
 
 ## repository layout
 
 ```text
+claude/clawd.json              Claude Code theme
 opencode/clawd.json            OpenCode theme
 antigravity/cli/clawd.json     Antigravity CLI native theme
 antigravity/app/               Antigravity App plugin (theme + logo)
@@ -239,7 +324,9 @@ assets/palette.svg             core palette swatch strip
 assets/syntax.svg              syntax color swatch strip
 palette.json                   source palette (edit this)
 scripts/build-theme.mjs        theme generator
-tests/build-theme.test.mjs     generator tests
+bin/huebox.mjs                 apply, revert, and status command
+lib/                           app support and safe config editing
+tests/                         tests
 package.json                   build and test scripts
 .theme-manifest.json           files owned by the generator
 ```

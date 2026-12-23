@@ -20,11 +20,40 @@ function basePalette() {
   return readJson(PALETTE_PATH);
 }
 
+// A fixed identity, so these tests keep passing after palette.json is renamed or re-described.
+function fixturePalette() {
+  const palette = basePalette();
+  palette.name = 'fixture';
+  palette.displayName = 'Fixture';
+  palette.description = 'A theme used by the tests.';
+  palette.plugin.tags = ['charcoal', 'clay'];
+  return palette;
+}
+
+// Every color is different, so a role wired to the wrong palette key cannot go unnoticed.
+function uniqueColorPalette() {
+  const palette = fixturePalette();
+  let next = 1;
+  const recolor = (section, suffix = '') => {
+    for (const key of Object.keys(section)) {
+      section[key] = `#${(next * 0x010203).toString(16).padStart(6, '0').toUpperCase()}${suffix}`;
+      next += 1;
+    }
+  };
+  recolor(palette.core);
+  recolor(palette.ui);
+  recolor(palette.alpha, '1a');
+  recolor(palette.syntax);
+  recolor(palette.diff);
+  recolor(palette.opencode.hueExtras);
+  return palette;
+}
+
 function normalizeEol(value) {
   return value.replaceAll('\r\n', '\n');
 }
 
-function makeTempDir(prefix = 'clawd-theme-test-') {
+function makeTempDir(prefix = 'huebox-test-') {
   return fs.mkdtempSync(path.join(os.tmpdir(), prefix));
 }
 
@@ -33,7 +62,7 @@ function removeDir(dir) {
 }
 
 function customPalette() {
-  const palette = structuredClone(basePalette());
+  const palette = fixturePalette();
   palette.name = 'midnight-owl';
   palette.displayName = 'Midnight & Owl';
   palette.description = 'A cool midnight theme with clay highlights.';
@@ -87,42 +116,42 @@ test('checked-in theme files match palette.json', () => {
 });
 
 test('generated files have valid formats and the expected structure', () => {
-  const palette = basePalette();
+  const palette = fixturePalette();
   const files = generateThemeFiles(palette);
 
-  const opencode = JSON.parse(files['opencode/clawd.json']);
+  const opencode = JSON.parse(files['opencode/fixture.json']);
   assert.equal(opencode.$schema, 'https://opencode.ai/theme.json');
   assert.equal(opencode.dark.hue.gray[900], palette.core.canvas);
   assert.equal(opencode.dark.hue.orange[400], palette.core.accent);
   assert.equal(opencode.dark.syntax.keyword, palette.syntax.keyword);
   assert.equal(opencode.dark.diff.text.added, palette.diff.added);
 
-  const agCli = JSON.parse(files['antigravity/cli/clawd.json']);
-  assert.equal(agCli.name, 'clawd');
+  const agCli = JSON.parse(files['antigravity/cli/fixture.json']);
+  assert.equal(agCli.name, 'fixture');
   assert.equal(agCli.colors.bg, palette.core.canvas);
   assert.equal(agCli.code.keyword, palette.syntax.keyword);
 
-  const agApp = JSON.parse(files['antigravity/app/themes/clawd-dark.json']);
-  assert.equal(agApp.id, 'clawd-dark');
-  assert.equal(agApp.label, 'Clawd');
+  const agApp = JSON.parse(files['antigravity/app/themes/fixture-dark.json']);
+  assert.equal(agApp.id, 'fixture-dark');
+  assert.equal(agApp.label, 'Fixture');
   assert.equal(agApp.seeds.background, palette.core.canvas);
   assert.equal(agApp.seeds.primary, palette.core.accent);
   assert.equal(agApp.seeds.border, palette.alpha.border);
   assert.equal(agApp.syntax.regex, palette.syntax.regex);
 
   const plugin = JSON.parse(files['antigravity/app/plugin.json']);
-  assert.equal(plugin.name, 'clawd-theme');
-  assert.equal(plugin.displayName, 'Clawd');
-  assert.deepEqual(plugin.keywords, ['theme', 'clawd', 'dark', 'charcoal', 'clay']);
+  assert.equal(plugin.name, 'fixture-theme');
+  assert.equal(plugin.displayName, 'Fixture');
+  assert.deepEqual(plugin.keywords, ['theme', 'fixture', 'dark', 'charcoal', 'clay']);
 
-  const tmTheme = files['codex/clawd.tmTheme'];
+  const tmTheme = files['codex/fixture.tmTheme'];
   assert.match(tmTheme, /^<\?xml version="1\.0" encoding="UTF-8"\?>/);
-  assert.match(tmTheme, /<key>name<\/key><string>Clawd<\/string>/);
+  assert.match(tmTheme, /<key>name<\/key><string>Fixture<\/string>/);
   assert.match(tmTheme, new RegExp(`<key>foreground</key><string>${palette.core.accent}</string>`));
   assert.match(tmTheme, new RegExp(`<key>foreground</key><string>${palette.syntax.keyword}</string>`));
   assert.match(tmTheme, /<\/plist>\n$/);
 
-  const share = files['codex/clawd-theme.txt'];
+  const share = files['codex/fixture-theme.txt'];
   const prefix = 'codex-theme-v1:';
   assert.ok(share.startsWith(prefix));
   assert.ok(share.endsWith('\n'));
@@ -133,18 +162,18 @@ test('generated files have valid formats and the expected structure', () => {
   assert.equal(parsedShare.theme.semanticColors.diffAdded, palette.diff.added);
 
   const paletteSvg = files['assets/palette.svg'];
-  assert.match(paletteSvg, /aria-label="Clawd core palette"/);
+  assert.match(paletteSvg, /aria-label="Fixture core palette"/);
   assert.match(paletteSvg, new RegExp(`fill="${palette.core.accent}"`));
   assert.match(paletteSvg, new RegExp(palette.core.canvas));
 
   const syntaxSvg = files['assets/syntax.svg'];
-  assert.match(syntaxSvg, /aria-label="Clawd syntax colors"/);
+  assert.match(syntaxSvg, /aria-label="Fixture syntax colors"/);
   assert.match(syntaxSvg, new RegExp(palette.syntax.keyword));
   assert.match(syntaxSvg, new RegExp(palette.diff.added));
 });
 
 test('buildTheme is idempotent and check mode detects drift without writing', () => {
-  const palette = basePalette();
+  const palette = fixturePalette();
   const outDir = makeTempDir();
   try {
     const first = buildTheme({ palette, outDir });
@@ -159,19 +188,19 @@ test('buildTheme is idempotent and check mode detects drift without writing', ()
     const checkClean = buildTheme({ palette, outDir, check: true });
     assert.equal(checkClean.ok, true);
 
-    const target = path.join(outDir, 'opencode/clawd.json');
+    const target = path.join(outDir, 'opencode/fixture.json');
     const original = fs.readFileSync(target, 'utf8');
     fs.writeFileSync(target, `${original}\n// drift`, 'utf8');
 
     const checkDrifted = buildTheme({ palette, outDir, check: true });
     assert.equal(checkDrifted.ok, false);
-    assert.deepEqual(checkDrifted.mismatches, ['opencode/clawd.json (out of date)']);
+    assert.deepEqual(checkDrifted.mismatches, ['opencode/fixture.json (out of date)']);
     assert.equal(fs.readFileSync(target, 'utf8'), `${original}\n// drift`);
 
     fs.rmSync(target);
     const checkMissing = buildTheme({ palette, outDir, check: true });
     assert.equal(checkMissing.ok, false);
-    assert.ok(checkMissing.mismatches.includes('opencode/clawd.json (missing)'));
+    assert.ok(checkMissing.mismatches.includes('opencode/fixture.json (missing)'));
   } finally {
     removeDir(outDir);
   }
@@ -180,18 +209,19 @@ test('buildTheme is idempotent and check mode detects drift without writing', ()
 test('a custom palette regenerates every platform and removes stale generated files', () => {
   const outDir = makeTempDir();
   try {
-    buildTheme({ palette: basePalette(), outDir });
+    buildTheme({ palette: fixturePalette(), outDir });
 
     const palette = customPalette();
     const result = buildTheme({ palette, outDir });
     assert.equal(result.ok, true);
 
     const stale = [
-      'opencode/clawd.json',
-      'antigravity/cli/clawd.json',
-      'antigravity/app/themes/clawd-dark.json',
-      'codex/clawd.tmTheme',
-      'codex/clawd-theme.txt',
+      'opencode/fixture.json',
+      'antigravity/cli/fixture.json',
+      'antigravity/app/themes/fixture-dark.json',
+      'claude/fixture.json',
+      'codex/fixture.tmTheme',
+      'codex/fixture-theme.txt',
     ];
     for (const relativePath of stale) {
       assert.equal(fs.existsSync(path.join(outDir, relativePath)), false, `${relativePath} should be removed`);
@@ -203,6 +233,7 @@ test('a custom palette regenerates every platform and removes stale generated fi
       'antigravity/cli/midnight-owl.json',
       'antigravity/app/themes/midnight-owl-dark.json',
       'antigravity/app/plugin.json',
+      'claude/midnight-owl.json',
       'codex/midnight-owl.tmTheme',
       'codex/midnight-owl-theme.txt',
       'assets/palette.svg',
@@ -328,5 +359,275 @@ test('CLI supports custom output paths and --check', () => {
     ]);
   } finally {
     removeDir(tempDir);
+  }
+});
+
+function resolveOpencode(theme, reference) {
+  let value = reference;
+  while (typeof value === 'string' && value.startsWith('$hue.')) {
+    const [, name, step] = value.split('.');
+    const ramp = theme.hue[name];
+    value = typeof ramp === 'string' ? `${ramp}.${step}` : ramp[step];
+  }
+  return value;
+}
+
+test('OpenCode roles use the matching palette colors', () => {
+  const palette = uniqueColorPalette();
+  const { ui: u, syntax: s, diff: d } = palette;
+  const { dark } = JSON.parse(generateThemeFiles(palette)['opencode/fixture.json']);
+  const feedback = Object.fromEntries(
+    Object.entries(dark.text.feedback).map(([role, { base }]) => [role, resolveOpencode(dark, base)]),
+  );
+
+  assert.deepEqual(feedback, { error: u.error, warning: u.warning, success: u.success, info: u.info });
+  assert.equal(resolveOpencode(dark, dark.background.action.destructive.base), u.destructive);
+  assert.deepEqual(dark.syntax, {
+    comment: s.comment,
+    keyword: s.keyword,
+    function: s.function,
+    variable: s.variable,
+    string: s.string,
+    number: s.number,
+    type: s.type,
+    operator: s.operator,
+    punctuation: s.punctuation,
+  });
+  assert.deepEqual([dark.diff.text.added, dark.diff.text.removed], [d.added, d.removed]);
+  assert.deepEqual(dark.diff.background, { added: d.addedBg, removed: d.removedBg, context: d.contextBg });
+});
+
+test('Antigravity CLI roles use the matching palette colors', () => {
+  const palette = uniqueColorPalette();
+  const { core: c, ui: u, syntax: s, diff: d } = palette;
+  const theme = JSON.parse(generateThemeFiles(palette)['antigravity/cli/fixture.json']);
+
+  assert.deepEqual(theme.colors, {
+    bg: c.canvas,
+    fg: c.text,
+    accent: c.accent,
+    border: c.border,
+    userFg: c.text,
+    agentFg: u.success,
+    addFg: d.added,
+    addBg: d.addedBg,
+    removeFg: d.removed,
+    removeBg: d.removedBg,
+    lineNumFg: c.lineNumber,
+    toolFg: c.textSecondary,
+    taskFg: c.textSecondary,
+    errorFg: u.error,
+    warningFg: u.warning,
+    linkFg: u.link,
+    mutedFg: c.textSecondary,
+    dimFg: c.textMuted,
+    hoverBg: c.hover,
+    searchBg: u.search,
+    searchActiveBg: u.searchActive,
+  });
+  assert.deepEqual(theme.code, {
+    comment: s.comment,
+    keyword: s.keyword,
+    string: s.string,
+    number: s.number,
+    type: s.type,
+    func: s.function,
+    atom: s.number,
+    variable: s.variable,
+    builtin: s.function,
+    operator: s.operator,
+    meta: s.comment,
+    property: s.tag,
+    tag: s.tag,
+  });
+});
+
+test('Antigravity CLI theme is dark and paints the terminal background', () => {
+  const theme = JSON.parse(generateThemeFiles(fixturePalette())['antigravity/cli/fixture.json']);
+  assert.equal(theme.light, false);
+  assert.equal(theme.paintScreen, true);
+});
+
+test('Antigravity App roles use the matching palette colors', () => {
+  const palette = uniqueColorPalette();
+  const { core: c, ui: u, syntax: s, diff: d } = palette;
+  const theme = JSON.parse(generateThemeFiles(palette)['antigravity/app/themes/fixture-dark.json']);
+
+  assert.deepEqual(
+    [theme.seeds.success, theme.seeds.warning, theme.seeds.error, theme.seeds.link, theme.seeds.sidebar],
+    [u.success, u.warning, u.error, u.link, c.surface],
+  );
+  assert.deepEqual(theme.syntax, {
+    comment: s.comment,
+    punctuation: s.punctuation,
+    property: s.tag,
+    deleted: d.removed,
+    inserted: d.added,
+    tag: s.tag,
+    constant: s.number,
+    number: s.number,
+    string: s.string,
+    attrName: s.attrName,
+    builtin: s.function,
+    operator: s.operator,
+    variable: s.variable,
+    attrValue: s.string,
+    keyword: s.keyword,
+    function: s.function,
+    className: s.type,
+    regex: s.regex,
+  });
+});
+
+test('Claude Code roles use the matching palette colors', () => {
+  const palette = uniqueColorPalette();
+  const { core: c, ui: u, syntax: s, diff: d } = palette;
+  const x = palette.opencode.hueExtras;
+  const theme = JSON.parse(generateThemeFiles(palette)['claude/fixture.json']);
+
+  assert.equal(theme.name, 'Fixture');
+  assert.equal(theme.base, 'dark');
+  assert.deepEqual(theme.overrides, {
+    claude: c.accent,
+    claudeShimmer: c.accentSoft,
+    text: c.text,
+    inverseText: c.canvas,
+    inactive: c.textSecondary,
+    inactiveShimmer: c.text,
+    subtle: c.lineNumber,
+    suggestion: u.link,
+    permission: u.info,
+    permissionShimmer: u.link,
+    remember: u.link,
+    success: u.success,
+    error: u.error,
+    warning: u.warning,
+    warningShimmer: x.yellow200,
+    merged: x.purple300,
+    promptBorder: c.lineNumber,
+    promptBorderShimmer: c.textSecondary,
+    planMode: x.cyan300,
+    autoAccept: x.purple300,
+    bashBorder: s.tag,
+    ide: u.info,
+    fastMode: c.accent,
+    fastModeShimmer: c.accentSoft,
+    diffAdded: d.addedBg,
+    diffRemoved: d.removedBg,
+    diffAddedDimmed: d.addedLineNumberBg,
+    diffRemovedDimmed: d.removedLineNumberBg,
+    diffAddedWord: x.green500,
+    diffRemovedWord: x.red500,
+    userMessageBackground: c.raised,
+    userMessageBackgroundHover: u.searchActive,
+    bashMessageBackgroundColor: c.card,
+    memoryBackgroundColor: c.card,
+    selectionBg: x.accent600,
+    composerSidebarBackground: c.surface,
+    rate_limit_fill: c.accent,
+    rate_limit_empty: x.gray500,
+    briefLabelYou: u.link,
+    briefLabelClaude: c.accent,
+    red_FOR_SUBAGENTS_ONLY: u.error,
+    blue_FOR_SUBAGENTS_ONLY: u.info,
+    green_FOR_SUBAGENTS_ONLY: u.success,
+    yellow_FOR_SUBAGENTS_ONLY: u.warning,
+    purple_FOR_SUBAGENTS_ONLY: x.purple300,
+    orange_FOR_SUBAGENTS_ONLY: c.accent,
+    cyan_FOR_SUBAGENTS_ONLY: x.cyan300,
+  });
+});
+
+test('Codex CLI scopes use the matching palette colors', () => {
+  const palette = uniqueColorPalette();
+  const { core: c, syntax: s, diff: d } = palette;
+  const tmTheme = generateThemeFiles(palette)['codex/fixture.tmTheme'];
+
+  const colors = {};
+  const rule =
+    /<key>scope<\/key><string>([^<]+)<\/string>\s*<key>settings<\/key><dict>\s*<key>foreground<\/key><string>([^<]+)<\/string>(?:\s*<key>background<\/key><string>([^<]+)<\/string>)?/g;
+  for (const [, scopes, foreground, background] of tmTheme.matchAll(rule)) {
+    for (const scope of scopes.split(', ')) {
+      colors[scope] = background ? [foreground, background] : foreground;
+    }
+  }
+
+  assert.deepEqual(colors, {
+    'codex.accent': c.accent,
+    comment: s.comment,
+    'punctuation.definition.comment': s.comment,
+    string: s.string,
+    'punctuation.definition.string': s.string,
+    keyword: s.keyword,
+    storage: s.keyword,
+    'markup.heading': s.keyword,
+    'support.type': s.type,
+    'support.class': s.type,
+    'entity.name.type': s.type,
+    'support.variable': s.variable,
+    constant: s.number,
+    'constant.numeric': s.number,
+    punctuation: s.punctuation,
+    'keyword.operator': s.operator,
+    'entity.name.function': s.function,
+    'support.function': s.function,
+    'meta.function-call': s.function,
+    variable: s.variable,
+    'variable.parameter': s.variable,
+    'variable.other': s.variable,
+    'entity.name.tag': s.tag,
+    'meta.tag': s.tag,
+    'markup.inserted': [d.added, d.addedBg],
+    'markup.deleted': [d.removed, d.removedBg],
+  });
+});
+
+test('CLI builds when it is run through a linked folder', () => {
+  const tempDir = makeTempDir();
+  try {
+    const linkedRoot = path.join(tempDir, 'linked');
+    const outDir = path.join(tempDir, 'out');
+    fs.symlinkSync(ROOT, linkedRoot, 'junction');
+
+    execFileSync(process.execPath, [path.join(linkedRoot, 'scripts/build-theme.mjs'), '--out', outDir, '--quiet']);
+
+    assert.ok(fs.existsSync(path.join(outDir, MANIFEST_NAME)));
+  } finally {
+    removeDir(tempDir);
+  }
+});
+
+test('a failed build leaves the previous theme untouched', () => {
+  const outDir = makeTempDir();
+  const listFiles = () => fs.readdirSync(outDir, { recursive: true }).map(String).sort();
+  try {
+    buildTheme({ palette: fixturePalette(), outDir });
+    // A folder where a new theme file has to go makes the build fail part-way.
+    fs.mkdirSync(path.join(outDir, 'opencode/midnight-owl.json'));
+    const before = listFiles();
+
+    assert.throws(() => buildTheme({ palette: customPalette(), outDir }));
+
+    assert.deepEqual(listFiles(), before);
+  } finally {
+    removeDir(outDir);
+  }
+});
+
+test('a build that cannot swap a file in keeps the old theme and cleans up', (t) => {
+  const outDir = makeTempDir();
+  try {
+    buildTheme({ palette: fixturePalette(), outDir });
+    t.mock.method(fs, 'renameSync', () => {
+      throw new Error('file is locked');
+    });
+
+    assert.throws(() => buildTheme({ palette: customPalette(), outDir }), /file is locked/);
+
+    const files = fs.readdirSync(outDir, { recursive: true }).map(String);
+    assert.ok(fs.existsSync(path.join(outDir, 'opencode/fixture.json')));
+    assert.deepEqual(files.filter((file) => file.endsWith('.tmp')), []);
+  } finally {
+    removeDir(outDir);
   }
 });
