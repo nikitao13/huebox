@@ -244,7 +244,7 @@ test('a file the system leaves in the folder does not keep the mod out', (t) => 
 test('revert says that open desktop chats keep the colors', (t) => {
   const box = sandbox(t);
   themed(box);
-  const note = 'Desktop app chats that are already open keep these colors. New ones have the app\'s own.';
+  const note = 'Desktop app chats that are already open keep these colors. New ones have the app\'s own; if not, open Settings from the Code tab, search "code appearance" and select Remove colors.';
 
   assert.ok(revertTheme(box.context, { apps: ['claude'], dryRun: true })[0].notes.includes(note));
   assert.ok(revert(box).notes.includes(note));
