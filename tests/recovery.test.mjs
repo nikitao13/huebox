@@ -11,7 +11,8 @@ import { applyTheme, getStatus, installThemes, revertTheme } from '../lib/themes
 import { cliEnv, CONFIGS, palette, ROOT, sandbox, writeConfigs } from './helpers.mjs';
 
 const FIRST = palette('first', 'First');
-const SECOND = palette('second', 'Second');
+// Another accent, so that the two also differ where colors are written into a file that stays, such as a profile.
+const SECOND = { ...palette('second', 'Second'), colors: { ...palette().colors, accent: '#33AAFF' } };
 const STATE = '.huebox/state.json';
 const hash = (text) => createHash('sha256').update(text).digest('hex');
 
@@ -31,7 +32,10 @@ const CHILD = `
   }
   syncBuiltinESMExports();
   const { applyTheme, revertTheme, installThemes } = await import(${JSON.stringify(pathToFileURL(path.join(ROOT, 'lib/themes.mjs')).href)});
-  const context = { home, env: { PATH: '' }, platform: process.platform, run: () => ({ status: 0 }) };
+  // A PowerShell that says where its profile is.
+  const profile = JSON.stringify({ profile: home + '/profile.ps1', policy: 'RemoteSigned' });
+  const run = (command) => ({ status: 0, stdout: command.includes('pwsh') ? Buffer.from(profile).toString('base64') : '' });
+  const context = { home, env: { PATH: home + '/bin' }, platform: process.platform, run };
   const results = step.revert
     ? revertTheme(context, { apps: step.apps })
     : step.install
@@ -55,19 +59,46 @@ const runChild = (...args) =>
     execFile(process.execPath, childArgs(...args), (error, stdout, stderr) => resolve({ status: error?.code ?? 0, stderr }));
   });
 
-const CONFIG_FILES = { claude: '.claude/settings.json', codex: '.codex/config.toml' };
+const EDITOR_DATA = { win32: 'AppData/Roaming', darwin: 'Library/Application Support' }[process.platform] ?? '.config';
+const CONFIG_FILES = {
+  claude: '.claude/settings.json',
+  codex: '.codex/config.toml',
+  vscode: `${EDITOR_DATA}/Code/User/settings.json`,
+  powershell: 'profile.ps1',
+};
+const PWSH = process.platform === 'win32' ? 'bin/pwsh.exe' : 'bin/pwsh';
+
+// A sandbox with a PowerShell in it, the same as the child process sees.
+function shellSandbox(t) {
+  const profile = () => JSON.stringify({ profile: `${box.context.home}/profile.ps1`, policy: 'RemoteSigned' });
+  const run = (command) => ({ status: 0, stdout: command.includes('pwsh') ? Buffer.from(profile()).toString('base64') : '' });
+  const box = sandbox(t, { run });
+  box.write(PWSH, '');
+  box.context.env.PATH = box.at('bin');
+  return box;
+}
+// VS Code and its list of extensions, which the other tests here have no use for.
+function writeEditorConfigs(box) {
+  box.write(CONFIG_FILES.vscode, '{\n  // mine\n  "editor.fontFamily": "opus"\n}\n');
+  box.write('.vscode/extensions/extensions.json', '[{"identifier":{"id":"other.one"},"version":"1.0.0"}]');
+}
 const editByHand = (text) => text.replace('"opus"', '"sonnet"').replace('model = "x"', 'model = "y"');
 
 describe('huebox stopped at any point can still be reverted', { concurrency: 6 }, () => {
-  const cases = ['claude', 'codex'].flatMap((id) =>
-    Object.entries(SCENARIOS).flatMap(([title, steps]) => [false, true].map((isEdited) => [id, title, steps, isEdited])),
+  const cases = ['claude', 'codex', 'vscode', 'powershell'].flatMap((id) =>
+    Object.entries(SCENARIOS)
+      // VS Code and PowerShell take one theme at a time.
+      .filter(([title]) => !['vscode', 'powershell'].includes(id) || title !== 'an install')
+      .flatMap(([title, steps]) => [false, true].map((isEdited) => [id, title, steps, isEdited])),
   );
   for (const [id, title, [earlier, step], isEdited] of cases) {
     test(`${id}: ${title}${isEdited ? ', then the config is edited' : ''}`, async (t) => {
       let stops = 0;
       for (let dieAt = 1; dieAt < 60; dieAt += 1) {
-        const box = sandbox(t);
+        const box = id === 'powershell' ? shellSandbox(t) : sandbox(t);
         writeConfigs(box);
+        if (id === 'vscode') writeEditorConfigs(box);
+        if (id === 'powershell') box.write(CONFIG_FILES.powershell, 'Set-Alias "opus" ls\n');
         const before = box.snapshot();
         const apps = [id];
         for (const { apply } of earlier) applyTheme(box.context, { palette: apply, apps });
@@ -78,7 +109,7 @@ describe('huebox stopped at any point can still be reverted', { concurrency: 6 }
         stops += 1;
         // Even now, nothing else in the config may have been copied.
         for (const name of fs.existsSync(box.at('.huebox')) ? fs.readdirSync(box.at('.huebox')) : []) {
-          assert.doesNotMatch(box.read(`.huebox/${name}`), /opus|notifications/, `${name}, operation ${dieAt}`);
+          assert.doesNotMatch(box.read(`.huebox/${name}`), /opus|notifications = true|fontFamily|other\.one/, `${name}, operation ${dieAt}`);
         }
 
         if (isEdited) {
@@ -94,6 +125,27 @@ describe('huebox stopped at any point can still be reverted', { concurrency: 6 }
       assert.ok(stops > 4 && stops < 58, `stopped ${stops} times`);
     });
   }
+});
+
+test('a switch stopped anywhere never copies lines below the PowerShell block', async (t) => {
+  const SECRET = /not-for-the-record/;
+  let stops = 0;
+  for (let dieAt = 1; dieAt < 60; dieAt += 1) {
+    const box = shellSandbox(t);
+    box.write(CONFIG_FILES.powershell, 'mine\n');
+    const apps = ['powershell'];
+    applyTheme(box.context, { palette: FIRST, apps });
+    box.write(CONFIG_FILES.powershell, `${box.read(CONFIG_FILES.powershell)}$key = "not-for-the-record"\n`);
+
+    const { status, stderr } = await runChild(box, { apply: SECOND, apps }, dieAt);
+    for (const name of fs.readdirSync(box.at('.huebox'))) {
+      assert.doesNotMatch(box.read(`.huebox/${name}`), SECRET, `${name}, operation ${dieAt}`);
+    }
+    if (status === 0) break;
+    assert.equal(status, 9, stderr);
+    stops += 1;
+  }
+  assert.ok(stops > 4 && stops < 58, `stopped ${stops} times`);
 });
 
 test('after a stopped switch, status shows the theme that is really in use once huebox runs again', (t) => {

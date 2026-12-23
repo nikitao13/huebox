@@ -7,6 +7,7 @@ import path from 'node:path';
 import { APP_NAMES, APPS, isAppName } from '../lib/apps.mjs';
 import { COMMANDS, parseArgs, suggest } from '../lib/args.mjs';
 import {
+  checkNewName,
   checkPalette,
   createTheme,
   DEFAULT_THEME,
@@ -16,7 +17,9 @@ import {
   userThemesDir,
 } from '../lib/library.mjs';
 import { findContrastWarnings, formatContrastWarnings, resolvePalette } from '../lib/palette.mjs';
+import { applyWording, describeResults, NOTHING_TO_REVERT, REVERT_WORDING } from '../lib/report.mjs';
 import { colorDepth, printable, swatches } from '../lib/style.mjs';
+import { createStudio } from '../lib/studio.mjs';
 import { applyTheme, describeValue, findCurrent, getStatus, installThemes, revertTheme } from '../lib/themes.mjs';
 
 const NAMES = APP_NAMES.join(', ');
@@ -36,13 +39,14 @@ Commands:
   revert [apps]            Put your apps back as they were
   status                   Show which apps are using a huebox theme
   list                     Show the themes you can use
-  preview [theme]          See a theme in the browser, also while you edit it
+  preview [theme]          See and change a theme in the browser
   new <name>               Make a theme of your own to edit
 
 Apps: ${NAMES}
 Without any, huebox themes every app it finds except chatgpt, which needs a step by hand.
 "antigravity" covers both the CLI and the app; use antigravity-cli or antigravity-app for one.
-iterm2 and chatgpt hold one theme at a time, so install does not work with them.
+vscode, iterm2, powershell and chatgpt hold one theme at a time, so install does
+not work with them.
 
 Options:
   --all             With install, every theme, yours included
@@ -128,18 +132,11 @@ function printContrastWarnings(palette) {
   if (warnings.length > 0) console.error(formatContrastWarnings(warnings));
 }
 
-function printResults(results, { done, needsChoice, unchanged, dryRun }) {
-  for (const { label, state, changes, notes, error, ...result } of results) {
-    if (state === 'failed') {
-      console.error(`${label}: failed\n  ${printable(error)}`);
-      process.exitCode = 1;
-      continue;
-    }
-    const isUnchanged = state === 'nothing' || (changes.length === 0 && notes.length === 0);
-    const finished = result.needsChoice ? needsChoice : typeof done === 'function' ? done(result) : done;
-    console.log(`${label}: ${isUnchanged ? unchanged : dryRun ? 'would change' : finished}`);
-    if (dryRun) for (const { action, path } of changes) console.log(`  ${action} ${path}`);
-    for (const note of notes) console.log(`  ${printable(note)}`);
+function printResults(results, wording) {
+  for (const { label, headline, isFailed, lines } of describeResults(results, wording)) {
+    const print = isFailed ? console.error : console.log;
+    print([`${label}: ${headline}`, ...lines.map((line) => `  ${line}`)].join('\n'));
+    if (isFailed) process.exitCode = 1;
   }
 }
 
@@ -180,12 +177,7 @@ function apply(context, { args, themeName, palettePath, dryRun }) {
     warn();
     throw new Error(`No supported apps were found. Name one to theme it anyway: ${NAMES}.`);
   }
-  printResults(results, {
-    done: `now using ${palette.name}`,
-    needsChoice: `added ${palette.name}, one step left`,
-    unchanged: `already has ${palette.name}`,
-    dryRun,
-  });
+  printResults(results, { ...applyWording(palette.name), dryRun });
   if (!named) {
     const again = palettePath === undefined ? `${HUEBOX} ${name} chatgpt` : `${HUEBOX} apply chatgpt --palette <file>`;
     console.log(`\nUsing the ChatGPT app too? Run: ${again}`);
@@ -210,8 +202,8 @@ function install(context, { args, themeNames, all, dryRun }) {
 
 function revert(context, { args, dryRun }) {
   const results = revertTheme(context, { apps: args.length ? args : undefined, dryRun });
-  if (results.length === 0) console.log('Nothing to revert.');
-  printResults(results, { done: 'reverted', needsChoice: 'one step left', unchanged: 'nothing to revert', dryRun });
+  if (results.length === 0) console.log(NOTHING_TO_REVERT);
+  printResults(results, { ...REVERT_WORDING, dryRun });
 }
 
 function status(context) {
@@ -220,9 +212,8 @@ function status(context) {
 }
 
 function createNew(context, { args: [name], themeName, palettePath }) {
-  if (Object.hasOwn(COMMANDS, name) || isAppName(name) || name === 'huebox') {
-    throw new Error(`"${name}" means something else to huebox. Choose another name.`);
-  }
+  // Said before the theme to copy is looked for.
+  checkNewName(name);
   let source;
   if (themeName !== undefined) source = loadTheme(context, themeName);
   if (palettePath !== undefined) source = readPaletteFile(palettePath);
@@ -270,6 +261,7 @@ async function preview(context, { themeName, palettePath, noOpen }) {
     requested = {
       name: path.basename(palettePath, '.json'),
       file: path.resolve(palettePath),
+      isFile: true,
       load: () => readPaletteFile(palettePath),
       applyCommand: `${HUEBOX} apply --palette ${commandPath(palettePath)}`,
     };
@@ -283,12 +275,17 @@ async function preview(context, { themeName, palettePath, noOpen }) {
 
   const { startPreview, openInBrowser } = await import('../lib/preview.mjs');
   const { url } = await startPreview({
+    studio: createStudio(context, requested),
     applyCommand: requested.applyCommand,
     list: () => listThemes(context),
     load: (name) => (name === undefined ? requested.load() : loadTheme(context, name)),
   });
   console.log(`Previewing ${printable(requested.name)} at ${url}`);
-  if (requested.file) console.log(`Save ${printable(requested.file)} to see changes.`);
+  console.log(
+    requested.file
+      ? `Change its colors on the page, or save ${printable(requested.file)}, and it updates.`
+      : 'Change its colors on the page and save them as a theme of your own.',
+  );
   console.log('Press Ctrl+C to stop.');
   if (!noOpen) openInBrowser(url, context.platform);
 }

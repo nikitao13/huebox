@@ -80,7 +80,7 @@ test('lists the nine colors in order and counts overrides', () => {
   assert.ok(positions.every((p) => p > 0), String(positions));
   assert.deepEqual(positions, [...positions].sort((a, b) => a - b));
   assert.match(html, /2 colors are set by hand/);
-  assert.doesNotMatch(render(), /set by hand/);
+  assert.doesNotMatch(render().replace(/<script>[\s\S]*<\/script>/, ''), /set by hand/);
 });
 
 test('warns about unreadable colors and stays quiet for a readable palette', () => {

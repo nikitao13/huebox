@@ -3,7 +3,16 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 
-import { createTheme, DEFAULT_THEME, listThemes, loadTheme } from '../lib/library.mjs';
+import {
+  checkNewName,
+  createTheme,
+  DEFAULT_THEME,
+  listThemes,
+  loadTheme,
+  openPaletteFile,
+  openTheme,
+  saveTheme,
+} from '../lib/library.mjs';
 import { applyTheme } from '../lib/themes.mjs';
 import { cli, palette, ROOT, sandbox, startCli, writeConfigs } from './helpers.mjs';
 
@@ -352,4 +361,201 @@ test('huebox preview does not put an unsafe file name into the command it sugges
     const page = await (await fetch(await readUrl(child))).text();
     assert.match(page, /apply --palette &lt;your file&gt;</, file);
   }
+});
+
+// Written by hand, with a layout JSON.stringify would not keep.
+const HAND = `{
+  "name": "mine",
+  "displayName": "My theme",
+  "colors": {
+    "background": "#1A1B26", "text": "#C0CAF5", "accent": "#7AA2F7",
+    "red": "#F7768E", "yellow": "#E0AF68", "green": "#9ECE6A",
+    "blue": "#7AA2F7", "purple": "#9D7CD8", "cyan": "#7DCFFF"
+  },
+  "overrides": {
+    "core": { "surface": "#202020", "raised": "#303030" },
+    "syntax": { "comment": "#888888" }
+  },
+  "plugin": { "version": "2.0.0" }
+}
+`;
+
+function handMade(t, text = HAND) {
+  const box = sandbox(t);
+  box.write(themeFile('mine'), text);
+  const opened = openTheme(box.context, 'mine');
+  const draft = () => structuredClone({ colors: opened.input.colors, overrides: opened.input.overrides ?? {} });
+  return { box, opened, draft, save: (next, revision = opened.revision) => saveTheme(box.context, 'mine', next, revision) };
+}
+
+test('openTheme gives the palette, its file and a revision of the text', (t) => {
+  const { box, opened } = handMade(t);
+  assert.deepEqual(opened.input, JSON.parse(HAND));
+  assert.deepEqual([opened.file, opened.builtIn], [box.at(themeFile('mine')), false]);
+  assert.match(opened.revision, /^[0-9a-f]{64}$/);
+  box.write(themeFile('mine'), `${HAND}\n`);
+  assert.notEqual(openTheme(box.context, 'mine').revision, opened.revision);
+  assert.equal(openTheme(box.context, 'clawd').builtIn, true);
+  assert.throws(() => openTheme(box.context, 'nope'), { code: 'UNKNOWN', message: /No theme called "nope"/ });
+
+  const file = openPaletteFile(box.at(themeFile('mine')));
+  assert.deepEqual(file.input, opened.input);
+  assert.match(file.revision, /^[0-9a-f]{64}$/);
+});
+
+test('saving changes only the color that changed', (t) => {
+  const { box, draft, save } = handMade(t);
+  const next = draft();
+  next.colors.red = '#FF0000';
+  next.colors.text = next.colors.text.toLowerCase();
+  next.overrides.syntax.comment = '#999999';
+  const revision = save(next);
+  assert.equal(box.read(themeFile('mine')), HAND.replace('#F7768E', '#FF0000').replace('#888888', '#999999'));
+  assert.equal(revision, openTheme(box.context, 'mine').revision);
+});
+
+test('saving what is already there writes nothing', (t) => {
+  const { box, opened, draft, save } = handMade(t);
+  const old = new Date('2020-01-01');
+  fs.utimesSync(box.at(themeFile('mine')), old, old);
+  assert.equal(save(draft()), opened.revision);
+  assert.equal(fs.statSync(box.at(themeFile('mine'))).mtimeMs, old.getTime());
+});
+
+test('saving removes left-out overrides, and then what that empties', (t) => {
+  const { box, draft, save } = handMade(t);
+  const next = draft();
+  delete next.overrides.core.raised;
+  delete next.overrides.syntax;
+  save(next);
+  let now = readJson(box.at(themeFile('mine')));
+  assert.deepEqual(now.overrides, { core: { surface: '#202020' } });
+  assert.deepEqual([now.displayName, now.plugin], ['My theme', { version: '2.0.0' }]);
+
+  saveTheme(box.context, 'mine', { colors: next.colors, overrides: {} }, openTheme(box.context, 'mine').revision);
+  now = readJson(box.at(themeFile('mine')));
+  assert.equal('overrides' in now, false);
+  assert.deepEqual(now.plugin, { version: '2.0.0' });
+});
+
+test('saving adds an override to a theme that has none', (t) => {
+  const { overrides, ...bare } = palette('mine', 'Mine');
+  const { box, draft, save } = handMade(t, JSON.stringify(bare, null, 2));
+  const next = draft();
+  next.overrides = { ui: { link: '#ABCDEF' } };
+  save(next);
+  assert.deepEqual(readJson(box.at(themeFile('mine'))).overrides, { ui: { link: '#ABCDEF' } });
+});
+
+test('a leading byte order mark survives a save', (t) => {
+  const { box, draft, save } = handMade(t, `\uFEFF${HAND}`);
+  const next = draft();
+  next.colors.cyan = '#00FFFF';
+  save(next);
+  assert.equal(box.read(themeFile('mine')), `\uFEFF${HAND.replace('#7DCFFF', '#00FFFF')}`);
+});
+
+test('a theme that changed or went away is not written over', (t) => {
+  const { box, draft, save } = handMade(t);
+  const edited = HAND.replace('My theme', 'Edited elsewhere');
+  box.write(themeFile('mine'), edited);
+  const next = draft();
+  next.colors.red = '#FF0000';
+  assert.throws(() => save(next), { code: 'CHANGED' });
+  assert.equal(box.read(themeFile('mine')), edited);
+
+  fs.rmSync(box.at(themeFile('mine')));
+  assert.throws(() => save(next), { code: 'CHANGED' });
+  assert.equal(box.exists(themeFile('mine')), false);
+});
+
+test('built-in themes cannot be saved over, and a path is not a name', (t) => {
+  const { box, draft } = handMade(t);
+  const revision = openTheme(box.context, 'clawd').revision;
+  assert.throws(() => saveTheme(box.context, 'clawd', draft(), revision), { code: 'BUILT_IN' });
+  for (const name of ['../mine', 'themes/mine', '__proto__']) {
+    assert.throws(() => saveTheme(box.context, name, draft(), revision), { code: 'CHANGED' });
+  }
+  assert.equal(box.read(themeFile('mine')), HAND);
+});
+
+test('a draft with a mistake is not written at all', (t) => {
+  const { box, draft, save } = handMade(t);
+  const mistakes = [
+    (d) => (d.colors.red = 'red'),
+    (d) => delete d.colors.red,
+    (d) => (d.colors.pink = '#FF00FF'),
+    (d) => (d.overrides.core.canvas = '#000000'),
+    (d) => (d.overrides.nope = {}),
+    (d) => (d.colors.text = '#000000'),
+    (d) => (d.overrides = JSON.parse('{"__proto__":{"a":"#000000"}}')),
+  ];
+  for (const mistake of mistakes) {
+    const next = draft();
+    next.colors.blue = '#0000FF';
+    mistake(next);
+    assert.throws(() => save(next), { code: 'INVALID' }, String(mistake));
+  }
+  assert.equal(box.read(themeFile('mine')), HAND);
+});
+
+test('a linked theme file stays a link', (t) => {
+  const { box, draft } = handMade(t);
+  const real = box.at('dotfiles/mine.json');
+  fs.mkdirSync(path.dirname(real), { recursive: true });
+  fs.renameSync(box.at(themeFile('mine')), real);
+  try {
+    fs.symlinkSync(real, box.at(themeFile('mine')), 'file');
+  } catch (error) {
+    if (error.code !== 'EPERM') throw error;
+    t.skip('links are not allowed here');
+    return;
+  }
+  const next = draft();
+  next.colors.red = '#FF0000';
+  saveTheme(box.context, 'mine', next, openTheme(box.context, 'mine').revision);
+  assert.ok(fs.lstatSync(box.at(themeFile('mine'))).isSymbolicLink());
+  assert.match(fs.readFileSync(real, 'utf8'), /#FF0000/);
+});
+
+test('names that mean something else to huebox are not for themes', (t) => {
+  const box = sandbox(t);
+  for (const name of ['status', 'preview', 'codex', 'huebox']) {
+    const expected = { code: 'INVALID', message: `"${name}" means something else to huebox. Choose another name.` };
+    assert.throws(() => checkNewName(name), expected);
+    assert.throws(() => createTheme(box.context, name), expected);
+  }
+  assert.doesNotThrow(() => checkNewName('harbor'));
+  assert.equal(box.exists('.huebox'), false);
+});
+
+test('names that Windows keeps for itself, or that are too long, are not for themes', (t) => {
+  const box = sandbox(t);
+  for (const name of ['con', 'prn', 'aux', 'nul', 'com1', 'com9', 'lpt1', 'lpt9']) {
+    const expected = { code: 'INVALID', message: `"${name}" is a name Windows keeps for itself. Choose another name.` };
+    assert.throws(() => createTheme(box.context, name), expected);
+  }
+  const long = 'a'.repeat(65);
+  const expected = { code: 'INVALID', message: 'A theme name can be at most 64 characters. Choose a shorter one.' };
+  assert.throws(() => createTheme(box.context, long), expected);
+  assert.equal(box.exists('.huebox'), false);
+  for (const name of ['console', 'com10', 'a'.repeat(64)]) assert.doesNotThrow(() => checkNewName(name), name);
+});
+
+test('huebox preview says how to change the theme it shows', async (t) => {
+  const box = sandbox(t);
+  save(box, 'mine');
+  const printed = async (name) => {
+    const child = startCli(box, 'preview', name, '--no-open');
+    t.after(() => child.kill());
+    let out = '';
+    await new Promise((resolve, reject) => {
+      child.stdout.on('data', (data) => (out += data).includes('Ctrl+C') && resolve());
+      child.on('exit', () => reject(new Error(`preview stopped: ${out}`)));
+    });
+    return out;
+  };
+  const yours = await printed('mine');
+  assert.ok(yours.includes(`Change its colors on the page, or save ${box.at(themeFile('mine'))}, and it updates.`), yours);
+  assert.match(await printed('fathom'), /Change its colors on the page and save them as a theme of your own\./);
 });

@@ -5,16 +5,16 @@
 <h1 align="center">huebox</h1>
 
 <p align="center">
-  one theme for all your terminals and AI coding apps.
+  one theme for all your terminals, VS Code and AI coding apps.
 </p>
 
 <p align="center">
-  Claude Code &middot; OpenCode &middot; Codex CLI &middot; Antigravity &middot; ChatGPT desktop &middot; Windows Terminal &middot; iTerm2
+  Claude Code &middot; OpenCode &middot; Codex CLI &middot; Antigravity &middot; ChatGPT desktop &middot; VS Code &middot; Windows Terminal &middot; iTerm2 &middot; PowerShell
 </p>
 
 ---
 
-you have five terminals open and every one looks different. huebox makes them match:
+you have five terminals open and every one looks different. huebox makes them match, along with VS Code:
 
 ```sh
 npx @nokeeffe/huebox
@@ -46,7 +46,7 @@ huebox preview fathom         # look at it in your browser first
 
 none of them right? [make your own](#make-your-own) from nine colors.
 
-> **dark only, for now.** on a light terminal, Claude Code and Codex CLI can be hard to read, because their themes don't change the terminal background. theming Windows Terminal or iTerm2 too completes the look.
+> **dark only, for now.** on a light terminal, Claude Code and Codex CLI can be hard to read, because their themes don't change the terminal background. theming the terminal too completes the look: Windows Terminal, iTerm2, or VS Code for the one inside it.
 
 ## apps
 
@@ -57,9 +57,15 @@ none of them right? [make your own](#make-your-own) from nine colors.
 | Antigravity App | `antigravity-app` | after you pick it once in **Settings → Appearance → Preset** |
 | OpenCode v2 | `opencode` | after a restart, or right away for [installed themes](#switch-themes-inside-your-apps) |
 | Codex CLI | `codex` | after a restart |
+| VS Code | `vscode` | open windows change by themselves |
 | Windows Terminal | `windows-terminal` | in a new tab. this colors every shell you open there, apart from profiles with a color scheme of their own |
 | iTerm2 | `iterm2` | after you [choose the profile](docs/install-by-hand.md#user-content-install-iterm2) once in iTerm2 |
+| PowerShell | `powershell` | in a new window. it colors the line you type, in Windows PowerShell and PowerShell 7 |
 | ChatGPT desktop | `chatgpt` | after you paste it in. huebox copies the import text for you, so this only runs when you name it |
+
+**VS Code:** huebox adds a small extension by itself, only a theme and no code. it colors the editor, its panels and its terminal, in the default profile only.
+
+**PowerShell:** applying a theme adds a marked block at the end of your profile, which `huebox revert` removes. it is tested on Windows, in Windows PowerShell 5.1 and PowerShell 7. where Windows is set not to run profiles, huebox leaves it alone and tells you the command that allows it.
 
 **Claude desktop app:** applying a theme also adds a small [mod](https://code.claude.com/docs/en/plugins/mods/overview) in `~/.claude/skills/huebox-theme`, which colors the app's Code tab with `$.theme.set`. it needs Claude Code 2.1.324 or later there. the colors show once a session is running, so a new chat changes after you send your first message. a chat that is already open can keep the colors it has, so start a new one to see a change. ordinary chats and permission prompts keep the app's own look, and picking a theme with `/theme` changes Claude Code in the terminal only. while the mod is there, it covers the app's Appearance settings in the Code tab; `huebox revert claude` gives them back in new chats. if a new chat still has the colors, open **Settings** from the Code tab, search for `code appearance` and select **Remove colors**. another mod that sets a theme competes with this one, and an organization's settings can block it. if you set `CLAUDE_CONFIG_DIR` only in your terminal, the app won't see the mod.
 
@@ -76,7 +82,7 @@ none of them right? [make your own](#make-your-own) from nine colors.
 | `huebox revert [apps]` | puts your apps back as they were |
 | `huebox status` | shows which apps are using a huebox theme |
 | `huebox list` | shows the themes you can use |
-| `huebox preview [theme]` | shows a theme in your browser |
+| `huebox preview [theme]` | shows a theme in your browser, where you can [change it](#make-your-own) and apply it |
 | `huebox new <name>` | makes [a theme of your own](#make-your-own) |
 
 add `--dry-run` to `apply`, `install` or `revert` to see what would change first. `huebox --help` has the rest.
@@ -97,17 +103,25 @@ huebox install fathom ember opencode    # or just some, or just in some apps
 | Antigravity App | **Settings → Appearance → Preset** |
 | Windows Terminal | **Settings → Defaults → Appearance → Color scheme** |
 
-if they aren't listed yet, restart the app once. iTerm2 and the ChatGPT app take one theme at a time. run it again after you make or edit a theme.
+if they aren't listed yet, restart the app once. VS Code, iTerm2, PowerShell and the ChatGPT app take one theme at a time. run it again after you make or edit a theme.
 
 ## what huebox changes
 
-in each app, huebox adds a theme file and changes one setting: the theme. your comments and other settings stay as they are.
+in most apps, huebox adds a theme file and changes one setting: the theme. in VS Code it changes two, the list of extensions and the theme, and in PowerShell it only adds its block to the profile. your comments and other settings stay as they are.
 
-to make `revert` possible it remembers the old setting in `~/.huebox/state.json`, not the rest of your config file. if it gets interrupted, the next run undoes the half-finished change first. if you pick another theme yourself later, `revert` leaves your choice alone. nothing is sent anywhere.
+to make `revert` possible it remembers the old setting in `~/.huebox/state.json`, not the rest of your config file. if it gets interrupted, the next run undoes the half-finished change first. if you pick another theme yourself later, `revert` leaves your choice alone. nothing is sent anywhere, and the page `huebox preview` opens is served by your own computer and can't be reached from another one.
 
 ## make your own
 
-your themes are built from nine colors. you don't need to fork anything.
+your themes are built from nine colors. you don't need to fork anything. the quickest way is in your browser:
+
+```sh
+huebox preview fathom
+```
+
+change any color on the page and see it at once, in a sample chat, code and a diff, with any contrast warnings. **Save** writes your theme; a built-in one is saved as a new theme of yours. **Apply to my apps** does what `huebox apply` does, for every app it finds, and **Revert my apps** what `huebox revert` does. press Ctrl+C in the terminal to stop it.
+
+you can also edit the file yourself:
 
 **1. make one.** it starts with the colors of Clawd, the default theme:
 
@@ -136,7 +150,7 @@ add `--theme <name>` or `--palette <file>` to start from another theme or file i
 }
 ```
 
-**3. preview it.** this opens a page with a sample chat, code, a diff and any contrast warnings, which updates when you save the file. press Ctrl+C to stop it:
+**3. preview it.** the page from above updates when you save the file:
 
 ```sh
 huebox preview harbor-night

@@ -226,6 +226,75 @@ open **Settings → Appearance** and select a built-in base preset. this replace
 </details>
 
 <details>
+<summary><strong>VS Code</strong> &middot; theme extension</summary>
+
+<a id="user-content-install-vs-code"></a>
+
+### install VS Code
+
+the theme is a small extension: two files, and no code. put them in a folder you will keep, since VS Code loads the theme from there:
+
+```sh
+dir=~/huebox-theme
+raw=https://raw.githubusercontent.com/nikitao13/huebox/main/vscode
+mkdir -p "$dir/themes"
+curl -fsSL "$raw/package.json" -o "$dir/package.json"
+curl -fsSL "$raw/clawd-color-theme.json" -o "$dir/themes/huebox-color-theme.json"
+```
+
+on Windows in PowerShell:
+
+```powershell
+$dir = "$HOME\huebox-theme"
+$raw = "https://raw.githubusercontent.com/nikitao13/huebox/main/vscode"
+New-Item -ItemType Directory -Force "$dir\themes" | Out-Null
+curl.exe -fsSL "$raw/package.json" -o "$dir\package.json"
+curl.exe -fsSL "$raw/clawd-color-theme.json" -o "$dir\themes\huebox-color-theme.json"
+```
+
+then, in VS Code, open the Command Palette, run **Developer: Install Extension from Location...** and choose that folder. run **Preferences: Color Theme** and choose **huebox**. copying the folder into `~/.vscode/extensions` is not enough: VS Code only loads what is in its list of extensions, which the command adds it to.
+
+only the profile you are in gets the extension.
+
+#### revert
+
+- run **Preferences: Color Theme** and choose the theme you had before.
+- to remove Clawd completely, uninstall **huebox** in the Extensions view and delete the `huebox-theme` folder.
+
+</details>
+
+<details>
+<summary><strong>PowerShell</strong> &middot; colors in your profile</summary>
+
+<a id="user-content-install-powershell"></a>
+
+### install PowerShell
+
+this colors the line you type. download Clawd next to your profile:
+
+```powershell
+New-Item -ItemType Directory -Force (Split-Path $PROFILE) | Out-Null
+Invoke-WebRequest -UseBasicParsing https://raw.githubusercontent.com/nikitao13/huebox/main/powershell/clawd.ps1 -OutFile (Join-Path (Split-Path $PROFILE) 'huebox-clawd.ps1')
+```
+
+then open your profile in an editor (on Windows, `notepad $PROFILE`) and add this line at the end:
+
+```powershell
+. (Join-Path (Split-Path $PROFILE) 'huebox-clawd.ps1')
+```
+
+open a new window to see it. if PowerShell says that running scripts is disabled, allow your own with `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`. Windows PowerShell and PowerShell 7 have a profile each, so do this in both if you use both.
+
+`huebox apply powershell` writes the colors into the profile itself, between two marker lines.
+
+#### revert
+
+- remove that line from your profile and delete `huebox-clawd.ps1` beside it.
+- open a new window.
+
+</details>
+
+<details>
 <summary><strong>Windows Terminal</strong> &middot; color scheme fragment</summary>
 
 <a id="user-content-install-windows-terminal"></a>

@@ -252,6 +252,8 @@ test('a custom palette regenerates every platform and removes stale generated fi
       'windows-terminal/fixture.json',
       'iterm2/fixture.json',
       'claude/desktop/fixture.js',
+      'vscode/fixture-color-theme.json',
+      'powershell/fixture.ps1',
     ];
     for (const relativePath of stale) {
       assert.equal(fs.existsSync(path.join(outDir, relativePath)), false, `${relativePath} should be removed`);
@@ -271,6 +273,9 @@ test('a custom palette regenerates every platform and removes stale generated fi
       'claude/desktop/midnight-owl.js',
       'claude/desktop/plugin.json',
       'claude/desktop/hooks.json',
+      'vscode/midnight-owl-color-theme.json',
+      'vscode/package.json',
+      'powershell/midnight-owl.ps1',
       'assets/palette.svg',
       'assets/syntax.svg',
     ];

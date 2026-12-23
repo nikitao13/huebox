@@ -240,8 +240,10 @@ test('every app name works alone and combined, for apply and revert', (t) => {
     opencode: ['opencode'],
     codex: ['codex'],
     antigravity: ['antigravity-cli'],
+    vscode: ['vscode'],
     'windows-terminal': ['windows-terminal'],
     iterm2: ['iterm2'],
+    powershell: ['powershell'],
     chatgpt: ['chatgpt'],
   };
   assert.deepEqual(APP_NAMES, Object.keys(apps));
@@ -249,10 +251,20 @@ test('every app name works alone and combined, for apply and revert', (t) => {
   for (const platform of ['win32', 'darwin', 'linux']) {
     const names = Object.keys(apps).filter((name) => !only[name] || only[name] === platform);
     for (const chosen of [...names.map((name) => [name]), ['opencode', 'claude'], names]) {
-      const box = sandbox(t);
+      // A PowerShell that says where its profile is.
+      const profile = () => path.join(box.context.home, 'profile.ps1');
+      const run = (command) => {
+        const answer = JSON.stringify({ profile: profile(), policy: 'RemoteSigned' });
+        return { status: 0, stdout: command.includes('pwsh') ? Buffer.from(answer).toString('base64') : '' };
+      };
+      const box = sandbox(t, { run });
       box.context.platform = platform;
       writeConfigs(box);
+      box.write(platform === 'win32' ? 'bin/pwsh.exe' : 'bin/pwsh', '');
+      box.context.env.PATH = box.at('bin');
       box.write(WT_SETTINGS, wtSettings());
+      const editorData = { win32: 'AppData/Roaming', darwin: 'Library/Application Support', linux: '.config' }[platform];
+      box.write(`${editorData}/Code/User/settings.json`, '{}\n');
       const before = box.snapshot();
       const expected = names.filter((name) => chosen.includes(name)).flatMap((name) => apps[name]);
 
@@ -409,7 +421,7 @@ test('the huebox command explains mistakes and exits with an error', (t) => {
   const box = sandbox(t);
   for (const [args, message] of [
     [['aply'], /Unknown command or theme: aply/],
-    [['apply', 'zzzzzz'], /Unknown app or theme: zzzzzz.*claude, opencode, codex, antigravity, windows-terminal, iterm2, chatgpt/s],
+    [['apply', 'zzzzzz'], /Unknown app or theme: zzzzzz.*claude, opencode, codex, antigravity, vscode, windows-terminal, iterm2, powershell, chatgpt/s],
     [['apply', '--nope'], /Unknown option: --nope/],
     [['apply', '--palette'], /--palette needs a file/],
     [['apply', '--palette', 'missing.json'], /missing\.json/],
