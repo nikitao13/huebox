@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { mix } from '../lib/color.mjs';
+import { fromOklch, mix, toOklch } from '../lib/color.mjs';
 import { desktopColors } from '../lib/desktop-colors.mjs';
 import { findContrastWarnings, formatContrastWarnings, resolvePalette } from '../lib/palette.mjs';
 import { buildColorTheme, EXTENSION_PACKAGE } from '../lib/vscode-theme.mjs';
@@ -724,6 +724,15 @@ function buildChatGptShareTheme(palette) {
 
 const ANSI_NAMES = ['black', 'red', 'green', 'yellow', 'blue', 'purple', 'cyan', 'white'];
 
+/*
+ * A little lighter and more saturated, not mixed with white: iTerm2 and others draw bold text in the
+ * bright colors, and a pale one is hard to tell from plain text.
+ */
+function brighten(hex) {
+  const [lightness, chroma, hue] = toOklch(hex);
+  return fromOklch(lightness + 0.03, chroma * 1.15, hue);
+}
+
 /** The colors of a terminal theme. `ansi` lists the 16 in their numbered order, named as Windows Terminal does. */
 function terminalColors({ core: c, shades: x }, colors) {
   const white = mix(c.textSecondary, c.text, 0.5);
@@ -731,7 +740,7 @@ function terminalColors({ core: c, shades: x }, colors) {
   const hues = ['red', 'green', 'yellow', 'blue', 'purple', 'cyan'].map((name) => colors[name]);
   const normal = [c.raised, ...hues, white];
   // Bright black is what command-line tools print dim text in, so it has to be readable.
-  const bright = [c.textMuted, ...hues.map((hue) => mix(hue, '#FFFFFF', 0.35)), c.text];
+  const bright = [c.textMuted, ...hues.map(brighten), c.text];
   const brightName = (name) => `bright${name[0].toUpperCase()}${name.slice(1)}`;
   return {
     background: c.canvas,

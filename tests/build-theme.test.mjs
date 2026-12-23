@@ -6,7 +6,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-import { mix } from '../lib/color.mjs';
+import { fromOklch, mix, toOklch } from '../lib/color.mjs';
 import { resolvePalette } from '../lib/palette.mjs';
 import { buildTheme, generateThemeFiles } from '../scripts/build-theme.mjs';
 
@@ -683,7 +683,10 @@ const BRIGHT = ANSI.map((name) => `bright${name[0].toUpperCase()}${name.slice(1)
 
 // The terminal colors by name, written out here so both terminal themes are held to the same list.
 function expectedTerminalColors({ core: c }, colors) {
-  const lighter = (name) => mix(colors[name], '#FFFFFF', 0.35);
+  const lighter = (name) => {
+    const [lightness, chroma, hue] = toOklch(colors[name]);
+    return fromOklch(lightness + 0.03, chroma * 1.15, hue);
+  };
   return {
     black: c.raised,
     red: colors.red,

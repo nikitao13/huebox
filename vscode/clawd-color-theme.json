@@ -347,12 +347,12 @@
     "terminal.ansiCyan": "#5EEDED",
     "terminal.ansiWhite": "#C5C5C5",
     "terminal.ansiBrightBlack": "#828282",
-    "terminal.ansiBrightRed": "#FBA8A6",
-    "terminal.ansiBrightGreen": "#96DB94",
-    "terminal.ansiBrightYellow": "#EFC07C",
-    "terminal.ansiBrightBlue": "#9FC9F8",
-    "terminal.ansiBrightMagenta": "#DFABFA",
-    "terminal.ansiBrightCyan": "#A3F4F3",
+    "terminal.ansiBrightRed": "#FF7E7F",
+    "terminal.ansiBrightGreen": "#47D24E",
+    "terminal.ansiBrightYellow": "#F1A400",
+    "terminal.ansiBrightBlue": "#6FB5FF",
+    "terminal.ansiBrightMagenta": "#D684FF",
+    "terminal.ansiBrightCyan": "#46FAFB",
     "terminal.ansiBrightWhite": "#EFEFEF"
   },
   "tokenColors": [

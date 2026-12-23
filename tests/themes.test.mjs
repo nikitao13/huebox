@@ -8,6 +8,7 @@ import { contrast, toOklch } from '../lib/color.mjs';
 import { DEFAULT_THEME, readPalette } from '../lib/library.mjs';
 import { findContrastWarnings, formatContrastWarnings, resolvePalette } from '../lib/palette.mjs';
 import { applyTheme } from '../lib/themes.mjs';
+import { generateThemeFiles } from '../scripts/build-theme.mjs';
 import { ROOT, sandbox } from './helpers.mjs';
 
 const HUES = ['red', 'yellow', 'green', 'blue', 'purple', 'cyan'];
@@ -94,3 +95,20 @@ for (const { name, input } of THEMES) {
     assert.ok(range <= 0.18, `${name}: hue lightness spans ${range.toFixed(3)}, over 0.18 (${listed})`);
   });
 }
+
+// Terminals that brighten bold text draw whole prompts in these, so they must not wash out.
+test('every theme keeps its color in the bright terminal colors', () => {
+  for (const { name, input } of THEMES) {
+    const [scheme] = JSON.parse(generateThemeFiles(input)[`windows-terminal/${input.name}.json`]).schemes;
+    for (const hue of HUES) {
+      const normal = scheme[hue];
+      const bright = scheme[`bright${hue[0].toUpperCase()}${hue.slice(1)}`];
+      const [lightness, chroma] = toOklch(normal);
+      const [brightLightness, brightChroma] = toOklch(bright);
+      assert.ok(brightLightness > lightness, `${name} bright ${hue} is not lighter than ${hue}`);
+      // Some blues, purples and reds have no more color to give at a higher lightness.
+      assert.ok(brightChroma >= chroma * 0.85, `${name} bright ${hue} ${bright} is paler than ${normal}`);
+      assert.ok(contrast(bright, scheme.background) >= 4.5, `${name} bright ${hue} is hard to read`);
+    }
+  }
+});
