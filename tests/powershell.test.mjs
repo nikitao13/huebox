@@ -145,7 +145,7 @@ test('a shell is run by its full path, without what would change its answer', (t
   for (const { args, options } of box.asked) {
     assert.deepEqual(args.slice(0, 3), ['-NoProfile', '-NonInteractive', '-Command']);
     assert.doesNotMatch(args[3], /"/);
-    assert.equal(options.timeout, 15000);
+    assert.equal(options.timeout, 60_000);
     assert.deepEqual(Object.keys(options.env).sort(), ['KEPT', 'PATH']);
   }
 });
