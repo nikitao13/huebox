@@ -1,4 +1,4 @@
-// VS Code, Cursor and Windsurf: the list of extensions, the files each editor gets, and the color theme.
+// VS Code: the list of extensions, the files it gets, and the color theme.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -112,25 +112,19 @@ for (const platform of PLATFORMS) {
   });
 }
 
-test('each editor is found in its own folders, and every build of it is themed', (t) => {
-  const builds = {
-    vscode: [['Code', '.vscode'], ['Code - Insiders', '.vscode-insiders']],
-    cursor: [['Cursor', '.cursor']],
-    windsurf: [['Devin', '.devin'], ['Windsurf', '.windsurf']],
-  };
+test('every build of VS Code is themed', (t) => {
+  const builds = [['Code', '.vscode'], ['Code - Insiders', '.vscode-insiders']];
   for (const platform of PLATFORMS) {
     const box = sandbox(t);
     box.context.platform = platform;
-    for (const [data] of Object.values(builds).flat()) box.write(settingsOf(platform, data), '{}\n');
+    for (const [data] of builds) box.write(settingsOf(platform, data), '{}\n');
     const before = box.snapshot();
 
-    for (const [id, all] of Object.entries(builds)) {
-      const [result] = apply(box, palette(), [id]);
-      assert.equal(result.state, 'done', result.error);
-      for (const [data, home] of all) {
-        assert.ok(box.exists(themeOf(home)), `${id} on ${platform}: ${themeOf(home)}`);
-        assert.equal(colorTheme(box, settingsOf(platform, data)), 'huebox');
-      }
+    const [result] = apply(box);
+    assert.equal(result.state, 'done', result.error);
+    for (const [data, home] of builds) {
+      assert.ok(box.exists(themeOf(home)), `${platform}: ${themeOf(home)}`);
+      assert.equal(colorTheme(box, settingsOf(platform, data)), 'huebox');
     }
 
     revertTheme(box.context);
@@ -143,13 +137,13 @@ test('data folders follow APPDATA and XDG_CONFIG_HOME', (t) => {
     const box = sandbox(t);
     box.context.platform = platform;
     box.context.env[variable] = box.at('elsewhere');
-    box.write('elsewhere/Cursor/User/settings.json', '{}\n');
-    assert.equal(apply(box, palette(), ['cursor'])[0].state, 'done');
-    assert.equal(colorTheme(box, 'elsewhere/Cursor/User/settings.json'), 'huebox');
+    box.write('elsewhere/Code/User/settings.json', '{}\n');
+    assert.equal(apply(box)[0].state, 'done');
+    assert.equal(colorTheme(box, 'elsewhere/Code/User/settings.json'), 'huebox');
   }
 });
 
-test('an editor that is not there is left alone, and says so when it is named', (t) => {
+test('VS Code that is not there is left alone, and says so when it is named', (t) => {
   const box = sandbox(t);
   assert.deepEqual(applyTheme(box.context, { palette: palette(), apps: undefined }), []);
   const [result] = apply(box);

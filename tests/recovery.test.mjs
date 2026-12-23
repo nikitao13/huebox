@@ -87,7 +87,7 @@ const editByHand = (text) => text.replace('"opus"', '"sonnet"').replace('model =
 describe('huebox stopped at any point can still be reverted', { concurrency: 6 }, () => {
   const cases = ['claude', 'codex', 'vscode', 'powershell'].flatMap((id) =>
     Object.entries(SCENARIOS)
-      // Editors and PowerShell take one theme at a time.
+      // VS Code and PowerShell take one theme at a time.
       .filter(([title]) => !['vscode', 'powershell'].includes(id) || title !== 'an install')
       .flatMap(([title, steps]) => [false, true].map((isEdited) => [id, title, steps, isEdited])),
   );

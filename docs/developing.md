@@ -25,7 +25,7 @@ codex/clawd.tmTheme            Codex CLI theme
 codex/clawd-theme.txt          ChatGPT desktop app share theme
 windows-terminal/clawd.json    Windows Terminal color scheme fragment
 iterm2/clawd.json              iTerm2 dynamic profile
-vscode/                        VS Code, Cursor and Windsurf theme extension (theme + manifest)
+vscode/                        VS Code theme extension (theme + manifest)
 powershell/clawd.ps1           PowerShell line colors
 assets/huebox.svg              huebox logo
 assets/palette.svg             core palette swatch strip
@@ -44,9 +44,9 @@ lib/picker.mjs                 the list of themes that huebox opens
 lib/apps.mjs                   where each app keeps its theme and setting
 lib/themes.mjs                 applies, installs and reverts themes
 lib/state.mjs                  the record behind revert, its lock and recovery
-lib/vscode.mjs                 VS Code, Cursor and Windsurf as apps
+lib/vscode.mjs                 VS Code as an app
 lib/vscode-theme.mjs           works out the editor theme from a palette
-lib/extension-list.mjs         edits the editors' list of extensions
+lib/extension-list.mjs         edits VS Code's list of extensions
 lib/powershell.mjs             PowerShell as an app
 lib/profile-edit.mjs           edits huebox's block in a PowerShell profile
 lib/preview.mjs, lib/preview/  the preview page and its local server

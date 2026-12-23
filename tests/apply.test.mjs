@@ -241,8 +241,6 @@ test('every app name works alone and combined, for apply and revert', (t) => {
     codex: ['codex'],
     antigravity: ['antigravity-cli'],
     vscode: ['vscode'],
-    cursor: ['cursor'],
-    windsurf: ['windsurf'],
     'windows-terminal': ['windows-terminal'],
     iterm2: ['iterm2'],
     powershell: ['powershell'],
@@ -266,7 +264,7 @@ test('every app name works alone and combined, for apply and revert', (t) => {
       box.context.env.PATH = box.at('bin');
       box.write(WT_SETTINGS, wtSettings());
       const editorData = { win32: 'AppData/Roaming', darwin: 'Library/Application Support', linux: '.config' }[platform];
-      for (const data of ['Code', 'Cursor', 'Devin']) box.write(`${editorData}/${data}/User/settings.json`, '{}\n');
+      box.write(`${editorData}/Code/User/settings.json`, '{}\n');
       const before = box.snapshot();
       const expected = names.filter((name) => chosen.includes(name)).flatMap((name) => apps[name]);
 
@@ -423,7 +421,7 @@ test('the huebox command explains mistakes and exits with an error', (t) => {
   const box = sandbox(t);
   for (const [args, message] of [
     [['aply'], /Unknown command or theme: aply/],
-    [['apply', 'zzzzzz'], /Unknown app or theme: zzzzzz.*claude, opencode, codex, antigravity, vscode, cursor, windsurf, windows-terminal, iterm2, powershell, chatgpt/s],
+    [['apply', 'zzzzzz'], /Unknown app or theme: zzzzzz.*claude, opencode, codex, antigravity, vscode, windows-terminal, iterm2, powershell, chatgpt/s],
     [['apply', '--nope'], /Unknown option: --nope/],
     [['apply', '--palette'], /--palette needs a file/],
     [['apply', '--palette', 'missing.json'], /missing\.json/],

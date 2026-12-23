@@ -45,8 +45,8 @@ Commands:
 Apps: ${NAMES}
 Without any, huebox themes every app it finds except chatgpt, which needs a step by hand.
 "antigravity" covers both the CLI and the app; use antigravity-cli or antigravity-app for one.
-vscode, cursor, windsurf, iterm2, powershell and chatgpt hold one theme at a time,
-so install does not work with them.
+vscode, iterm2, powershell and chatgpt hold one theme at a time, so install does
+not work with them.
 
 Options:
   --all             With install, every theme, yours included

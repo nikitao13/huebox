@@ -1,22 +1,22 @@
-# huebox: code editors, PowerShell and the theme studio
+# huebox: VS Code, PowerShell and the theme studio
 
 ## Why
 
-Most people who run Claude Code, OpenCode or Codex do so in the terminal of VS Code, Cursor or Windsurf, which huebox does
-not touch. PowerShell's own line colors sit in the tree unfinished. And making a theme means editing JSON by hand, which
+Most people who run Claude Code, OpenCode or Codex do so in the terminal of VS Code, which huebox does not touch. PowerShell's own line colors sit in the tree unfinished. And making a theme means editing JSON by hand, which
 keeps out everyone who does not live in a terminal.
 
 ## What changes
 
-1. **VS Code, Cursor and Windsurf are apps** (`vscode`, `cursor`, `windsurf`): the editor, its panels and its terminal.
+1. **VS Code is an app** (`vscode`): the editor, its panels and its terminal.
 2. **PowerShell is an app** (`powershell`): the colors of the line you type, in Windows PowerShell and PowerShell 7.
 3. **`huebox preview` is a theme studio**: change any color and see it at once, save, start a new theme from another, apply
    and revert.
 
 Not here: more terminals (added when someone asks), light themes and comparing dark with light, a published gallery,
-editor profiles other than the default one, `huebox install` for editors.
+VS Code profiles other than the default one, `huebox install` for VS Code, and the editors built from it: Cursor and
+Windsurf were built and then left out, as they could not be tested.
 
-## Code editors
+## VS Code
 
 ### What was tested (VS Code 1.151.1 on Windows, 2026-12-23, in a throwaway home folder)
 
@@ -29,8 +29,7 @@ editor profiles other than the default one, `huebox install` for editors.
 | no `extensions.json` yet | VS Code lists the folders it finds, ours included |
 | `__metadata.installedTimestamp` missing from `package.json` | an open VS Code replaces our entry and drops `pinned` |
 
-macOS and Linux paths, Cursor and Windsurf follow the same code but were not run. Windsurf became Devin Desktop on
-2026-06-02 and moved to `~/.devin` and `Devin` (docs.devin.ai/desktop/devin-desktop-faq), so both places are themed.
+macOS and Linux paths follow the same code but were not run.
 
 ### Approaches
 

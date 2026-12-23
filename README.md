@@ -5,16 +5,16 @@
 <h1 align="center">huebox</h1>
 
 <p align="center">
-  one theme for all your terminals, code editors and AI coding apps.
+  one theme for all your terminals, VS Code and AI coding apps.
 </p>
 
 <p align="center">
-  Claude Code &middot; OpenCode &middot; Codex CLI &middot; Antigravity &middot; ChatGPT desktop &middot; VS Code &middot; Cursor &middot; Windsurf &middot; Windows Terminal &middot; iTerm2 &middot; PowerShell
+  Claude Code &middot; OpenCode &middot; Codex CLI &middot; Antigravity &middot; ChatGPT desktop &middot; VS Code &middot; Windows Terminal &middot; iTerm2 &middot; PowerShell
 </p>
 
 ---
 
-you have five terminals open and every one looks different. huebox makes them match, along with your code editor:
+you have five terminals open and every one looks different. huebox makes them match, along with VS Code:
 
 ```sh
 npx @nokeeffe/huebox
@@ -46,7 +46,7 @@ huebox preview fathom         # look at it in your browser first
 
 none of them right? [make your own](#make-your-own) from nine colors.
 
-> **dark only, for now.** on a light terminal, Claude Code and Codex CLI can be hard to read, because their themes don't change the terminal background. theming Windows Terminal or iTerm2 too completes the look, and for the terminal inside your editor, theme VS Code, Cursor or Windsurf.
+> **dark only, for now.** on a light terminal, Claude Code and Codex CLI can be hard to read, because their themes don't change the terminal background. theming the terminal too completes the look: Windows Terminal, iTerm2, or VS Code for the one inside it.
 
 ## apps
 
@@ -58,14 +58,12 @@ none of them right? [make your own](#make-your-own) from nine colors.
 | OpenCode v2 | `opencode` | after a restart, or right away for [installed themes](#switch-themes-inside-your-apps) |
 | Codex CLI | `codex` | after a restart |
 | VS Code | `vscode` | open windows change by themselves |
-| Cursor | `cursor` | open windows change by themselves |
-| Windsurf, now Devin Desktop | `windsurf` | open windows change by themselves |
 | Windows Terminal | `windows-terminal` | in a new tab. this colors every shell you open there, apart from profiles with a color scheme of their own |
 | iTerm2 | `iterm2` | after you [choose the profile](docs/install-by-hand.md#user-content-install-iterm2) once in iTerm2 |
 | PowerShell | `powershell` | in a new window. it colors the line you type, in Windows PowerShell and PowerShell 7 |
 | ChatGPT desktop | `chatgpt` | after you paste it in. huebox copies the import text for you, so this only runs when you name it |
 
-**code editors:** VS Code, Cursor and Windsurf get a small extension, only a theme and no code, that huebox adds itself. it colors the editor, its panels and its terminal, in the editor's default profile only. Cursor and Windsurf are built from VS Code and set up the same way, but only VS Code itself has been tested so far.
+**VS Code:** huebox adds a small extension by itself, only a theme and no code. it colors the editor, its panels and its terminal, in the default profile only.
 
 **PowerShell:** applying a theme adds a marked block at the end of your profile, which `huebox revert` removes. it is tested in Windows PowerShell 5.1, not yet in PowerShell 7. where Windows is set not to run profiles, huebox leaves it alone and tells you the command that allows it.
 
@@ -105,11 +103,11 @@ huebox install fathom ember opencode    # or just some, or just in some apps
 | Antigravity App | **Settings → Appearance → Preset** |
 | Windows Terminal | **Settings → Defaults → Appearance → Color scheme** |
 
-if they aren't listed yet, restart the app once. VS Code, Cursor, Windsurf, iTerm2, PowerShell and the ChatGPT app take one theme at a time. run it again after you make or edit a theme.
+if they aren't listed yet, restart the app once. VS Code, iTerm2, PowerShell and the ChatGPT app take one theme at a time. run it again after you make or edit a theme.
 
 ## what huebox changes
 
-in most apps, huebox adds a theme file and changes one setting: the theme. in the code editors it changes two, the list of extensions and the theme, and in PowerShell it only adds its block to the profile. your comments and other settings stay as they are.
+in most apps, huebox adds a theme file and changes one setting: the theme. in VS Code it changes two, the list of extensions and the theme, and in PowerShell it only adds its block to the profile. your comments and other settings stay as they are.
 
 to make `revert` possible it remembers the old setting in `~/.huebox/state.json`, not the rest of your config file. if it gets interrupted, the next run undoes the half-finished change first. if you pick another theme yourself later, `revert` leaves your choice alone. nothing is sent anywhere, and the page `huebox preview` opens is served by your own computer and can't be reached from another one.
 

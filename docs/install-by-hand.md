@@ -226,13 +226,13 @@ open **Settings → Appearance** and select a built-in base preset. this replace
 </details>
 
 <details>
-<summary><strong>VS Code, Cursor and Windsurf</strong> &middot; theme extension</summary>
+<summary><strong>VS Code</strong> &middot; theme extension</summary>
 
 <a id="user-content-install-vs-code"></a>
 
 ### install VS Code
 
-the theme is a small extension: two files, and no code. put them in a folder you will keep, since the editor loads the theme from there:
+the theme is a small extension: two files, and no code. put them in a folder you will keep, since VS Code loads the theme from there:
 
 ```sh
 dir=~/huebox-theme
@@ -252,9 +252,9 @@ curl.exe -fsSL "$raw/package.json" -o "$dir\package.json"
 curl.exe -fsSL "$raw/clawd-color-theme.json" -o "$dir\themes\huebox-color-theme.json"
 ```
 
-then, in the editor, open the Command Palette, run **Developer: Install Extension from Location...** and choose that folder. run **Preferences: Color Theme** and choose **huebox**. copying the folder into `~/.vscode/extensions` is not enough: the editor only loads what is in its list of extensions, which the command adds it to.
+then, in VS Code, open the Command Palette, run **Developer: Install Extension from Location...** and choose that folder. run **Preferences: Color Theme** and choose **huebox**. copying the folder into `~/.vscode/extensions` is not enough: VS Code only loads what is in its list of extensions, which the command adds it to.
 
-Cursor and Windsurf are built from VS Code; do the same there. only the profile you are in gets the extension.
+only the profile you are in gets the extension.
 
 #### revert
 
