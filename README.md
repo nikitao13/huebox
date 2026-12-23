@@ -22,7 +22,7 @@
 
 ---
 
-huebox is a tiny theme factory: you pick nine colors, and it generates every supported theme from them. the default preset is Clawd, matched to Claude Desktop's dark palette: neutral charcoal surfaces, off-white text, a clay accent, and syntax colors that stay readable without shouting. [make it your own](#make-it-your-own) with a short palette file.
+huebox is a tiny theme factory: you pick nine colors, and it generates every supported theme from them. the default preset is Clawd, matched to Claude Desktop's dark palette: neutral charcoal surfaces, off-white text, a clay accent, and syntax colors that stay readable without shouting. [make it your own](#make-it-your-own) by editing those nine.
 
 ## install
 
@@ -36,7 +36,10 @@ npx @nokeeffe/huebox apply
 | --- | --- |
 | `huebox apply` | themes every supported app it finds |
 | `huebox apply <app>` | themes just that app, for example `huebox apply claude` |
-| `huebox apply --palette mine.json` | applies [your own palette](#make-it-your-own), no fork needed |
+| `huebox new <name>` | makes [a theme of your own](#make-it-your-own) to edit |
+| `huebox list` | shows the themes you can use |
+| `huebox preview` | shows a theme in your browser before you apply it |
+| `huebox apply --theme <name>` | applies that theme |
 | `huebox status` | shows which apps are using a huebox theme |
 | `huebox revert` | puts everything back |
 | `huebox revert <app>` | puts just that app back |
@@ -257,7 +260,7 @@ open **Settings → Appearance** and select a built-in base preset. this replace
 
 ## palette
 
-`palette.json` is the source of truth for every platform. these swatches show the default Clawd palette.
+[`themes/clawd.json`](themes/clawd.json) is the source for every Clawd theme file. these swatches show its palette.
 
 <p align="center"><sub>core</sub></p>
 
@@ -273,7 +276,17 @@ open **Settings → Appearance** and select a built-in base preset. this replace
 
 ## make it your own
 
-write a palette file with nine colors. you don't need to fork anything. save this as `my-theme.json`:
+your themes are built from nine colors. you don't need to fork anything.
+
+**1. make one.** it starts with Clawd's nine colors, without Clawd's overrides:
+
+```sh
+npx @nokeeffe/huebox new harbor-night
+```
+
+add `--theme <name>` or `--palette <file>` to start from another theme or file instead. its overrides come along.
+
+**2. edit it.** the command creates `~/.huebox/themes/harbor-night.json` and prints the full path. change the colors to whatever you like:
 
 ```json
 {
@@ -292,15 +305,21 @@ write a palette file with nine colors. you don't need to fork anything. save thi
 }
 ```
 
-then apply it:
+**3. preview it.** this opens a page with a sample chat, code, a diff and any contrast warnings, which updates when you save the file. it runs only on your computer and changes nothing. press Ctrl+C to stop it:
 
 ```sh
-npx @nokeeffe/huebox apply --palette my-theme.json
+npx @nokeeffe/huebox preview --theme harbor-night
 ```
 
-huebox works out all the other colors from these nine, and keeps the ones you type exactly as you typed them. if a color you typed is hard to read, it tells you which one and where. add `--dry-run` to see those warnings without changing anything.
+**4. apply it.** run this again after any later edit:
 
-`name` is a lowercase slug, used for file names and picker ids.
+```sh
+npx @nokeeffe/huebox apply --theme harbor-night
+```
+
+huebox works out all the other colors from the nine, and keeps the ones you type exactly as you typed them. if a color you typed is hard to read, it tells you which one and where.
+
+each theme is one file, and `name` inside it is a lowercase slug that matches the file name. updating huebox never touches your themes, and `revert` leaves them in place. to remove one, delete its file; to share one, send the file. if a built-in theme later gets the same name, yours wins. for a palette file kept somewhere else, use `--palette <file>` in place of `--theme <name>`.
 
 ### overrides
 
@@ -334,7 +353,7 @@ you can also add these, all optional:
 
 ## work on huebox itself
 
-to ship your own repo of themes, or to change the generator, fork and clone this repository. edit [`palette.json`](palette.json), which holds Clawd in the same format (nine colors plus overrides), then:
+to change Clawd or the generator, fork and clone this repository. Clawd lives in [`themes/clawd.json`](themes/clawd.json), in the same format as your own themes (nine colors plus overrides). after editing:
 
 ```sh
 npm run build   # regenerate every theme file and the readme swatches
@@ -358,11 +377,13 @@ codex/clawd-theme.txt          ChatGPT desktop app share theme
 assets/huebox.svg              huebox logo
 assets/palette.svg             core palette swatch strip
 assets/syntax.svg              syntax color swatch strip
-palette.json                   source palette (edit this)
+themes/clawd.json              Clawd's source palette (edit this)
 scripts/build-theme.mjs        theme generator
-bin/huebox.mjs                 apply, revert, and status command
+bin/huebox.mjs                 the huebox command
 lib/color.mjs                  color math and contrast
 lib/palette.mjs                works out a full palette from nine colors
+lib/library.mjs                finds, loads and creates themes
+lib/preview.mjs                the local preview page
 lib/                           app support and safe config editing
 tests/                         tests
 package.json                   build and test scripts

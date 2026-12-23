@@ -907,7 +907,7 @@ export function buildTheme({ palette, outDir, check = false }) {
 
 function parseArgs(argv) {
   const options = {
-    palettePath: path.join(REPO_ROOT, 'palette.json'),
+    palettePath: path.join(REPO_ROOT, 'themes', 'clawd.json'),
     outDir: REPO_ROOT,
     check: false,
     quiet: false,
@@ -941,10 +941,10 @@ function parseArgs(argv) {
 function printHelp() {
   console.log(`Usage: node scripts/build-theme.mjs [options]
 
-Reads palette.json and generates every supported theme file.
+Reads themes/clawd.json and generates every supported theme file.
 
 Options:
-  --palette <path>  Palette JSON to read (default: ./palette.json)
+  --palette <path>  Palette JSON to read (default: ./themes/clawd.json)
   --out <dir>       Directory to write generated files into (default: repo root)
   --check           Verify generated files are up to date without writing
   --quiet, -q       Suppress success output

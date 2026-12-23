@@ -10,7 +10,7 @@ import { resolvePalette } from '../lib/palette.mjs';
 import { buildTheme, generateThemeFiles } from '../scripts/build-theme.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const PALETTE_PATH = path.join(ROOT, 'palette.json');
+const PALETTE_PATH = path.join(ROOT, 'themes/clawd.json');
 const MANIFEST_NAME = '.theme-manifest.json';
 
 function readJson(filePath) {
@@ -21,7 +21,7 @@ function basePalette() {
   return readJson(PALETTE_PATH);
 }
 
-// A fixed identity, so these tests keep passing after palette.json is renamed or re-described.
+// A fixed identity, so these tests keep passing after themes/clawd.json is renamed or re-described.
 function fixturePalette() {
   const palette = basePalette();
   palette.name = 'fixture';
@@ -105,7 +105,7 @@ function customPalette() {
   return palette;
 }
 
-test('checked-in theme files match palette.json', () => {
+test('checked-in theme files match themes/clawd.json', () => {
   const palette = basePalette();
   const generated = generateThemeFiles(palette);
 

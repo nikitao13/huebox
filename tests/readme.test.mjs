@@ -17,19 +17,19 @@ function jsonBlockAfter(marker) {
 }
 
 test('the README example palette builds without contrast warnings', () => {
-  const palette = jsonBlockAfter('my-theme.json');
+  const palette = jsonBlockAfter('harbor-night.json');
   assert.doesNotThrow(() => generateThemeFiles(palette));
   assert.deepEqual(findContrastWarnings(palette), []);
 });
 
 test('the README overrides example builds on top of the example palette', () => {
-  const palette = { ...jsonBlockAfter('my-theme.json'), ...jsonBlockAfter('### overrides') };
+  const palette = { ...jsonBlockAfter('harbor-night.json'), ...jsonBlockAfter('### overrides') };
   assert.ok(palette.overrides);
   assert.doesNotThrow(() => generateThemeFiles(palette));
 });
 
 test('the README lists every override section and key', () => {
-  const clawd = resolvePalette(JSON.parse(read('palette.json')));
+  const clawd = resolvePalette(JSON.parse(read('themes/clawd.json')));
   const fromColors = ['canvas', 'text', 'accent'];
   for (const section of ['core', 'ui', 'alpha', 'syntax', 'diff', 'shades']) {
     const row = readme.split('\n').find((line) => line.startsWith(`| \`${section}\` |`));

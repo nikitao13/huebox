@@ -2,21 +2,43 @@
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
-import { fileURLToPath } from 'node:url';
+import path from 'node:path';
 
 import { APP_NAMES, APPS, isAppName } from '../lib/apps.mjs';
+import {
+  checkPalette,
+  createTheme,
+  DEFAULT_THEME,
+  listThemes,
+  loadTheme,
+  readPalette,
+  userThemesDir,
+} from '../lib/library.mjs';
 import { findContrastWarnings, formatContrastWarnings } from '../lib/palette.mjs';
 import { applyTheme, getStatus, revertTheme } from '../lib/themes.mjs';
 
-const DEFAULT_PALETTE = fileURLToPath(new URL('../palette.json', import.meta.url));
 const NAMES = APP_NAMES.join(', ');
+const PACKAGE = 'npx @nokeeffe/huebox';
 
-const HELP = `Usage: huebox <command> [apps] [options]
+// The options each command takes. --help works everywhere.
+const COMMANDS = {
+  apply: ['--theme', '--palette', '--dry-run'],
+  revert: ['--dry-run'],
+  status: ['--dry-run'],
+  new: ['--theme', '--palette'],
+  list: ['--dry-run'],
+  preview: ['--theme', '--palette', '--no-open'],
+};
+
+const HELP = `Usage: huebox <command> [options]
 
 Commands:
-  apply     Install the theme and switch your apps to it
-  revert    Put your apps back as they were
-  status    Show which apps are using a huebox theme
+  apply [apps]    Install a theme and switch your apps to it
+  revert [apps]   Put your apps back as they were
+  status          Show which apps are using a huebox theme
+  new <name>      Make a theme of your own to edit
+  list            Show the themes you can use
+  preview         See a theme in the browser while you edit it
 
 Apps: ${NAMES}
 Name one or more to apply or revert just those, e.g. huebox apply claude opencode
@@ -24,47 +46,71 @@ Name none and apply themes every app it finds except chatgpt, and revert undoes 
 "antigravity" covers both the CLI and the app; use antigravity-cli or antigravity-app for one.
 
 Options:
-  --palette <file>  Apply your own palette instead of the default theme
-  --dry-run         Show what would change without changing it
+  --theme <name>    Theme to apply or preview, or for new to copy (default: ${DEFAULT_THEME})
+  --palette <file>  Use a palette file instead of a named theme
+  --dry-run         Show what apply or revert would change without changing it
+  --no-open         Do not open the browser for preview
   --help, -h        Show this help`;
 
 function parseArgs(argv) {
-  const options = { apps: [], dryRun: false };
+  const options = { args: [], given: [] };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === '--help' || arg === '-h') {
       options.help = true;
-    } else if (arg === '--dry-run') {
+      continue;
+    }
+    if (!arg.startsWith('-')) {
+      if (options.command) options.args.push(arg);
+      else options.command = arg;
+      continue;
+    }
+    if (arg === '--dry-run') {
       options.dryRun = true;
+    } else if (arg === '--no-open') {
+      options.noOpen = true;
     } else if (arg === '--palette') {
       i += 1;
       if (!argv[i]) throw new Error('--palette needs a file.');
       options.palettePath = argv[i];
-    } else if (arg.startsWith('-')) {
-      throw new Error(`Unknown option: ${arg}`);
-    } else if (!options.command) {
-      options.command = arg;
-    } else if (isAppName(arg)) {
-      options.apps.push(arg);
+    } else if (arg === '--theme') {
+      i += 1;
+      if (!argv[i]) throw new Error('--theme needs a name. See them with huebox list.');
+      options.themeName = argv[i];
     } else {
-      throw new Error(`Unknown app: ${arg}. Choose from ${NAMES}.`);
+      throw new Error(`Unknown option: ${arg}`);
     }
+    options.given.push(arg);
   }
   return options;
 }
 
-function readPalette(file) {
-  let text;
-  try {
-    text = fs.readFileSync(file, 'utf8');
-  } catch (error) {
-    throw new Error(`Could not read ${file}: ${error.code === 'ENOENT' ? 'the file does not exist' : error.message}.`);
+function checkArgs({ command, args, given, themeName, palettePath }) {
+  if (!Object.hasOwn(COMMANDS, command)) {
+    throw new Error(`Unknown command: ${command}. Run huebox --help to see them all.`);
   }
-  try {
-    return JSON.parse(text.replace(/^\uFEFF/, ''));
-  } catch (error) {
-    throw new Error(`Could not read ${file}: ${error.message}`);
+  const misplaced = given.find((option) => !COMMANDS[command].includes(option));
+  if (misplaced) {
+    throw new Error(`${misplaced} does not work with ${command}. Run huebox --help to see what does.`);
   }
+  if (themeName !== undefined && palettePath !== undefined) throw new Error('Use --theme or --palette, not both.');
+
+  if (command === 'apply' || command === 'revert') {
+    const unknown = args.find((arg) => !isAppName(arg));
+    if (unknown !== undefined) throw new Error(`Unknown app: ${unknown}. Choose from ${NAMES}.`);
+  } else if (command === 'new') {
+    if (args.length === 0) throw new Error('new needs a name, e.g. huebox new harbor-night.');
+    if (args.length > 1) throw new Error('new takes one name. Use hyphens in place of spaces, e.g. harbor-night.');
+  } else if (args.length > 0) {
+    const hint = command === 'preview' ? ` Use huebox preview --theme ${args[0]}.` : '';
+    throw new Error(`${command} does not take a name.${hint}`);
+  }
+}
+
+function readPaletteFile(file) {
+  const palette = readPalette(file);
+  checkPalette(palette, file);
+  return palette;
 }
 
 function printContrastWarnings(palette) {
@@ -96,52 +142,116 @@ function describeStatus({ isFound, isManual, theme, active, current, error }) {
   return isFound ? 'not set up by huebox' : 'not found';
 }
 
-function main() {
-  const { command, apps, palettePath, dryRun, help } = parseArgs(process.argv.slice(2));
-  if (help || !command) {
+function apply(context, { args, themeName, palettePath, dryRun }) {
+  const name = themeName ?? DEFAULT_THEME;
+  const palette = palettePath === undefined ? loadTheme(context, name) : readPalette(palettePath);
+  const named = args.length ? args : undefined;
+  const results = applyTheme(context, { palette, apps: named, dryRun });
+  // Only about the user's own palette; a built-in one is not theirs to fix.
+  const isBuiltIn = palettePath === undefined && listThemes(context).find((theme) => theme.name === name).builtIn;
+  const warn = () => !isBuiltIn && printContrastWarnings(palette);
+  if (results.length === 0) {
+    warn();
+    throw new Error(`No supported apps were found. Name one to theme it anyway: ${NAMES}.`);
+  }
+  printResults(results, {
+    done: `now using ${palette.name}`,
+    needsChoice: `added ${palette.name}, one step left`,
+    unchanged: `already has ${palette.name}`,
+    dryRun,
+  });
+  if (!named) console.log('\nUsing the ChatGPT app too? Run the same command with "chatgpt" after apply.');
+  warn();
+}
+
+function revert(context, { args, dryRun }) {
+  const results = revertTheme(context, { apps: args.length ? args : undefined, dryRun });
+  if (results.length === 0) console.log('Nothing to revert.');
+  printResults(results, { done: 'reverted', unchanged: 'nothing to revert', dryRun });
+}
+
+function status(context) {
+  const width = Math.max(...APPS.map(({ label }) => label.length));
+  for (const entry of getStatus(context)) console.log(`${entry.label.padEnd(width)}  ${describeStatus(entry)}`);
+}
+
+function createNew(context, { args: [name], themeName, palettePath }) {
+  let source;
+  if (themeName !== undefined) source = loadTheme(context, themeName);
+  if (palettePath !== undefined) source = readPaletteFile(palettePath);
+  const file = createTheme(context, name, source);
+  // Copied overrides do not follow the nine colors, which is easy to miss after changing one.
+  const note = source?.overrides ? '\nIt also has overrides, which stay as they are when you change the nine colors.' : '';
+  console.log(`Created ${file}${note}
+Next, edit its nine colors, then:
+  ${PACKAGE} preview --theme ${name}
+  ${PACKAGE} apply --theme ${name}`);
+}
+
+function list(context) {
+  const themes = listThemes(context);
+  const width = (key) => Math.max(...themes.map((theme) => theme[key].length));
+  const [nameWidth, displayWidth] = [width('name'), width('displayName')];
+  for (const { name, displayName, file, builtIn, error } of themes) {
+    // JSON errors can run over several lines.
+    const detail = error?.replace(/\s+/g, ' ') ?? (builtIn ? 'built in' : file);
+    console.log(`${name.padEnd(nameWidth)}  ${displayName.padEnd(displayWidth)}  ${detail}`);
+  }
+  console.log(`Your themes are in ${userThemesDir(context)}`);
+}
+
+async function preview(context, { themeName, palettePath, noOpen }) {
+  let requested;
+  if (palettePath !== undefined) {
+    // A file that is there but wrong is shown on the page, which recovers once it is fixed.
+    if (!fs.existsSync(palettePath)) readPalette(palettePath);
+    requested = {
+      name: path.basename(palettePath, '.json'),
+      file: path.resolve(palettePath),
+      load: () => readPaletteFile(palettePath),
+      applyCommand: `${PACKAGE} apply --palette ${/^[\w.:/\\-]+$/.test(palettePath) ? palettePath : `"${palettePath}"`}`,
+    };
+  } else {
+    const name = themeName ?? DEFAULT_THEME;
+    const theme = listThemes(context).find((entry) => entry.name === name);
+    // For an unknown name, this throws the message that lists the themes there are.
+    if (!theme) loadTheme(context, name);
+    requested = { name, file: theme.builtIn ? undefined : theme.file, load: () => loadTheme(context, name) };
+  }
+
+  const { startPreview, openInBrowser } = await import('../lib/preview.mjs');
+  const { url } = await startPreview({
+    applyCommand: requested.applyCommand,
+    list: () => listThemes(context),
+    load: (name) => (name === undefined ? requested.load() : loadTheme(context, name)),
+  });
+  console.log(`Previewing ${requested.name} at ${url}`);
+  if (requested.file) console.log(`Save ${requested.file} to see changes.`);
+  console.log('Press Ctrl+C to stop.');
+  if (!noOpen) openInBrowser(url, context.platform);
+}
+
+const RUN = { apply, revert, status, new: createNew, list, preview };
+
+async function main() {
+  const options = parseArgs(process.argv.slice(2));
+  if (options.help || !options.command) {
     console.log(HELP);
     return;
   }
+  checkArgs(options);
 
   const context = {
     home: os.homedir(),
     env: process.env,
     platform: process.platform,
-    run: (file, args, options) => spawnSync(file, args, { encoding: 'utf8', timeout: 60_000, windowsHide: true, ...options }),
+    run: (file, args, opts) => spawnSync(file, args, { encoding: 'utf8', timeout: 60_000, windowsHide: true, ...opts }),
   };
-  const named = apps.length ? apps : undefined;
-
-  if (command === 'apply') {
-    const palette = readPalette(palettePath ?? DEFAULT_PALETTE);
-    const results = applyTheme(context, { palette, apps: named, dryRun });
-    // Only about the user's own palette; the built-in one is not theirs to fix.
-    const warn = () => palettePath && printContrastWarnings(palette);
-    if (results.length === 0) {
-      warn();
-      throw new Error(`No supported apps were found. Name one to theme it anyway: ${NAMES}.`);
-    }
-    printResults(results, {
-      done: `now using ${palette.name}`,
-      needsChoice: `added ${palette.name}, one step left`,
-      unchanged: `already has ${palette.name}`,
-      dryRun,
-    });
-    if (!named) console.log('\nUsing the ChatGPT app too? Run the same command with "chatgpt" after apply.');
-    warn();
-  } else if (command === 'revert') {
-    const results = revertTheme(context, { apps: named, dryRun });
-    if (results.length === 0) console.log('Nothing to revert.');
-    printResults(results, { done: 'reverted', unchanged: 'nothing to revert', dryRun });
-  } else if (command === 'status') {
-    const width = Math.max(...APPS.map(({ label }) => label.length));
-    for (const entry of getStatus(context)) console.log(`${entry.label.padEnd(width)}  ${describeStatus(entry)}`);
-  } else {
-    throw new Error(`Unknown command: ${command}. Run huebox --help to see them all.`);
-  }
+  await RUN[options.command](context, options);
 }
 
 try {
-  main();
+  await main();
 } catch (error) {
   console.error(`Error: ${error.message}`);
   process.exitCode = 1;
