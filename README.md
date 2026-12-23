@@ -4,7 +4,7 @@
 
 <h1 align="center">Clawd</h1>
 
-<p align="center">A warm charcoal-and-clay dark theme for OpenCode, Antigravity CLI, and Antigravity App.</p>
+<p align="center">A warm charcoal-and-clay dark theme for OpenCode, Antigravity CLI, Antigravity App, Codex CLI, and the ChatGPT desktop app.</p>
 
 Clawd is matched to Claude Desktop's dark palette: neutral charcoal surfaces, off-white text, a clay accent, and syntax colors that stay readable without shouting.
 
@@ -90,6 +90,43 @@ Once the plugin is listed in the Antigravity Marketplace, you'll also be able to
 
 Open **Settings → Appearance → Preset**, choose **Default** (or another built-in preset), and click **Apply**. Reverting changes the preset; it does not uninstall the plugin.
 
+### Codex CLI
+
+Codex CLI loads custom themes from `$CODEX_HOME/themes` (normally `~/.codex/themes`). Download Clawd:
+
+```sh
+mkdir -p ~/.codex/themes
+curl -fsSL https://raw.githubusercontent.com/nikitao13/clawd-theme/main/codex/clawd.tmTheme \
+  -o ~/.codex/themes/clawd.tmTheme
+```
+
+Then run `/theme` inside Codex CLI and select **clawd**. To make it the default, add this to `~/.codex/config.toml`:
+
+```toml
+[tui]
+theme = "clawd"
+```
+
+#### Revert
+
+- Run `/theme` and choose a bundled theme (for example `catppuccin-mocha` or `ada`).
+- To return to the automatic default, remove `theme = "clawd"` from `[tui]` in `~/.codex/config.toml`. Codex CLI then uses Catppuccin Mocha on dark terminals and Catppuccin Latte on light terminals.
+- To remove Clawd completely, delete `~/.codex/themes/clawd.tmTheme`.
+
+### ChatGPT desktop app
+
+The ChatGPT desktop app includes Codex, but it uses its own Appearance theme rather than a `.tmTheme` file. Clawd is **dark-only** here.
+
+1. Open **Settings → Appearance** and switch to **Dark**.
+2. Choose **Import theme** and paste the contents of [`codex/clawd-theme.txt`](codex/clawd-theme.txt).
+3. Submit the import.
+
+This themes the app chrome (background, foreground, accent, diff colors, and fonts). Syntax highlighting in code blocks stays controlled by the app's code theme selector.
+
+#### Revert
+
+Open **Settings → Appearance**, select a built-in base preset (or the **Default** appearance), and apply it. This replaces the custom theme without changing your other settings. For manual cleanup, remove the `[desktop.appearanceDarkChromeTheme]` tables and `appearanceDarkCodeThemeId` from `~/.codex/config.toml`, then restart the app.
+
 ## Palette
 
 `palette.json` is the source of truth for every platform.
@@ -113,6 +150,8 @@ Syntax colors: keywords `#CC7BF4`, functions `#70B8FF`, variables and types `#FB
 opencode/clawd.json            OpenCode theme
 antigravity/cli/clawd.json     Antigravity CLI native theme
 antigravity/app/               Antigravity App plugin (theme + logo)
+codex/clawd.tmTheme            Codex CLI theme
+codex/clawd-theme.txt          ChatGPT desktop app share theme
 assets/logo.svg                Clawd logo
 palette.json                   Source palette
 ```
@@ -127,4 +166,4 @@ Windows Terminal, iTerm2, and PowerShell files are kept in the repository for a 
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). `codex/clawd.tmTheme` is adapted from Codex CLI's bundled theme under Apache-2.0; see [`codex/THIRD_PARTY_NOTICES.md`](codex/THIRD_PARTY_NOTICES.md).
