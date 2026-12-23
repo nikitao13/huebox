@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { mix } from '../lib/color.mjs';
 import { resolvePalette } from '../lib/palette.mjs';
@@ -64,6 +64,21 @@ function makeTempDir(prefix = 'huebox-test-') {
 
 function removeDir(dir) {
   fs.rmSync(dir, { recursive: true, force: true });
+}
+
+// The mod is a module of its own, so it is loaded from a file, the way Claude Code loads it.
+async function loadMod(source) {
+  const dir = makeTempDir();
+  try {
+    const file = path.join(dir, 'register.mjs');
+    fs.writeFileSync(file, source);
+    const { register } = await import(pathToFileURL(file).href);
+    const hooks = {};
+    register((event, hook) => (hooks[event] = hook));
+    return hooks;
+  } finally {
+    removeDir(dir);
+  }
 }
 
 function customPalette() {
@@ -236,6 +251,7 @@ test('a custom palette regenerates every platform and removes stale generated fi
       'codex/fixture-theme.txt',
       'windows-terminal/fixture.json',
       'iterm2/fixture.json',
+      'claude/desktop/fixture.js',
     ];
     for (const relativePath of stale) {
       assert.equal(fs.existsSync(path.join(outDir, relativePath)), false, `${relativePath} should be removed`);
@@ -252,6 +268,9 @@ test('a custom palette regenerates every platform and removes stale generated fi
       'codex/midnight-owl-theme.txt',
       'windows-terminal/midnight-owl.json',
       'iterm2/midnight-owl.json',
+      'claude/desktop/midnight-owl.js',
+      'claude/desktop/plugin.json',
+      'claude/desktop/hooks.json',
       'assets/palette.svg',
       'assets/syntax.svg',
     ];
@@ -735,4 +754,39 @@ test('iTerm2 roles use the matching palette colors', () => {
     Object.fromEntries(Object.entries(colors).map(([key, value]) => [key, toHex(value)])),
     Object.fromEntries(Object.entries(expected).map(([key, hex]) => [key, hex.toUpperCase()])),
   );
+});
+
+test('the desktop mod sets the theme when a session starts and does nothing else', async () => {
+  const hooks = await loadMod(generateThemeFiles(fixturePalette())['claude/desktop/fixture.js']);
+  assert.deepEqual(Object.keys(hooks), ['session.start']);
+  const calls = [];
+  const $ = { theme: { set: async (look) => calls.push(look) } };
+  const result = await hooks['session.start']($, 'event', async (e) => `next:${e}`);
+  assert.equal(result, 'next:event');
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].overrideColorScheme, 'dark');
+  assert.equal(calls[0].colors.v, 1);
+  assert.equal(calls[0].colors.id, 'huebox-fixture');
+  assert.equal(calls[0].colors.label, 'huebox Fixture');
+  assert.deepEqual(Object.keys(calls[0].colors.inputs), ['dark']);
+});
+
+test('a session still starts when the desktop theme cannot be set', async () => {
+  const hooks = await loadMod(generateThemeFiles(fixturePalette())['claude/desktop/fixture.js']);
+  const $ = {
+    theme: {
+      set: async () => {
+        throw new Error('too old');
+      },
+    },
+  };
+  assert.equal(await hooks['session.start']($, 'event', async () => 'started'), 'started');
+});
+
+test('a long name with quotes still makes a working desktop mod', async () => {
+  const palette = { ...fixturePalette(), displayName: `"Quoted" \`name\` ${'x'.repeat(80)}` };
+  const hooks = await loadMod(generateThemeFiles(palette)['claude/desktop/fixture.js']);
+  let label;
+  await hooks['session.start']({ theme: { set: async (look) => (label = look.colors.label) } }, 'e', async () => {});
+  assert.ok(label.length <= 64 && label.startsWith('huebox "Quoted"'));
 });

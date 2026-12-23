@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { mix } from '../lib/color.mjs';
+import { desktopColors } from '../lib/desktop-colors.mjs';
 import { findContrastWarnings, formatContrastWarnings, resolvePalette } from '../lib/palette.mjs';
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
@@ -843,6 +844,49 @@ function buildSyntaxSvg(palette) {
   ]);
 }
 
+// The Claude desktop app is colored by a mod: a plugin whose code Claude Code runs.
+const DESKTOP_PLUGIN = {
+  name: 'huebox-theme',
+  version: '1.0.0',
+  description: 'Colors the Claude desktop app with the theme huebox applied.',
+};
+const DESKTOP_HOOKS = { modules: ['./register.js'] };
+
+/** The longest start of a text that fits, without cutting a character in two. */
+function cut(text, length) {
+  let kept = '';
+  for (const character of text) {
+    if (kept.length + character.length > length) break;
+    kept += character;
+  }
+  return kept;
+}
+
+function buildDesktopMod(palette) {
+  const theme = {
+    v: 1,
+    id: `huebox-${palette.name}`,
+    // The app refuses a longer name.
+    label: cut(`huebox ${palette.displayName}`, 64),
+    inputs: { dark: desktopColors(palette) },
+  };
+  // Claude Code refuses a mod that hands `$` around, so `$.theme.set` is spelled out where it is called.
+  return `// Written by huebox (https://github.com/nikitao13/huebox). Colors the Code tab of the Claude desktop app.
+const THEME = ${JSON.stringify(theme, null, 2)};
+
+export function register(on) {
+  on('session.start', async ($, e, next) => {
+    try {
+      await $.theme.set({ colors: THEME, overrideColorScheme: 'dark' });
+    } catch {
+      // This Claude Code cannot be themed. The session starts as usual.
+    }
+    return next(e);
+  });
+}
+`;
+}
+
 export function generateThemeFiles(input) {
   const palette = resolvePalette(input);
   const slug = palette.name;
@@ -852,6 +896,9 @@ export function generateThemeFiles(input) {
     [`antigravity/app/themes/${slug}-dark.json`]: jsonFile(buildAntigravityAppTheme(palette)),
     'antigravity/app/plugin.json': jsonFile(buildAntigravityPlugin(palette)),
     [`claude/${slug}.json`]: jsonFile(buildClaudeCodeTheme(palette)),
+    'claude/desktop/plugin.json': jsonFile(DESKTOP_PLUGIN),
+    'claude/desktop/hooks.json': jsonFile(DESKTOP_HOOKS),
+    [`claude/desktop/${slug}.js`]: buildDesktopMod(palette),
     [`codex/${slug}.tmTheme`]: buildCodexTmTheme(palette),
     [`codex/${slug}-theme.txt`]: buildChatGptShareTheme(palette),
     [`windows-terminal/${slug}.json`]: jsonFile(buildWindowsTerminalFragment(palette, input.colors)),
