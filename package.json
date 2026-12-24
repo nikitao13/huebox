@@ -1,6 +1,6 @@
 {
   "name": "@nokeeffe/huebox",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "One theme for all your terminals, VS Code and AI coding apps: Claude Code, OpenCode, Codex, Antigravity, Pi, ChatGPT, Windows Terminal, iTerm2, Ghostty and PowerShell.",
   "keywords": [
     "theme",
