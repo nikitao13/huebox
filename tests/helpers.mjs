@@ -57,6 +57,7 @@ export const CONFIGS = {
   '.config/opencode/cli.json': '{\n  // mine\n  "theme": { "name": "nord", "mode": "dark" }\n}\n',
   '.codex/config.toml': 'model = "x" # mine\n\n[tui]\nnotifications = true\n',
   '.gemini/antigravity-cli/settings.json': '{\n  "colorScheme": "tokyo night",\n  "editor": "vim"\n}\n',
+  '.pi/agent/settings.json': '{\n  "theme": "system",\n  "defaultModel": "opus"\n}\n',
 };
 
 export function writeConfigs(box) {
@@ -79,7 +80,11 @@ export function sandboxAppData(env, home) {
 
 export function cliEnv(box) {
   const env = { ...process.env, HOME: box.context.home, USERPROFILE: box.context.home, PATH: '' };
-  for (const name of ['CODEX_HOME', 'XDG_CONFIG_HOME', 'XDG_STATE_HOME', 'HUEBOX_HOME', 'CLAUDE_CONFIG_DIR']) delete env[name];
+  for (const name of [
+    'CODEX_HOME', 'XDG_CONFIG_HOME', 'XDG_STATE_HOME', 'HUEBOX_HOME', 'CLAUDE_CONFIG_DIR', 'PI_CODING_AGENT_DIR',
+  ]) {
+    delete env[name];
+  }
   // Anything the test set on the sandbox applies to the command too.
   return { ...sandboxAppData(env, box.context.home), ...box.context.env };
 }

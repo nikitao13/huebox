@@ -15,6 +15,7 @@
     "ghostty/clawd",
     "iterm2/clawd.json",
     "opencode/clawd.json",
+    "pi/clawd.json",
     "powershell/clawd.ps1",
     "vscode/clawd-color-theme.json",
     "vscode/package.json",

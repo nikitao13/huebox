@@ -5,10 +5,10 @@ import test from 'node:test';
 
 import { APP_NAMES } from '../lib/apps.mjs';
 import { getJson } from '../lib/json-edit.mjs';
-import { applyTheme, getStatus, revertTheme } from '../lib/themes.mjs';
+import { applyTheme, getStatus, installThemes, revertTheme } from '../lib/themes.mjs';
 import { cli, cliEnv, CONFIGS, palette, sandbox, writeConfigs } from './helpers.mjs';
 
-const FILE_APPS = ['claude', 'opencode', 'codex', 'antigravity-cli'];
+const FILE_APPS = ['claude', 'opencode', 'codex', 'antigravity-cli', 'pi'];
 
 test('apply installs the theme and switches each app to it', (t) => {
   const box = sandbox(t);
@@ -29,6 +29,9 @@ test('apply installs the theme and switches each app to it', (t) => {
   assert.equal(JSON.parse(box.read('.config/opencode/themes/fixture.json')).dark.hue.gray[900], '#191919');
   assert.match(box.read('.codex/themes/fixture.tmTheme'), /<string>Fixture<\/string>/);
   assert.equal(JSON.parse(box.read('.gemini/antigravity-cli/themes/huebox.json')).name, 'huebox');
+  assert.equal(box.read('.pi/agent/settings.json'), CONFIGS['.pi/agent/settings.json'].replace('system', 'huebox'));
+  const pi = JSON.parse(box.read('.pi/agent/themes/huebox.json'));
+  assert.deepEqual([pi.name, pi.colors.syntaxKeyword], ['huebox', '#CC7BF4']);
 });
 
 test('revert puts every file back exactly as it was', (t) => {
@@ -57,6 +60,7 @@ test('config files that did not exist are created, then removed again', (t) => {
   assert.deepEqual(JSON.parse(box.read('.claude/settings.json')), { theme: 'custom:huebox' });
   assert.equal(box.read('.codex/config.toml'), '[tui]\ntheme = "fixture"\n');
   assert.deepEqual(JSON.parse(box.read('.gemini/antigravity-cli/settings.json')), { colorScheme: 'huebox' });
+  assert.deepEqual(JSON.parse(box.read('.pi/agent/settings.json')), { theme: 'huebox' });
 
   revertTheme(box.context, { apps: FILE_APPS });
   assert.deepEqual(box.snapshot(), {});
@@ -119,12 +123,26 @@ test('another theme still says to restart Codex CLI, which reads its theme only 
   assert.equal(claude.notes[0], 'Open sessions change by themselves.');
 });
 
+test('Pi says to reload once, then follows the one live theme file', (t) => {
+  const box = sandbox(t);
+  writeConfigs(box);
+  const first = applyTheme(box.context, { palette: palette('first', 'First'), apps: ['pi'] });
+  assert.match(first[0].notes.join('\n'), /\/reload/);
+
+  const other = palette('second', 'Second');
+  other.colors.accent = '#33AAFF';
+  const second = applyTheme(box.context, { palette: other, apps: ['pi'] });
+  assert.deepEqual(second[0].notes, ['Open sessions change by themselves.']);
+  assert.equal(JSON.parse(box.read('.pi/agent/themes/huebox.json')).name, 'huebox');
+  assert.match(box.read('.pi/agent/settings.json'), /"theme": "huebox"/);
+});
+
 test('applying the same theme twice changes nothing the second time', (t) => {
   const box = sandbox(t);
   writeConfigs(box);
   applyTheme(box.context, { palette: palette(), apps: FILE_APPS });
   const results = applyTheme(box.context, { palette: palette(), apps: FILE_APPS });
-  assert.deepEqual(results.map(({ changes }) => changes), [[], [], [], []]);
+  assert.deepEqual(results.map(({ changes }) => changes), FILE_APPS.map(() => []));
 });
 
 test('a dry run reports the changes without making them', (t) => {
@@ -149,7 +167,7 @@ test('a config that cannot be edited safely is left alone, without stopping othe
 
   const results = applyTheme(box.context, { palette: palette(), apps: FILE_APPS });
 
-  assert.deepEqual(results.map(({ state }) => state), ['done', 'done', 'failed', 'done']);
+  assert.deepEqual(results.map(({ state }) => state), ['done', 'done', 'failed', 'done', 'done']);
   assert.match(results[2].error, /config\.toml.*inline/);
   assert.equal(box.read('.codex/config.toml'), 'tui = { notifications = true }\n');
   assert.equal(box.exists('.codex/themes/fixture.tmTheme'), false);
@@ -209,6 +227,10 @@ test('names an app reserves for its own themes are refused', (t) => {
   const [codex] = applyTheme(box.context, { palette: palette('nord', 'Nord'), apps: ['codex'] });
   assert.equal(codex.state, 'failed');
   assert.match(codex.error, /already has a built-in theme called "nord"/);
+
+  const [pi] = installThemes(box.context, { palettes: [palette('dark', 'Dark')], apps: ['pi'] });
+  assert.equal(pi.state, 'failed');
+  assert.match(pi.error, /already has a built-in theme called "dark"/);
 });
 
 test('config folders set through the environment are respected', (t) => {
@@ -216,11 +238,15 @@ test('config folders set through the environment are respected', (t) => {
   box.context.env.CODEX_HOME = box.at('custom-codex');
   box.context.env.XDG_CONFIG_HOME = box.at('xdg');
   box.context.env.CLAUDE_CONFIG_DIR = box.at('claude-work');
-  applyTheme(box.context, { palette: palette(), apps: ['codex', 'opencode', 'claude'] });
+  box.context.env.PI_CODING_AGENT_DIR = box.at('pi-work');
+  applyTheme(box.context, { palette: palette(), apps: ['codex', 'opencode', 'claude', 'pi'] });
   assert.match(box.read('claude-work/settings.json'), /custom:huebox/);
   assert.equal(box.exists('.claude'), false);
   assert.ok(box.exists('custom-codex/themes/fixture.tmTheme'));
   assert.ok(box.exists('xdg/opencode/cli.json'));
+  assert.match(box.read('pi-work/settings.json'), /"theme": "huebox"/);
+  assert.ok(box.exists('pi-work/themes/huebox.json'));
+  assert.equal(box.exists('.pi'), false);
 });
 
 test('without named apps, only the ones found on this computer are themed', (t) => {
@@ -252,6 +278,7 @@ test('every app name works alone and combined, for apply and revert', (t) => {
     opencode: ['opencode'],
     codex: ['codex'],
     antigravity: ['antigravity-cli'],
+    pi: ['pi'],
     vscode: ['vscode'],
     'windows-terminal': ['windows-terminal'],
     iterm2: ['iterm2'],
@@ -434,7 +461,7 @@ test('the huebox command explains mistakes and exits with an error', (t) => {
   const box = sandbox(t);
   for (const [args, message] of [
     [['aply'], /Unknown command or theme: aply/],
-    [['apply', 'zzzzzz'], /Unknown app or theme: zzzzzz.*claude, opencode, codex, antigravity, vscode, windows-terminal, iterm2, ghostty, powershell, chatgpt/s],
+    [['apply', 'zzzzzz'], /Unknown app or theme: zzzzzz.*claude, opencode, codex, antigravity, pi, vscode, windows-terminal, iterm2, ghostty, powershell, chatgpt/s],
     [['apply', '--nope'], /Unknown option: --nope/],
     [['apply', '--palette'], /--palette needs a file/],
     [['apply', '--palette', 'missing.json'], /missing\.json/],

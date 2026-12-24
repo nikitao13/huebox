@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  Claude Code &middot; OpenCode &middot; Codex CLI &middot; Antigravity &middot; ChatGPT desktop &middot; VS Code &middot; Windows Terminal &middot; iTerm2 &middot; Ghostty &middot; PowerShell
+  Claude Code &middot; OpenCode &middot; Codex CLI &middot; Antigravity &middot; Pi &middot; ChatGPT desktop &middot; VS Code &middot; Windows Terminal &middot; iTerm2 &middot; Ghostty &middot; PowerShell
 </p>
 
 ---
@@ -46,7 +46,7 @@ huebox preview fathom         # look at it in your browser first
 
 none of them right? [make your own](#make-your-own) from nine colors.
 
-> **dark only, for now.** on a light terminal, Claude Code and Codex CLI can be hard to read, because their themes don't change the terminal background. theming the terminal too completes the look: Windows Terminal, iTerm2, Ghostty, or VS Code for the one inside it.
+> **dark only, for now.** on a light terminal, Claude Code, Codex CLI and Pi can be hard to read, because their themes don't change the terminal background. theming the terminal too completes the look: Windows Terminal, iTerm2, Ghostty, or VS Code for the one inside it.
 
 ## apps
 
@@ -57,6 +57,7 @@ none of them right? [make your own](#make-your-own) from nine colors.
 | Antigravity App | `antigravity-app` | after you pick it once in **Settings → Appearance → Preset** |
 | OpenCode v2 | `opencode` | after a restart, or right away for [installed themes](#switch-themes-inside-your-apps) |
 | Codex CLI | `codex` | after a restart |
+| Pi | `pi` | after a restart or `/reload` the first time; after that open sessions change by themselves |
 | VS Code | `vscode` | open windows change by themselves |
 | Windows Terminal | `windows-terminal` | in a new tab. this colors every shell you open there, apart from profiles with a color scheme of their own |
 | iTerm2 | `iterm2` | after you [choose the profile](docs/install-by-hand.md#user-content-install-iterm2) once in iTerm2 |
@@ -69,6 +70,8 @@ none of them right? [make your own](#make-your-own) from nine colors.
 **PowerShell:** applying a theme adds a marked block at the end of your profile, which `huebox revert` removes. it is tested on Windows, in Windows PowerShell 5.1 and PowerShell 7. where Windows is set not to run profiles, huebox leaves it alone and tells you the command that allows it.
 
 **Ghostty:** for macOS and Linux. huebox adds a theme file and sets `theme` in your Ghostty config. colors you set in that config yourself win over the theme, and huebox names them. it has not been tried in a running Ghostty yet.
+
+**Pi:** huebox writes a custom Pi theme and sets `theme` in Pi's settings, so Pi uses huebox's text, panel, diff and syntax colors instead of deriving them from the terminal. restart Pi or run `/reload` once; after that open sessions change by themselves. if you set `PI_CODING_AGENT_DIR`, huebox writes there instead of `~/.pi/agent`.
 
 **Claude desktop app:** applying a theme also adds a small [mod](https://code.claude.com/docs/en/plugins/mods/overview) in `~/.claude/skills/huebox-theme`, which colors the app's Code tab with `$.theme.set`. it needs Claude Code 2.1.324 or later there. the colors show once a session is running, so a new chat changes after you send your first message. a chat that is already open can keep the colors it has, so start a new one to see a change. ordinary chats and permission prompts keep the app's own look, and picking a theme with `/theme` changes Claude Code in the terminal only. while the mod is there, it covers the app's Appearance settings in the Code tab; `huebox revert claude` gives them back in new chats. if a new chat still has the colors, open **Settings** from the Code tab, search for `code appearance` and select **Remove colors**. another mod that sets a theme competes with this one, and an organization's settings can block it. if you set `CLAUDE_CONFIG_DIR` only in your terminal, the app won't see the mod.
 
@@ -103,6 +106,7 @@ huebox install fathom ember opencode    # or just some, or just in some apps
 | --- | --- |
 | Claude Code, Codex CLI, Antigravity CLI | `/theme` |
 | OpenCode | `/themes` |
+| Pi | `/settings` (restart Pi or run `/reload` once after installing) |
 | Antigravity App | **Settings → Appearance → Preset** |
 | Windows Terminal | **Settings → Defaults → Appearance → Color scheme** |
 | Ghostty | set `theme = <name>` in your Ghostty config, then reload with Cmd+Shift+, (Ctrl+Shift+, on Linux) |

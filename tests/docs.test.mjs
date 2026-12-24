@@ -341,6 +341,7 @@ const BY_HAND = {
     settings: '.config/opencode/cli.json', keys: ['theme', 'name'],
   },
   codex: { anchor: 'codex-cli', platform: 'linux', folder: '.codex/themes', settings: '.codex/config.toml', keys: ['tui', 'theme'] },
+  pi: { anchor: 'pi', platform: 'linux', folder: '.pi/agent/themes', settings: '.pi/agent/settings.json', keys: ['theme'] },
   'antigravity-cli': {
     anchor: 'antigravity-cli', platform: 'linux', folder: '.gemini/antigravity-cli/themes',
     settings: '.gemini/antigravity-cli/settings.json', keys: ['colorScheme'],

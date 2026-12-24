@@ -205,6 +205,45 @@ theme = "clawd"
 </details>
 
 <details>
+<summary><strong>Pi</strong> &middot; custom theme file</summary>
+
+<a id="user-content-install-pi"></a>
+
+### install Pi
+
+Pi loads custom themes from `<agent-dir>/themes`, normally `~/.pi/agent/themes`. download Clawd:
+
+```sh
+mkdir -p ~/.pi/agent/themes
+curl -fsSL https://raw.githubusercontent.com/nikitao13/huebox/main/pi/clawd.json \
+  -o ~/.pi/agent/themes/clawd.json
+```
+
+on Windows in PowerShell:
+
+```powershell
+New-Item -ItemType Directory -Force "$HOME\.pi\agent\themes" | Out-Null
+curl.exe -fsSL https://raw.githubusercontent.com/nikitao13/huebox/main/pi/clawd.json -o "$HOME\.pi\agent\themes\clawd.json"
+```
+
+then run `/reload` inside Pi, open `/settings`, and select **Clawd** as the theme. to make it the default, set `theme` in `~/.pi/agent/settings.json`. if the file already has other settings, add only the `theme` line:
+
+```json
+{
+  "theme": "clawd"
+}
+```
+
+Pi themes color the interface, panels, diffs, syntax highlighting and HTML exports; the terminal background stays the terminal's own. if `PI_CODING_AGENT_DIR` is set, use that folder instead of `~/.pi/agent`.
+
+#### revert
+
+- open `/settings` and choose `system` to follow your terminal again, or `dark` or `light`.
+- to remove Clawd completely, delete `~/.pi/agent/themes/clawd.json`.
+
+</details>
+
+<details>
 <summary><strong>ChatGPT desktop app</strong> &middot; dark-only appearance import</summary>
 
 <a id="user-content-install-chatgpt-desktop-app"></a>

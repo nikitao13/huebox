@@ -6,7 +6,7 @@ import test from 'node:test';
 import { applyTheme, getStatus, installThemes, revertTheme } from '../lib/themes.mjs';
 import { cli, CONFIGS, palette, ROOT, sandbox, writeConfigs } from './helpers.mjs';
 
-const FILE_APPS = ['claude', 'opencode', 'codex', 'antigravity-cli'];
+const FILE_APPS = ['claude', 'opencode', 'codex', 'antigravity-cli', 'pi'];
 const BUILT_IN = fs.readdirSync(path.join(ROOT, 'themes')).map((file) => path.basename(file, '.json'));
 const FIRST = palette('first', 'First');
 const SECOND = palette('second', 'Second');
@@ -48,7 +48,9 @@ test('install adds every theme without changing the one in use, and revert remov
     assert.ok(box.exists(`.config/opencode/themes/${name}.json`));
     assert.ok(box.exists(`.codex/themes/${name}.tmTheme`));
     assert.ok(box.exists(`.gemini/antigravity-cli/themes/${name}.json`));
+    assert.ok(box.exists(`.pi/agent/themes/${name}.json`));
   }
+  assert.equal(JSON.parse(box.read('.pi/agent/themes/first.json')).name, 'first');
   assert.match(results[1].notes.join('\n'), /\/themes/);
 
   revert(box, FILE_APPS);
@@ -91,7 +93,7 @@ test('installing twice changes nothing, and installing an edited theme updates i
   const box = setup(t);
   const before = box.snapshot();
   install(box, FILE_APPS);
-  assert.deepEqual(install(box, FILE_APPS).map(({ changes }) => changes), [[], [], [], []]);
+  assert.deepEqual(install(box, FILE_APPS).map(({ changes }) => changes), FILE_APPS.map(() => []));
 
   apply(box, ['opencode'], FIRST);
   const edited = structuredClone(FIRST);
