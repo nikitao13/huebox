@@ -1,0 +1,34 @@
+#!/bin/sh
+# the owner's pushes to main skip the PR title check, so commit subjects follow the same rule here.
+# install once per clone with: npm run hooks:install
+
+pattern='^(feat|fix|chore|docs|refactor|test|release)(\([a-z0-9][a-z0-9._/-]*\))?: [a-z0-9]'
+cr=$(printf '\r')
+subject=
+
+# the subject is the first line that is neither blank nor one of git's comments
+while IFS= read -r line || [ -n "$line" ]; do
+  line=${line%"$cr"}
+  case "$line" in
+    '#'*) continue ;;
+    *[![:space:]]*)
+      # git trims trailing space after this hook, which could uncover a period
+      subject=${line%"${line##*[![:space:]]}"}
+      break
+      ;;
+  esac
+done < "$1"
+
+case "$subject" in
+  # git writes these itself
+  'Merge '* | 'Revert "'* | 'fixup! '* | 'squash! '* | 'amend! '*) exit 0 ;;
+esac
+
+if ! printf '%s\n' "$subject" | grep -Eq "$pattern" || printf '%s\n' "$subject" | grep -Eq '\.$'; then
+  echo "huebox: bad commit subject: $subject" >&2
+  echo "huebox: use <type>(<optional-scope>): <lowercase summary>, with no trailing period." >&2
+  echo "huebox: type is feat, fix, chore, docs, refactor, test or release, for example: fix(windows-terminal): keep existing defaults" >&2
+  exit 1
+fi
+
+exit 0

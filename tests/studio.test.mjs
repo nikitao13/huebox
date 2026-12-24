@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
+import { syncBuiltinESMExports } from 'node:module';
 import path from 'node:path';
 import test from 'node:test';
 
@@ -154,6 +156,23 @@ test('the same request passes with nothing wrong, also as localhost and without 
   assert.equal((await s.save({ red: '#FF1111' }, { headers: local })).status, 200);
   const typed = { 'content-type': 'Application/JSON; charset=utf-8' };
   assert.equal((await s.save({ red: '#FF2222' }, { headers: typed })).status, 200);
+});
+
+test('the token is compared in constant time', async (t) => {
+  const s = await studio(t);
+  const compare = t.mock.method(crypto, 'timingSafeEqual');
+  // Without this, the server's named import would not see the mock, or lose it again.
+  syncBuiltinESMExports();
+  t.after(() => {
+    compare.mock.restore();
+    syncBuiltinESMExports();
+  });
+
+  assert.equal((await s.save({ red: RED })).status, 200);
+
+  assert.equal(compare.mock.callCount(), 1);
+  const digest = crypto.createHash('sha256').update(s.token).digest();
+  assert.deepEqual(compare.mock.calls[0].arguments, [digest, digest]);
 });
 
 test('a body over the limit is refused, whether or not it says how long it is', async (t) => {

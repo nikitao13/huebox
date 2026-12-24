@@ -4,6 +4,7 @@
 
 pattern='^dependabot/|^(feat|fix|chore|docs|refactor|test|release)/[a-z0-9][a-z0-9._-]*$'
 zero='0000000000000000000000000000000000000000'
+push_main=
 
 while read -r local_ref local_sha remote_ref remote_sha; do
   [ -z "$remote_ref" ] && continue
@@ -11,6 +12,9 @@ while read -r local_ref local_sha remote_ref remote_sha; do
   case "$remote_ref" in
     refs/heads/main)
       # the github ruleset decides who can push to main
+      if [ "$local_sha" != "$zero" ]; then
+        push_main=1
+      fi
       continue
       ;;
     refs/heads/*)
@@ -27,5 +31,18 @@ while read -r local_ref local_sha remote_ref remote_sha; do
       ;;
   esac
 done
+
+# CI only runs after a push to main, so its checks run here first
+if [ -n "$push_main" ]; then
+  # git's hook variables would point the git commands in the tests at this repo
+  unset $(git rev-parse --local-env-vars)
+  for args in 'run check' 'test' 'pack --dry-run'; do
+    # unquoted on purpose, to split the arguments
+    if ! npm $args </dev/null; then
+      echo "huebox: 'npm $args' failed, so main was not pushed." >&2
+      exit 1
+    fi
+  done
+fi
 
 exit 0

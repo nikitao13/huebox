@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { test } from 'node:test';
 
-import { APP_NAMES } from '../lib/apps.mjs';
+import { APP_NAMES, APPS } from '../lib/apps.mjs';
 import { findContrastWarnings, resolvePalette } from '../lib/palette.mjs';
 import { generateThemeFiles } from '../scripts/build-theme.mjs';
 
@@ -29,34 +29,49 @@ test('the README overrides example builds on top of the example palette', () => 
   assert.doesNotThrow(() => generateThemeFiles(palette));
 });
 
-test('the README apps table has every name an app can be called by', () => {
-  const table = readme.slice(readme.indexOf('\n## apps'), readme.indexOf('\n## commands'));
-  const rows = table.split('\n').filter((line) => line.startsWith('| '));
-  for (const name of APP_NAMES.filter((name) => name !== 'antigravity')) {
-    assert.ok(rows.some((row) => row.includes(`| \`${name}\` |`)), `the apps table has no row for ${name}`);
+test('the README apps table names exactly the apps that can be named', () => {
+  const section = readme.slice(readme.indexOf('\n## apps'), readme.indexOf('\n## commands'));
+  // The second column of the first table.
+  const table = /(?:^\|.*\n)+/m.exec(section);
+  assert.ok(table, 'README.md has no apps table');
+  const names = table[0].trim().split('\n').slice(2).map((row) => row.split('|')[2].trim().replaceAll('`', ''));
+  const ids = APPS.map(({ id }) => id);
+  assert.deepEqual(names.sort(), ids.sort(), 'README.md: the names in the apps table differ from the apps there are');
+  // A name for several apps at once has no row, so it has to be explained beside the table.
+  for (const name of APP_NAMES.filter((name) => !ids.includes(name))) {
+    assert.ok(section.includes(`\`${name}\``), `README.md does not explain the app name ${name}`);
   }
 });
 
-test('the README names every built-in theme beside the gallery', () => {
+test('the README names exactly the built-in themes beside the gallery', () => {
   const alt = /<img src="assets\/themes\.svg"[^>]* alt="([^"]*)"/.exec(readme);
   assert.ok(alt, 'README.md does not show assets/themes.svg');
-  for (const file of fs.readdirSync(new URL('../themes', import.meta.url))) {
-    const { displayName } = resolvePalette(JSON.parse(read(`themes/${file}`)));
-    assert.ok(alt[1].includes(displayName), `the gallery's alt text does not name ${displayName}`);
-  }
+  assert.ok(alt[1].includes(':'), "the gallery's alt text should end in a colon and the list of themes");
+  const named = alt[1].slice(alt[1].lastIndexOf(':') + 1).split(/,|\band\b/).map((name) => name.trim().replace(/\.$/, ''));
+  const builtIn = fs
+    .readdirSync(new URL('../themes', import.meta.url))
+    .map((file) => resolvePalette(JSON.parse(read(`themes/${file}`))).displayName);
+  assert.deepEqual(named.filter(Boolean).sort(), builtIn.sort(), "README.md: the gallery's alt text differs from themes/");
 });
 
-test('the README lists every override section and key', () => {
+test('the README lists exactly the override sections and their keys', () => {
   const clawd = resolvePalette(JSON.parse(read('themes/clawd.json')));
   const fromColors = ['canvas', 'text', 'accent'];
-  for (const section of ['core', 'ui', 'alpha', 'syntax', 'diff', 'shades']) {
-    const row = readme.split('\n').find((line) => line.startsWith(`| \`${section}\` |`));
-    assert.ok(row, `README.md has no overrides row for ${section}`);
-    // shades are written as ranges, such as `cyan100` to `cyan900`
-    if (section === 'shades') continue;
-    for (const key of Object.keys(clawd[section])) {
-      if (section === 'core' && fromColors.includes(key)) continue;
-      assert.ok(row.includes(`\`${key}\``), `README.md does not list overrides.${section}.${key}`);
-    }
+  const table = /^\| section \|.*\n(?:\|.*(?:\n|$))+/m.exec(readme);
+  assert.ok(table, 'README.md has no table of override sections');
+  const rows = Object.fromEntries(
+    table[0]
+      .trim()
+      .split('\n')
+      .slice(2)
+      .map((row) => row.split('|').map((cell) => cell.trim()))
+      .map(([, section, , keys]) => [section.replaceAll('`', ''), [...keys.matchAll(/`([^`]+)`/g)].map((match) => match[1])]),
+  );
+  const sections = ['core', 'ui', 'alpha', 'syntax', 'diff', 'shades'];
+  assert.deepEqual(Object.keys(rows).sort(), [...sections].sort(), 'README.md: the override sections differ');
+  // shades are written as ranges, such as `cyan100` to `cyan900`
+  for (const section of sections.filter((section) => section !== 'shades')) {
+    const keys = Object.keys(clawd[section]).filter((key) => section !== 'core' || !fromColors.includes(key));
+    assert.deepEqual(rows[section].sort(), keys.sort(), `README.md: the keys listed for overrides.${section} differ`);
   }
 });

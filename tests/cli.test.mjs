@@ -5,7 +5,7 @@ import test from 'node:test';
 
 import { closest, parseArgs } from '../lib/args.mjs';
 import { paint, swatches } from '../lib/style.mjs';
-import { cli, CONFIGS, palette, sandbox, writeConfigs } from './helpers.mjs';
+import { cli, CONFIGS, palette, sandbox, startCli, writeConfigs } from './helpers.mjs';
 
 function setup(t) {
   const box = sandbox(t);
@@ -124,6 +124,54 @@ test('without a terminal, huebox alone shows the help', (t) => {
   const out = works(cli(setup(t)));
   assert.match(out, /^Usage: huebox/);
   assert.match(out, /huebox fathom/);
+});
+
+// Loaded before huebox, to make the pipes of a test pass for a terminal.
+const AS_TERMINAL = 'process.stdin.isTTY = process.stdout.isTTY = true; process.stdin.setRawMode = () => {}; process.stdout.getColorDepth = () => 24;';
+
+/** Runs bare `huebox` as in a terminal, presses `key` once the picker is up, and resolves to what was printed. */
+function pickWith(t, box, key) {
+  box.context.env.NODE_OPTIONS = `--import=data:text/javascript,${encodeURIComponent(AS_TERMINAL)}`;
+  const child = startCli(box);
+  t.after(() => child.kill());
+  let out = '';
+  let errors = '';
+  let isPressed = false;
+  child.stderr.on('data', (chunk) => (errors += chunk));
+  child.stdout.on('data', (chunk) => {
+    out += chunk;
+    if (!isPressed && out.includes('pick a theme')) {
+      isPressed = true;
+      child.stdin.write(key);
+    }
+    // Unlike a terminal, a pipe paused from its own data handler keeps reading, so end it once the picker closed.
+    if (out.includes('\x1b[?1049l')) child.stdin.end();
+  });
+  return new Promise((resolve) => {
+    child.on('close', (status) => {
+      assert.equal(status, 0, errors);
+      resolve(out);
+    });
+  });
+}
+
+test('huebox alone in a terminal opens the picker, and esc changes nothing', { timeout: 30_000 }, async (t) => {
+  const box = setup(t);
+  const before = box.snapshot();
+
+  assert.match(await pickWith(t, box, '\x1b'), /Nothing changed\./);
+
+  assert.deepEqual(box.snapshot(), before);
+  assert.equal(box.exists('.huebox'), false);
+});
+
+test('enter in the picker themes the apps that were found', { timeout: 30_000 }, async (t) => {
+  const box = setup(t);
+
+  assert.match(await pickWith(t, box, '\r'), /Codex CLI: now using clawd/);
+
+  assert.equal(codexTheme(box), 'clawd');
+  assert.match(box.read('.claude/settings.json'), /custom:huebox/);
 });
 
 test('list says which theme is in use, and shows colors only in a terminal that has them', (t) => {

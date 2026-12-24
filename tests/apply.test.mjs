@@ -107,6 +107,18 @@ test('applying a second theme replaces the first, and revert still goes back to 
   assert.deepEqual(box.snapshot(), before);
 });
 
+test('another theme still says to restart Codex CLI, which reads its theme only at startup', (t) => {
+  const box = sandbox(t);
+  writeConfigs(box);
+  const apps = ['claude', 'codex'];
+  applyTheme(box.context, { palette: palette('first', 'First'), apps });
+
+  const [claude, codex] = applyTheme(box.context, { palette: palette('second', 'Second'), apps });
+
+  assert.deepEqual(codex.notes, ['Restart Codex CLI to see it.']);
+  assert.equal(claude.notes[0], 'Open sessions change by themselves.');
+});
+
 test('applying the same theme twice changes nothing the second time', (t) => {
   const box = sandbox(t);
   writeConfigs(box);
