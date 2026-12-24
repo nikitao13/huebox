@@ -6,3 +6,4 @@ node_modules/
 .env
 .env.*
 .tmp/
+/docs/superpowers/
