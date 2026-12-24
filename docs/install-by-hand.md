@@ -226,7 +226,7 @@ New-Item -ItemType Directory -Force "$HOME\.pi\agent\themes" | Out-Null
 curl.exe -fsSL https://raw.githubusercontent.com/nikitao13/huebox/main/pi/clawd.json -o "$HOME\.pi\agent\themes\clawd.json"
 ```
 
-then run `/reload` inside Pi, open `/settings`, and select **Clawd** as the theme. to make it the default, set `theme` in `~/.pi/agent/settings.json`. if the file already has other settings, add only the `theme` line:
+then run `/reload` inside Pi, open `/settings`, and select **clawd** as the theme. to make it the default, set `theme` in `~/.pi/agent/settings.json`. if the file already has other settings, add only the `theme` line:
 
 ```json
 {
@@ -239,6 +239,7 @@ Pi themes color the interface, panels, diffs, syntax highlighting and HTML expor
 #### revert
 
 - open `/settings` and choose `system` to follow your terminal again, or `dark` or `light`.
+- if Pi is open and keeps the old colors, run `/reload` or restart it.
 - to remove Clawd completely, delete `~/.pi/agent/themes/clawd.json`.
 
 </details>

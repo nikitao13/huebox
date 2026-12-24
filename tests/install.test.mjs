@@ -101,7 +101,9 @@ test('installing twice changes nothing, and installing an edited theme updates i
   const [result] = install(box, ['opencode'], [edited]);
   assert.deepEqual(result.changes, [{ action: 'update', path: box.at('.config/opencode/themes/first.json') }]);
 
-  assert.deepEqual(revert(box, FILE_APPS).flatMap(({ notes }) => notes), []);
+  assert.deepEqual(revert(box, FILE_APPS).flatMap(({ notes }) => notes), [
+    'Restart Pi or run /reload if it is still showing the old colors.',
+  ]);
   assert.deepEqual(box.snapshot(), before);
 });
 

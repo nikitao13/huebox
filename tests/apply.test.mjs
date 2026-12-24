@@ -137,6 +137,20 @@ test('Pi says to reload once, then follows the one live theme file', (t) => {
   assert.match(box.read('.pi/agent/settings.json'), /"theme": "huebox"/);
 });
 
+test('Pi says to reload when its setting was switched in the app before apply', (t) => {
+  const box = sandbox(t);
+  writeConfigs(box);
+  applyTheme(box.context, { palette: palette('first', 'First'), apps: ['pi'] });
+  box.write('.pi/agent/settings.json', box.read('.pi/agent/settings.json').replace('"huebox"', '"light/dark"'));
+  const other = palette('second', 'Second');
+  other.colors.accent = '#33AAFF';
+
+  const [result] = applyTheme(box.context, { palette: other, apps: ['pi'] });
+
+  assert.match(result.notes[0], /\/reload/);
+  assert.match(box.read('.pi/agent/settings.json'), /"theme": "huebox"/);
+});
+
 test('applying the same theme twice changes nothing the second time', (t) => {
   const box = sandbox(t);
   writeConfigs(box);
