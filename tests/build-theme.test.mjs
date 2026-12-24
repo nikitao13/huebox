@@ -188,6 +188,13 @@ test('generated files have valid formats and the expected structure', () => {
   assert.equal(parsedShare.theme.surface, palette.core.canvas);
   assert.equal(parsedShare.theme.semanticColors.diffAdded, palette.diff.added);
 
+  const pi = JSON.parse(files['pi/fixture.json']);
+  assert.equal(pi.$schema, 'https://pi.dev/schemas/theme.schema.json');
+  assert.equal(pi.name, 'fixture');
+  assert.equal(pi.appearance, 'dark');
+  assert.equal(pi.colors.accent, palette.core.accent);
+  assert.equal(pi.colors.syntaxKeyword, palette.syntax.keyword);
+
   const paletteSvg = files['assets/palette.svg'];
   assert.match(paletteSvg, /aria-label="Fixture core palette"/);
   assert.match(paletteSvg, new RegExp(`fill="${palette.core.accent}"`));
@@ -249,6 +256,7 @@ test('a custom palette regenerates every platform and removes stale generated fi
       'claude/fixture.json',
       'codex/fixture.tmTheme',
       'codex/fixture-theme.txt',
+      'pi/fixture.json',
       'windows-terminal/fixture.json',
       'iterm2/fixture.json',
       'ghostty/fixture',
@@ -269,6 +277,7 @@ test('a custom palette regenerates every platform and removes stale generated fi
       'claude/midnight-owl.json',
       'codex/midnight-owl.tmTheme',
       'codex/midnight-owl-theme.txt',
+      'pi/midnight-owl.json',
       'windows-terminal/midnight-owl.json',
       'iterm2/midnight-owl.json',
       'ghostty/midnight-owl',
@@ -583,6 +592,76 @@ test('Claude Code roles use the matching palette colors', () => {
     orange_FOR_SUBAGENTS_ONLY: c.accent,
     cyan_FOR_SUBAGENTS_ONLY: x.cyan300,
   });
+});
+
+test('Pi roles use the matching palette colors', () => {
+  const input = uniqueColorPalette();
+  const palette = resolvePalette(input);
+  const { core: c, ui: u, syntax: s, diff: d, shades: x } = palette;
+  const theme = JSON.parse(generateThemeFiles(input)['pi/fixture.json']);
+
+  assert.equal(theme.$schema, 'https://pi.dev/schemas/theme.schema.json');
+  assert.equal(theme.name, 'fixture');
+  assert.equal(theme.appearance, 'dark');
+  assert.deepEqual(theme.colors, {
+    accent: c.accent,
+    border: c.lineNumber,
+    borderAccent: c.accent,
+    borderMuted: x.gray500,
+    success: u.success,
+    error: u.error,
+    warning: u.warning,
+    muted: c.textSecondary,
+    dim: c.textMuted,
+    text: c.text,
+    thinkingText: c.textSecondary,
+    scrollbarTrack: x.gray500,
+    scrollbarThumb: c.lineNumber,
+    selectedBg: c.raised,
+    searchMatchBg: x.yellow600,
+    searchMatchText: c.text,
+    userMessageBg: c.raised,
+    userMessageText: c.text,
+    customMessageBg: x.accent700,
+    customMessageText: c.text,
+    customMessageLabel: c.accent,
+    toolPendingBg: c.card,
+    toolSuccessBg: x.green700,
+    toolErrorBg: x.red700,
+    toolTitle: c.text,
+    toolOutput: c.textSecondary,
+    mdHeading: s.type,
+    mdLink: u.link,
+    mdLinkUrl: c.textSecondary,
+    mdCode: s.keyword,
+    mdCodeBlock: s.string,
+    mdCodeBlockBorder: c.lineNumber,
+    mdQuote: c.textSecondary,
+    mdQuoteBorder: c.lineNumber,
+    mdHr: c.lineNumber,
+    mdListBullet: s.keyword,
+    toolDiffAdded: d.added,
+    toolDiffRemoved: d.removed,
+    toolDiffContext: d.context,
+    syntaxComment: s.comment,
+    syntaxKeyword: s.keyword,
+    syntaxFunction: s.function,
+    syntaxVariable: s.variable,
+    syntaxString: s.string,
+    syntaxNumber: s.number,
+    syntaxType: s.type,
+    syntaxOperator: s.operator,
+    syntaxPunctuation: s.punctuation,
+    thinkingOff: c.lineNumber,
+    thinkingMinimal: c.textMuted,
+    thinkingLow: u.info,
+    thinkingMedium: x.purple300,
+    thinkingHigh: s.keyword,
+    thinkingXhigh: s.tag,
+    thinkingMax: u.error,
+    bashMode: u.success,
+  });
+  assert.deepEqual(theme.export, { pageBg: c.canvas, cardBg: c.card, infoBg: u.search });
 });
 
 test('Codex CLI scopes use the matching palette colors', () => {

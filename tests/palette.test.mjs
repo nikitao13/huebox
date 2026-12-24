@@ -78,6 +78,7 @@ test('a name and nine colors are enough to build every file', () => {
     'ghostty/nordic',
     'iterm2/nordic.json',
     'opencode/nordic.json',
+    'pi/nordic.json',
     'powershell/nordic.ps1',
     'vscode/nordic-color-theme.json',
     'vscode/package.json',

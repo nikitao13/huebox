@@ -8,7 +8,7 @@ import test, { describe } from 'node:test';
 import { pathToFileURL } from 'node:url';
 
 import { applyTheme, getStatus, installThemes, revertTheme } from '../lib/themes.mjs';
-import { cliEnv, CONFIGS, palette, ROOT, sandbox, writeConfigs } from './helpers.mjs';
+import { CONFIGS, palette, ROOT, sandbox, writeConfigs } from './helpers.mjs';
 
 const FIRST = palette('first', 'First');
 // Another accent, so that the two also differ where colors are written into a file that stays, such as a profile.
@@ -56,13 +56,14 @@ const SCENARIOS = {
 
 const runChild = (...args) =>
   new Promise((resolve) => {
-    execFile(process.execPath, childArgs(...args), (error, stdout, stderr) => resolve({ status: error?.code ?? 0, stderr }));
+    execFile(process.execPath, childArgs(...args), (error, _stdout, stderr) => resolve({ status: error?.code ?? 0, stderr }));
   });
 
 const EDITOR_DATA = { win32: 'AppData/Roaming', darwin: 'Library/Application Support' }[process.platform] ?? '.config';
 const CONFIG_FILES = {
   claude: '.claude/settings.json',
   codex: '.codex/config.toml',
+  pi: '.pi/agent/settings.json',
   vscode: `${EDITOR_DATA}/Code/User/settings.json`,
   powershell: 'profile.ps1',
 };
@@ -85,7 +86,7 @@ function writeEditorConfigs(box) {
 const editByHand = (text) => text.replace('"opus"', '"sonnet"').replace('model = "x"', 'model = "y"');
 
 describe('huebox stopped at any point can still be reverted', { concurrency: 6 }, () => {
-  const cases = ['claude', 'codex', 'vscode', 'powershell'].flatMap((id) =>
+  const cases = ['claude', 'codex', 'pi', 'vscode', 'powershell'].flatMap((id) =>
     Object.entries(SCENARIOS)
       // VS Code and PowerShell take one theme at a time.
       .filter(([title]) => !['vscode', 'powershell'].includes(id) || title !== 'an install')
@@ -184,14 +185,14 @@ test('several huebox runs at once all keep their record', async (t) => {
   const box = sandbox(t);
   writeConfigs(box);
   const before = box.snapshot();
-  const apps = ['claude', 'opencode', 'codex', 'antigravity-cli'];
+  const apps = ['claude', 'opencode', 'codex', 'antigravity-cli', 'pi'];
   for (let round = 0; round < 3; round += 1) {
     const codes = await Promise.all(
       apps.map((id) => new Promise((resolve) => {
         spawn(process.execPath, childArgs(box, { apply: FIRST, apps: [id] }), { stdio: 'inherit' }).on('close', resolve);
       })),
     );
-    assert.deepEqual(codes, [0, 0, 0, 0]);
+    assert.deepEqual(codes, apps.map(() => 0));
     assert.deepEqual(Object.keys(JSON.parse(box.read(STATE)).apps).sort(), [...apps].sort());
     revertTheme(box.context);
     assert.deepEqual(box.snapshot(), before);

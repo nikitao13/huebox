@@ -58,6 +58,14 @@ const STARTING_TEXTS = {
       'the key already set': `${set}\n`,
     };
   },
+  pi(keys) {
+    const key = keys.at(-1);
+    return {
+      ...STARTING_TEXTS.json(keys),
+      'a light and dark pair': json({ [key]: 'light/huebox' }),
+      'a light and dark pair with another theme': json({ [key]: 'light/fixture' }),
+    };
+  },
   toml(keys) {
     const key = keys.at(-1);
     const section = keys.slice(0, -1).join('.');

@@ -12,7 +12,7 @@ import { generateThemeFiles } from '../scripts/build-theme.mjs';
 import { ROOT, sandbox } from './helpers.mjs';
 
 const HUES = ['red', 'yellow', 'green', 'blue', 'purple', 'cyan'];
-const APPS = ['claude', 'opencode', 'codex', 'antigravity-cli', 'antigravity-app'];
+const APPS = ['claude', 'opencode', 'codex', 'antigravity-cli', 'antigravity-app', 'pi'];
 
 const THEMES = fs
   .readdirSync(path.join(ROOT, 'themes'))
