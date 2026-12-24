@@ -234,6 +234,8 @@ then run `/reload` inside Pi, open `/settings`, and select **clawd** as the them
 }
 ```
 
+if it names a pair such as `"light/dark"`, change only the name after the slash.
+
 Pi themes color the interface, panels, diffs, syntax highlighting and HTML exports; the terminal background stays the terminal's own. if `PI_CODING_AGENT_DIR` is set, use that folder instead of `~/.pi/agent`.
 
 #### revert
@@ -348,7 +350,7 @@ New-Item -ItemType Directory -Force "$env:LOCALAPPDATA\Microsoft\Windows Termina
 curl.exe -fsSL https://raw.githubusercontent.com/nikitao13/huebox/main/windows-terminal/clawd.json -o "$env:LOCALAPPDATA\Microsoft\Windows Terminal\Fragments\huebox\clawd.json"
 ```
 
-restart Windows Terminal, then open **Settings → Defaults → Appearance → Color scheme** and choose **Clawd**. it colors every shell you open in Windows Terminal. a profile that has its own color scheme keeps it.
+restart Windows Terminal, then open **Settings → Defaults → Appearance → Color scheme** and choose **Clawd**. it colors every shell you open in Windows Terminal. a profile that has its own color scheme keeps it. if you have one scheme for light mode and one for dark, change only the `dark` one, in `settings.json`.
 
 `huebox apply windows-terminal` does the same: it adds the fragment file and sets `profiles.defaults.colorScheme` to `Clawd` in `settings.json`.
 
@@ -400,7 +402,7 @@ curl -fsSL https://raw.githubusercontent.com/nikitao13/huebox/main/ghostty/clawd
   -o ~/.config/ghostty/themes/clawd
 ```
 
-then add this line to your Ghostty config, usually `~/.config/ghostty/config`. if you already have a `theme` line, change that one instead:
+then add this line to your Ghostty config, usually `~/.config/ghostty/config`. if you already have a `theme` line, change that one instead. in a pair such as `theme = light:Rose Pine Dawn,dark:Rose Pine`, change only the name after `dark:`:
 
 ```text
 theme = clawd

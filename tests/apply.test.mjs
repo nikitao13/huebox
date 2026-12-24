@@ -148,7 +148,7 @@ test('Pi says to reload when its setting was switched in the app before apply', 
   const [result] = applyTheme(box.context, { palette: other, apps: ['pi'] });
 
   assert.match(result.notes[0], /\/reload/);
-  assert.match(box.read('.pi/agent/settings.json'), /"theme": "huebox"/);
+  assert.match(box.read('.pi/agent/settings.json'), /"theme": "light\/huebox"/);
 });
 
 test('applying the same theme twice changes nothing the second time', (t) => {
@@ -538,6 +538,7 @@ const WT_CASES = {
         {
             "colorScheme": { "light": "One Half Light", "dark": "One Half Dark" }
         },`,
+    light: 'One Half Light',
   },
 };
 
@@ -550,10 +551,13 @@ for (const [title, options] of Object.entries(WT_CASES)) {
 
     assert.equal(result.state, 'done', result.error);
     assert.equal(result.needsChoice, false);
-    assert.equal(scheme(box), 'Fixture');
+    assert.deepEqual(scheme(box), options.light ? { light: options.light, dark: 'Fixture' } : 'Fixture');
     assert.match(box.read(WT_SETTINGS), /\/\/ selecting text should not copy it/);
     assert.equal(JSON.parse(box.read(wtFragment())).schemes[0].name, 'Fixture');
-    assert.deepEqual(result.notes, ['Open a new tab to see it. If the colors have not changed, restart Windows Terminal.']);
+    assert.deepEqual(result.notes, [
+      'Open a new tab to see it. If the colors have not changed, restart Windows Terminal.',
+      ...(options.light ? [`Light mode keeps ${options.light}.`] : []),
+    ]);
     assert.equal(revertFrom(box, 'windows-terminal').state, 'done');
     assert.deepEqual(box.snapshot(), before);
   });
@@ -579,7 +583,7 @@ test('Windows Terminal switches themes and still goes back to the original', (t)
   applyTo(box, 'windows-terminal', palette('first', 'First'));
   applyTo(box, 'windows-terminal', palette('second', 'Second'));
   assert.equal(box.exists(wtFragment('first')), false);
-  assert.equal(scheme(box), 'Second');
+  assert.deepEqual(scheme(box), { light: 'One Half Light', dark: 'Second' });
   revertFrom(box, 'windows-terminal');
   assert.deepEqual(box.snapshot(), before);
 });

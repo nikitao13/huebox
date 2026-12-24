@@ -47,6 +47,8 @@ huebox preview fathom         # look at it in your browser first
 none of them right? [make your own](#make-your-own) from nine colors.
 
 > **dark only, for now.** on a light terminal, Claude Code, Codex CLI and Pi can be hard to read, because their themes don't change the terminal background. theming the terminal too completes the look: Windows Terminal, iTerm2, Ghostty, or VS Code for the one inside it.
+>
+> **one theme for light mode and one for dark?** in Ghostty, Pi and Windows Terminal, huebox replaces only the dark one and leaves your light theme alone.
 
 ## apps
 

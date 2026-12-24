@@ -61,6 +61,7 @@ const XDG = '.config/ghostty/config';
 const MAC = 'Library/Application Support/com.mitchellh.ghostty/config.ghostty';
 const THEME_FILE = '.config/ghostty/themes/huebox';
 const RELOAD = 'Press Cmd+Shift+, in Ghostty to load the new colors.';
+const LIGHT = 'Light mode keeps Foo.';
 
 const applyTo = (box, id, theme = palette()) => applyTheme(box.context, { palette: theme, apps: [id] })[0];
 const revertFrom = (box, id) => revertTheme(box.context, { apps: [id] })[0];
@@ -78,14 +79,14 @@ test('apply, switch and revert', (t) => {
 
   const first = applyTo(box, 'ghostty', palette('first', 'First'));
   assert.equal(first.state, 'done');
-  assert.deepEqual(first.notes, [RELOAD]);
-  assert.equal(box.read(MAC), 'font-size = 13\ntheme = huebox\n');
+  assert.deepEqual(first.notes, [RELOAD, LIGHT]);
+  assert.equal(box.read(MAC), 'font-size = 13\ntheme = light:Foo,dark:huebox\n');
   const status = getStatus(box.context).find(({ id }) => id === 'ghostty');
   assert.deepEqual([status.theme, status.active], ['first', true]);
 
   const second = applyTo(box, 'ghostty', { ...palette('second', 'Second'), colors: { ...palette().colors, background: '#101010' } });
   assert.deepEqual(second.changes, [{ action: 'update', path: box.at(THEME_FILE) }]);
-  assert.deepEqual(second.notes, [RELOAD]);
+  assert.deepEqual(second.notes, [RELOAD, LIGHT]);
   assert.match(box.read(THEME_FILE), /^background = #101010$/m);
 
   // The line that is about to go back is not one left behind.

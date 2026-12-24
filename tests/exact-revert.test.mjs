@@ -62,7 +62,8 @@ const STARTING_TEXTS = {
     const key = keys.at(-1);
     return {
       ...STARTING_TEXTS.json(keys),
-      'a light and dark pair': json({ [key]: 'light/huebox' }),
+      // Not "light/huebox", which apply rightly leaves as it is.
+      'a light and dark pair': json({ [key]: 'huebox/dark' }),
       'a light and dark pair with another theme': json({ [key]: 'light/fixture' }),
     };
   },
