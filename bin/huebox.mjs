@@ -142,9 +142,13 @@ function printResults(results, wording) {
 
 const countThemes = ({ length }) => `${length} ${length === 1 ? 'theme' : 'themes'}`;
 
-function describeStatus({ isFound, isManual, theme, active, current, error, installed }) {
+function describeStatus({ isFound, isManual, theme, active, current, error, installed, problem, file }, repair) {
   if (isManual) return 'set inside the app';
   if (error) return `unknown. ${error}`;
+  if (problem) {
+    const what = problem === 'missing' ? 'its theme file is missing' : 'its theme file was edited';
+    return `${theme} is selected, but ${what} (${file}). Run ${repair} to repair it.`;
+  }
   const elsewhere = `but the app is set to ${current === undefined ? 'its default' : describeValue(current)}`;
   if (installed?.length > 0) {
     const count = `${countThemes(installed)} installed`;
@@ -206,9 +210,16 @@ function revert(context, { args, dryRun }) {
   printResults(results, { ...REVERT_WORDING, dryRun });
 }
 
+/** A theme applied from a palette file is not one that can be named. */
+const repairCommand = (context, { id, theme }) =>
+  themeNames(context).includes(theme) ? `${HUEBOX} apply ${theme} ${id}` : `${HUEBOX} apply ${id} --palette <file>`;
+
 function status(context) {
   const width = Math.max(...APPS.map(({ label }) => label.length));
-  for (const entry of getStatus(context)) console.log(`${entry.label.padEnd(width)}  ${describeStatus(entry)}`);
+  for (const entry of getStatus(context)) {
+    const repair = entry.problem && repairCommand(context, entry);
+    console.log(`${entry.label.padEnd(width)}  ${describeStatus(entry, repair)}`);
+  }
 }
 
 function createNew(context, { args: [name], themeName, palettePath }) {
